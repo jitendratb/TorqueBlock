@@ -168,7 +168,7 @@ export default function OrdersClient({ initialOrders }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search order, tyre, tracking #..."
-            className="w-full pl-9 pr-8 py-2 bg-white/5 hover:bg-white/10 focus:bg-white/10 border border-white/10 focus:border-orange-500/50 rounded-xl text-xs text-white placeholder-zinc-500 outline-none transition-all duration-200"
+            className="w-full pl-9 pr-8 py-2 bg-white/5 hover:bg-white/10 focus:bg-white/10 border border-white/10 focus:border-orange-500/50 rounded-xl text-xs pointer-coarse:text-base/5 text-white placeholder-zinc-500 outline-none transition-all duration-200"
           />
           {search && (
             <button

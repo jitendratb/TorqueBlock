@@ -254,7 +254,7 @@ export default function CustomDropdown({
                                         setSearch(e.target.value);
                                         setHighlightedIndex(0);
                                     }}
-                                    className={clsx("h-9 w-full bg-transparent px-2 text-sm outline-none", menu.searchInput)}
+                                    className={clsx("h-9 w-full bg-transparent px-2 text-sm pointer-coarse:text-base/5 outline-none", menu.searchInput)}
                                 />
                             </div>
                         </div>

@@ -171,7 +171,7 @@ const Autocomplete = ({
                         onChange={handleInputChange}
                         onKeyDown={handleKeyDown}
                         placeholder={placeholder}
-                        className="w-full bg-transparent border-none outline-none focus:ring-0 text-sm text-white font-medium placeholder:font-normal placeholder:text-zinc-500 m-0 caret-orange-400"
+                        className="w-full bg-transparent border-none outline-none focus:ring-0 text-sm pointer-coarse:text-base/5 text-white font-medium placeholder:font-normal placeholder:text-zinc-500 m-0 caret-orange-400"
                         autoComplete="off"
                     />
                     <FiChevronDown

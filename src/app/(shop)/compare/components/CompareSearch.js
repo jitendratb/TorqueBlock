@@ -35,7 +35,7 @@ export default function CompareSearch({
                 <input
                     type="text"
                     placeholder={placeholder}
-                    className="relative w-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl pl-12 pr-10 py-3.5 text-sm text-white font-bold placeholder:text-zinc-500 focus:outline-none focus:border-orange-500/40 focus:bg-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.4)] transition-all duration-500"
+                    className="relative w-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl pl-12 pr-10 py-3.5 text-sm pointer-coarse:text-base/5 text-white font-bold placeholder:text-zinc-500 focus:outline-none focus:border-orange-500/40 focus:bg-white/10 shadow-[0_8px_30px_rgb(0,0,0,0.4)] transition-all duration-500"
                     value={searchQuery}
                     onChange={onSearchChange}
                 />

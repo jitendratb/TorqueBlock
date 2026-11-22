@@ -16,7 +16,7 @@ export default function CategorySearchBar({ searchQuery, setSearchQuery, count }
                     placeholder="Search riding styles..."
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full pl-12 pr-12 py-4 bg-zinc-900/60 hover:bg-zinc-900 focus:bg-black border border-zinc-800 focus:border-orange-500/50 rounded-2xl text-sm text-white placeholder-zinc-500 outline-none transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.3)] focus:shadow-[0_0_20px_rgba(249,115,22,0.1)]"
+                    className="w-full pl-12 pr-12 py-4 bg-zinc-900/60 hover:bg-zinc-900 focus:bg-black border border-zinc-800 focus:border-orange-500/50 rounded-2xl text-sm pointer-coarse:text-base/5 text-white placeholder-zinc-500 outline-none transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.3)] focus:shadow-[0_0_20px_rgba(249,115,22,0.1)]"
                 />
                 {searchQuery && (
                     <button

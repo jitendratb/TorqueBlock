@@ -51,7 +51,7 @@ function BrandsClient({ brands = [] }) {
                             placeholder="Search premium brands..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-12 pr-4 py-3 bg-white/[0.03] hover:bg-white/[0.05] focus:bg-zinc-950/60 border border-white/10 focus-within:bg-white/20 focus-within:border-white focus-within:ring-4 focus-within:ring-blue-500/20 focus-within:shadow-md cursor-text rounded-xl text-sm text-white placeholder-zinc-500 outline-none transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
+                            className="w-full pl-12 pr-4 py-3 bg-white/[0.03] hover:bg-white/[0.05] focus:bg-zinc-950/60 border border-white/10 focus-within:bg-white/20 focus-within:border-white focus-within:ring-4 focus-within:ring-blue-500/20 focus-within:shadow-md cursor-text rounded-xl text-sm pointer-coarse:text-base/5 text-white placeholder-zinc-500 outline-none transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.2)]"
                         />
                     </div>
                     

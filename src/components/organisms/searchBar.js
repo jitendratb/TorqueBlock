@@ -253,11 +253,11 @@ function SearchBar({
                             searchInput.trim() && showSuggestions && setShowSuggestions(true);
                         }}
                         onBlur={() => setIsFocused(false)}
-                        className="w-full bg-transparent text-white text-xs md:text-sm outline-none z-10 pl-0 truncate"
+                        className="w-full bg-transparent text-white text-xs md:text-sm pointer-coarse:text-base/5 outline-none z-10 pl-0 truncate"
                         aria-label="Search"
                     />
                     {completion && (
-                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 flex items-center overflow-hidden whitespace-pre text-xs md:text-sm font-normal">
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 flex items-center overflow-hidden whitespace-pre text-xs md:text-sm pointer-coarse:text-base/5 font-normal">
                             <span className="invisible">{searchInput}</span>
                             <span onMouseDown={acceptCompletion} className="pointer-events-auto cursor-pointer text-white/40">{completion.ghost}</span>
                             <span onMouseDown={acceptCompletion} className="pointer-events-auto ml-2 shrink-0 cursor-pointer rounded-md border border-white/30 bg-white/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase leading-none tracking-wider text-white/70 pointer-coarse:px-2 pointer-coarse:py-1.5">

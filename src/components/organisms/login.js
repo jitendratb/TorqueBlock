@@ -151,8 +151,22 @@ function Login({ isOpen, onClose }) {
         }
     };
 
+    const fillOtp = (digits, start) => {
+        if (digits.length >= OTP_LENGTH) start = 0;
+        const newOtp = [...otp];
+        digits.slice(0, OTP_LENGTH - start).split('').forEach((d, i) => {
+            newOtp[start + i] = d;
+        });
+        setOtp(newOtp);
+        otpRefs.current[Math.min(start + digits.length, OTP_LENGTH - 1)]?.focus();
+    };
+
     const handleOtpChange = (value, index) => {
         const cleanValue = value.replace(/\D/g, '');
+        if (cleanValue.length > (otp[index] ? 2 : 1)) {
+            fillOtp(cleanValue.slice(-OTP_LENGTH), index);
+            return;
+        }
         if (!cleanValue) {
             const newOtp = [...otp];
             newOtp[index] = '';
@@ -182,11 +196,9 @@ function Login({ isOpen, onClose }) {
 
     const handleOtpPaste = (e) => {
         e.preventDefault();
-        const pastedData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
-        if (pastedData.length === OTP_LENGTH) {
-            setOtp(pastedData.split(''));
-            otpRefs.current[OTP_LENGTH - 1]?.focus();
-        }
+        const digits = e.clipboardData.getData('text').replace(/\D/g, '');
+        if (!digits) return;
+        fillOtp(digits.slice(0, OTP_LENGTH), Math.max(otpRefs.current.indexOf(e.target), 0));
     };
 
     const handleVerifyOtp = async (e) => {
@@ -327,7 +339,7 @@ function Login({ isOpen, onClose }) {
                                     <Input
                                         key={idx}
                                         type="tel"
-                                        maxLength={1}
+                                        inputMode="numeric"
                                         value={digit}
                                         ref={(el) => (otpRefs.current[idx] = el)}
                                         onChange={(e) => handleOtpChange(e.target.value, idx)}
