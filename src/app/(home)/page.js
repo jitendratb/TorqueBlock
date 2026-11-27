@@ -19,6 +19,7 @@ import HeroSearchChips from './component/HeroSearchChips'
 import ProductFamilyFeatureCard from './component/ProductFamilyFeatureCard'
 import HeroBanner from './component/HeroBanner'
 import RidersNetworkBanner from './component/RidersNetworkBanner'
+import ReferEarnBanner from '@/app/(shop)/Components/ReferEarn/ReferEarnBanner'
 
 
 const FeatureCard = dynamic(() => import('./component/FeatureCard'))
@@ -234,6 +235,10 @@ function page() {
               <Suspense fallback={<ReviewsSectionSkeleton />}>
                 <ReviewsSection />
               </Suspense>
+            </section>
+
+            <section aria-label="Refer & Earn">
+              <ReferEarnBanner />
             </section>
 
             {/* <section aria-label="B2B Enterprise Tyre Distribution">

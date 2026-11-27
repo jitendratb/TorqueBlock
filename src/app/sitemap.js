@@ -19,6 +19,7 @@ export default async function sitemap() {
     '/contact',
     '/trending',
     '/tbrn',
+    '/refer-and-earn',
     '/privacy-policy',
     '/return-policy',
     '/shipping-policy',

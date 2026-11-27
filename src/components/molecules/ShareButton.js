@@ -4,24 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { FiLink, FiShare2 } from "react-icons/fi";
 import { useToast } from "@/context/ToastContext";
-
-const copyText = async (text) => {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.setAttribute("readonly", "");
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        const copied = document.execCommand("copy");
-        textarea.remove();
-        return copied;
-    }
-};
+import { copyText, openWhatsAppShare } from "@/utils/share";
 
 export default function ShareButton({ title, getUrl = () => window.location.href, className = "" }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -55,12 +38,7 @@ export default function ShareButton({ title, getUrl = () => window.location.href
 
     const handleWhatsApp = () => {
         setIsOpen(false);
-        const message = `Check out ${title} on Torque Block:\n${getUrl()}`;
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        const url = isMobile
-            ? `https://wa.me/?text=${encodeURIComponent(message)}`
-            : `https://web.whatsapp.com/send?text=${encodeURIComponent(message)}`;
-        window.open(url, "_blank", "noopener,noreferrer");
+        openWhatsAppShare(`Check out ${title} on Torque Block:\n${getUrl()}`);
     };
 
     return (

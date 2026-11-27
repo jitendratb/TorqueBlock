@@ -600,9 +600,19 @@ button {
   animation: hero-scroll-cue 2.2s ease-in-out infinite;
 }
 
+@keyframes pass-sheen {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-pass-sheen {
+  animation: pass-sheen 7s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-kenburns,
   .hero-scroll-cue,
+  .animate-pass-sheen,
   .animate-telemetry-glow,
   .animate-scanline,
   .animate-marquee,

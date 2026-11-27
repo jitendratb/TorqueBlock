@@ -23,6 +23,36 @@ class OrderService {
         }
     }
 
+    async createOrder(orderData) {
+        try {
+            const response = await TorqueBlockApi.post('/user-orders/create', orderData);
+            return response;
+        } catch (error) {
+            console.error('Error creating order:', error);
+            throw error;
+        }
+    }
+
+    async verifyPayment(paymentData) {
+        try {
+            const response = await TorqueBlockApi.post('/user-orders/verify-payment', paymentData);
+            return response;
+        } catch (error) {
+            console.error('Error verifying payment:', error);
+            throw error;
+        }
+    }
+
+    async paymentFailed(failedData) {
+        try {
+            const response = await TorqueBlockApi.post('/user-orders/payment-failed', failedData);
+            return response;
+        } catch (error) {
+            console.error('Error marking payment as failed:', error);
+            throw error;
+        }
+    }
+
     async getOrderHistory(page = 1, limit = 10, search, status, options = {}) {
         try {
             const params = { page, limit };

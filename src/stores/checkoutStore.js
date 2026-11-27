@@ -82,6 +82,28 @@ export const getCouponDiscount = (cart, coupon) => {
     return Math.min(subtotal, discount);
 };
 
+const NATIVE_CHECKOUT_PATH = '/checkout';
+const ATTRIBUTION_KEY = 'gk_attribution';
+
+const captureLandingAttribution = () => {
+    const utm = [...new URLSearchParams(window.location.search)].filter(([key]) => key.startsWith('utm_'));
+    const current = {
+        origin_referrer: document.referrer,
+        landing_page: window.location.href,
+        ad_source: utm.length ? `?${utm.map(([key, value]) => `${key}=${value}`).join('&')}` : '',
+    };
+    try {
+        const saved = sessionStorage.getItem(ATTRIBUTION_KEY);
+        if (saved) return JSON.parse(saved);
+        sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(current));
+    } catch {
+        return current;
+    }
+    return current;
+};
+
+const landingAttribution = typeof window === 'undefined' ? {} : captureLandingAttribution();
+
 let gokwikEventsBound = false;
 
 const useCheckoutStore = create((set, get) => ({
@@ -151,7 +173,11 @@ const useCheckoutStore = create((set, get) => ({
                 type: 'merchantInfo',
                 mid,
                 ...(phoneNumber && { phoneNumber }),
-                merchantParams: { merchantCheckoutId }
+                merchantParams: { merchantCheckoutId },
+                origin_referrer: landingAttribution.origin_referrer || '',
+                landing_page: landingAttribution.landing_page || window.location.href,
+                ...(landingAttribution.ad_source && { ad_source: landingAttribution.ad_source }),
+                nativeCheckoutUrl: `${window.location.origin}${NATIVE_CHECKOUT_PATH}`
             });
         } catch (err) {
             set({ status: 'idle', notice: { type: 'error', message: err?.response?.data?.message || 'Failed to start checkout. Please try again.' } });
