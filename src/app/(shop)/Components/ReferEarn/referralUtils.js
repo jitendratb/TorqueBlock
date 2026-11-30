@@ -93,6 +93,10 @@ export const REFERRAL_FAQS = [
     },
 ];
 
+export const ROW = 'flex items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] p-3 transition-colors hover:border-white/10 hover:bg-white/[0.05] sm:gap-4 sm:p-4';
+
+export const ROW_ICON = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-lg sm:h-11 sm:w-11';
+
 export const PURCHASE_STATUS = {
     pending: { label: 'Pending', className: 'border-blue-500/30 bg-blue-500/10 text-blue-300' },
     credited: { label: 'Credited', className: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' },
@@ -106,7 +110,23 @@ export const WALLET_SOURCE_LABELS = {
     order_payment: 'Used on an order',
     order_refund: 'Refund to wallet',
     admin_adjustment: 'Adjusted by Torque Block',
+    withdrawal: 'Withdrawal to UPI',
+    withdrawal_refund: 'Withdrawal returned',
 };
+
+export const WITHDRAWAL_LABELS = {
+    pending: 'Withdrawal in progress',
+    paid: 'Withdrawn to UPI',
+    rejected: 'Withdrawal declined',
+};
+
+export const UPI_ID_PATTERN = /^[a-z0-9._-]{2,50}@[a-z][a-z0-9]{1,48}$/;
+
+export const walletEntryLabel = (entry) =>
+    (entry.source === 'withdrawal' && WITHDRAWAL_LABELS[entry.withdrawalStatus]) || WALLET_SOURCE_LABELS[entry.source] || 'Wallet update';
+
+export const findPendingWithdrawal = (referral) =>
+    referral?.withdrawals?.find((request) => request.status === 'pending') || null;
 
 export const isReferralActive = (referral) =>
     referral?.status === 'active' && referral?.codeStatus === 'active';

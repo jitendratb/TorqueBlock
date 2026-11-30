@@ -9,6 +9,15 @@ class ReferralService {
             throw error;
         }
     }
+
+    async requestWithdrawal(payload) {
+        try {
+            return await TorqueBlockApi.post('/referral/withdrawals', payload);
+        } catch (error) {
+            console.error('Error requesting withdrawal:', error);
+            throw error;
+        }
+    }
 }
 
 const referralService = new ReferralService();

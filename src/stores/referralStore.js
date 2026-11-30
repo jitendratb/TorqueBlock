@@ -30,6 +30,16 @@ const useReferralStore = create((set, get) => ({
         }
     },
 
+    requestWithdrawal: async (payload) => {
+        try {
+            return await referralService.requestWithdrawal(payload);
+        } catch (error) {
+            return { success: false, message: error?.response?.data?.message || 'Could not request the withdrawal. Please try again.' };
+        } finally {
+            get().fetchReferral({ force: true });
+        }
+    },
+
     clearReferral: () => {
         latestRequest++;
         set({ referral: null, loading: false, error: null });

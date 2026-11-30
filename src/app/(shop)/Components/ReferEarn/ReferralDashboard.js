@@ -1,11 +1,12 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { FiArrowDownLeft, FiArrowUpRight } from 'react-icons/fi';
 import { GiCarWheel } from 'react-icons/gi';
 import { IoPeopleOutline, IoReceiptOutline, IoTimeOutline, IoTrendingUpOutline, IoWalletOutline } from 'react-icons/io5';
 import useMyReferral from './useMyReferral';
-import { PURCHASE_STATUS, WALLET_SOURCE_LABELS, formatDate, formatMoney } from './referralUtils';
+import WalletRow from './WalletRow';
+import WithdrawButton from './WithdrawButton';
+import { PURCHASE_STATUS, ROW, ROW_ICON, findPendingWithdrawal, formatDate, formatMoney } from './referralUtils';
 
 const PAGE_SIZE = 6;
 
@@ -15,17 +16,18 @@ const STAT_TONES = {
     emerald: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
 };
 
-const ROW = 'flex items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] p-3 transition-colors hover:border-white/10 hover:bg-white/[0.05] sm:gap-4 sm:p-4';
-const ROW_ICON = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-lg sm:h-11 sm:w-11';
-
-function StatTile({ label, value, icon: Icon, tone }) {
+function StatTile({ label, value, icon: Icon, tone, action, note }) {
     return (
         <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-xl transition-colors duration-300 hover:border-orange-500/30">
-            <span className={`flex h-9 w-9 items-center justify-center rounded-xl border transition-transform duration-300 group-hover:scale-110 ${STAT_TONES[tone]}`}>
-                <Icon aria-hidden="true" />
-            </span>
+            <div className="flex items-start justify-between gap-2">
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-transform duration-300 group-hover:scale-110 ${STAT_TONES[tone]}`}>
+                    <Icon aria-hidden="true" />
+                </span>
+                {action}
+            </div>
             <p className="mt-3 text-[10px] font-black uppercase tracking-widest text-zinc-400">{label}</p>
             <p className="mt-1 truncate text-xl font-black tracking-tight text-white sm:text-2xl">{value}</p>
+            {note && <p className="mt-1 truncate text-[11px] font-semibold text-amber-300">{note}</p>}
         </div>
     );
 }
@@ -69,31 +71,6 @@ function ReferralOrderRow({ line }) {
     );
 }
 
-function WalletRow({ entry }) {
-    const isCredit = entry.transactionType === 'credit';
-    const Icon = isCredit ? FiArrowDownLeft : FiArrowUpRight;
-
-    return (
-        <li className={ROW}>
-            <span
-                aria-hidden="true"
-                className={`${ROW_ICON} ${isCredit ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-rose-500/30 bg-rose-500/10 text-rose-400'}`}
-            >
-                <Icon />
-            </span>
-            <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-white">{WALLET_SOURCE_LABELS[entry.source] || 'Wallet update'}</p>
-                <p className="mt-0.5 truncate text-xs text-zinc-400">
-                    {[formatDate(entry.createdAt), `Balance ${formatMoney(entry.balanceAfter)}`].filter(Boolean).join(' · ')}
-                </p>
-            </div>
-            <p className={`shrink-0 text-sm font-black ${isCredit ? 'text-emerald-400' : 'text-rose-400'}`}>
-                {isCredit ? '+' : '−'}{formatMoney(entry.amount)}
-            </p>
-        </li>
-    );
-}
-
 function DashboardSkeleton() {
     return (
         <div aria-hidden="true" className="mt-10 space-y-6">
@@ -130,8 +107,16 @@ export default function ReferralDashboard() {
     const items = activeTab === 'orders' ? orders : wallet;
     const remaining = items.length - visibleCount;
 
+    const pendingWithdrawal = findPendingWithdrawal(referral);
     const stats = [
-        { label: 'Wallet balance', value: formatMoney(referral.walletMoney), icon: IoWalletOutline, tone: 'orange' },
+        {
+            label: 'Wallet balance',
+            value: formatMoney(referral.walletMoney),
+            icon: IoWalletOutline,
+            tone: 'orange',
+            action: typeof referral.minWithdrawal === 'number' && <WithdrawButton referral={referral} />,
+            note: pendingWithdrawal && `${formatMoney(pendingWithdrawal.amount)} withdrawal pending`,
+        },
         { label: 'Pending rewards', value: formatMoney(referral.pendingEarning), icon: IoTimeOutline, tone: 'blue' },
         { label: 'Total earned', value: formatMoney(referral.totalEarned), icon: IoTrendingUpOutline, tone: 'emerald' },
         { label: 'Referred orders', value: String(referral.referredOrders ?? 0), icon: IoPeopleOutline, tone: 'orange' },
