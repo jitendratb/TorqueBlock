@@ -13,7 +13,7 @@ class CartService {
         }
     }
 
-    async addToCart({ productId, productName, sku, image, size, quantity, unitPrice, discountPrice, totalPrice }) {
+    async addToCart({ productId, productName, sku, image, size, quantity, unitPrice, discountPrice, totalPrice, offerId }) {
         try {
             const response = await TorqueBlockApi.post('/cart', {
                 productId,
@@ -24,7 +24,8 @@ class CartService {
                 quantity,
                 unitPrice,
                 discountPrice,
-                totalPrice
+                totalPrice,
+                ...(offerId && { offerId })
             });
 
             return response;

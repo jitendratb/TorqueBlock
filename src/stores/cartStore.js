@@ -126,6 +126,7 @@ const useCartStore = create(
                 quantity: item.quantity,
                 unitPrice: item.selectedFront.price,
                 discountPrice: frontDisc,
+                offerId: item.selectedFront.offerId,
                 totalPrice: Math.max(0, item.selectedFront.price - frontDisc) * item.quantity,
                 type: itemType
               }));
@@ -141,6 +142,7 @@ const useCartStore = create(
                 quantity: item.quantity,
                 unitPrice: item.selectedRear.price,
                 discountPrice: rearDisc,
+                offerId: item.selectedRear.offerId,
                 totalPrice: Math.max(0, item.selectedRear.price - rearDisc) * item.quantity,
                 type: itemType
               }));
@@ -156,6 +158,7 @@ const useCartStore = create(
                 quantity: item.quantity,
                 unitPrice: item.selectedGeneric.price,
                 discountPrice: genDisc,
+                offerId: item.selectedGeneric.offerId,
                 totalPrice: Math.max(0, item.selectedGeneric.price - genDisc) * item.quantity,
                 type: itemType
               }));
@@ -281,6 +284,7 @@ const useCartStore = create(
                 quantity: 1,
                 unitPrice: selectedFront.price,
                 discountPrice: frontDisc,
+                offerId: selectedFront.offerId,
                 totalPrice: frontNetPrice,
                 type: selectedFront.type || product.type || 'Tyre'
               }));
@@ -298,6 +302,7 @@ const useCartStore = create(
                 quantity: 1,
                 unitPrice: selectedRear.price,
                 discountPrice: rearDisc,
+                offerId: selectedRear.offerId,
                 totalPrice: rearNetPrice,
                 type: selectedRear.type || product.type || 'Tyre'
               }));
@@ -315,6 +320,7 @@ const useCartStore = create(
                 quantity: 1,
                 unitPrice: selectedGeneric.price,
                 discountPrice: genDisc,
+                offerId: selectedGeneric.offerId,
                 totalPrice: genNetPrice,
                 type: selectedGeneric.type || product.type || 'Tyre'
               }));

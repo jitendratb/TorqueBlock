@@ -146,7 +146,8 @@ const useCheckoutStore = create((set, get) => ({
         try {
             const items = cart.map((item) => {
                 const { isTube, id } = getLineTarget(item);
-                return { ...(isTube ? { tubeId: id } : { productId: id }), quantity: item.quantity };
+                const { offerId } = getSize(item);
+                return { ...(isTube ? { tubeId: id } : { productId: id }), quantity: item.quantity, ...(!isTube && offerId && { offerId }) };
             });
 
             const response = await orderService.startGokwikCheckout({
