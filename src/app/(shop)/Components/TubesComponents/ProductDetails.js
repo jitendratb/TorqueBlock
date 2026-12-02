@@ -5,7 +5,6 @@ import ProductGallery from "@/components/organisms/ProductGallery";
 import ProductTrust from "@/components/molecules/ProductTrust";
 import ShareButton from "@/components/molecules/ShareButton";
 import useCartStore from "@/stores/cartStore";
-import useCheckoutStore from "@/stores/checkoutStore";
 import { FaTag, FaMotorcycle, FaWrench, FaBell } from "react-icons/fa";
 import { RiSparkling2Fill } from "react-icons/ri";
 import PriceCard from "../PriceCard";
@@ -40,7 +39,6 @@ const toCartTube = (item) => {
 };
 
 export default function ProductDetails({ tube, otherTubes = [] }) {
-    const startCheckout = useCheckoutStore((state) => state.startCheckout);
     const { addToCart } = useCartStore();
     const buyBarRef = useRef(null);
 
@@ -125,16 +123,13 @@ export default function ProductDetails({ tube, otherTubes = [] }) {
         addTubesToCart(true);
     }, [tube, addTubesToCart]);
 
-    const handleBuyNow = useCallback(() => {
-        if (!tube) return;
-        addTubesToCart(false);
-        startCheckout();
-    }, [tube, addTubesToCart, startCheckout]);
-
     const handleNotify = useCallback(() => {
         setIsRinging(true);
         handleAddToCart();
     }, [handleAddToCart]);
+
+    const canNotify = availability === "backorder" || availability === "out_of_stock";
+    const canAddToCart = availability !== "backorder";
 
     if (!tube) {
         return (
@@ -268,16 +263,18 @@ export default function ProductDetails({ tube, otherTubes = [] }) {
                         </section>
                     )}
 
-                    <div ref={buyBarRef} className={`grid gap-2 md:gap-4 ${availability === "backorder" ? 'grid-cols-1' : 'grid-cols-2'}`}>
-                        <button
-                            type="button"
-                            onClick={handleAddToCart}
-                            className={`${availability === "backorder" ? 'hidden' : ''} py-4 lg:py-3 px-1 rounded-xl font-black uppercase tracking-widest text-xs sm:text-sm bg-white/10 text-white border border-white/10 hover:bg-white/15 backdrop-blur-md shadow-lg transform hover:-translate-y-1 transition-all duration-300 cursor-pointer`}
-                        >
-                            Add to Cart
-                        </button>
+                    <div ref={buyBarRef} className={`grid gap-2 md:gap-4 ${canAddToCart && canNotify ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                        {canAddToCart && (
+                            <button
+                                type="button"
+                                onClick={handleAddToCart}
+                                className={`py-4 lg:py-3 px-1 flex flex-wrap gap-x-1 justify-center items-center rounded-xl font-black uppercase tracking-widest text-xs sm:text-sm text-white transform hover:-translate-y-1 transition-all duration-300 cursor-pointer ${canNotify ? 'bg-white/10 border border-white/10 hover:bg-white/15 backdrop-blur-md shadow-lg' : 'bg-orange-500 hover:bg-orange-600 shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:shadow-[0_0_40px_rgba(249,115,22,0.6)]'}`}
+                            >
+                                Add to Cart {selectedTube && <span className="inline-block">({formatPrice(prices.totalPrice)})</span>}
+                            </button>
+                        )}
 
-                        {(availability === "backorder" || availability === "out_of_stock") ? (
+                        {canNotify && (
                             <button
                                 type="button"
                                 onClick={handleNotify}
@@ -285,14 +282,6 @@ export default function ProductDetails({ tube, otherTubes = [] }) {
                             >
                                 CHECK AVAILABILITY
                                 <FaBell className={`text-sm ${isRinging ? "animate-bell-ring" : ""}`} aria-hidden="true" />
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={handleBuyNow}
-                                className="py-4 lg:py-3 px-1 flex gap-1 justify-center items-center rounded-lg font-black uppercase tracking-widest text-xs sm:text-sm bg-orange-500 text-white hover:bg-orange-600 shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:shadow-[0_0_40px_rgba(249,115,22,0.6)] transform hover:-translate-y-1 transition-all duration-300 cursor-pointer"
-                            >
-                                Buy Now {selectedTube && <span className="inline-block"> ({formatPrice(prices.totalPrice)})</span>}
                             </button>
                         )}
                     </div>
@@ -312,7 +301,6 @@ export default function ProductDetails({ tube, otherTubes = [] }) {
                 isRinging={isRinging}
                 notifyLabel="Check Availability"
                 onAddToCart={handleAddToCart}
-                onBuyNow={handleBuyNow}
                 onNotify={handleNotify}
             />
         </section>

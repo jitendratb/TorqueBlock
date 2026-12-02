@@ -11,7 +11,7 @@ const AVAILABILITY = {
 };
 const OUT_OF_STOCK = { label: "Out of Stock", badge: "border-red-500/20 bg-red-500/10 text-red-400" };
 
-export default function StickyBuyBar({ isVisible, image, name, subtitle, availability, price, priceNote, isRinging, notifyLabel = "Notify Me", onAddToCart, onBuyNow, onNotify }) {
+export default function StickyBuyBar({ isVisible, image, name, subtitle, availability, price, priceNote, isRinging, notifyLabel = "Notify Me", onAddToCart, onNotify }) {
     const stock = AVAILABILITY[availability] || OUT_OF_STOCK;
     const canNotify = availability === "backorder" || availability === "out_of_stock";
     const canAddToCart = availability !== "backorder";
@@ -48,17 +48,17 @@ export default function StickyBuyBar({ isVisible, image, name, subtitle, availab
 
                 <span className="hidden lg:block h-12 w-px shrink-0 bg-white/10" aria-hidden="true" />
 
-                <div className={`grid gap-2 md:flex md:shrink-0 lg:gap-3 ${canAddToCart ? "grid-cols-2" : "grid-cols-1"}`}>
+                <div className={`grid gap-2 md:flex md:shrink-0 lg:gap-3 ${canAddToCart && canNotify ? "grid-cols-2" : "grid-cols-1"}`}>
                     {canAddToCart && (
                         <button
                             type="button"
                             onClick={onAddToCart}
-                            className="rounded-xl border border-white/10 bg-white/10 px-4 lg:px-8 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-white/15 transition-colors duration-300 cursor-pointer"
+                            className={`rounded-xl px-4 lg:px-8 py-3 text-xs font-black uppercase tracking-widest text-white transition-colors duration-300 cursor-pointer ${canNotify ? "border border-white/10 bg-white/10 hover:bg-white/15" : "bg-orange-500 hover:bg-orange-600 shadow-[0_0_20px_rgba(249,115,22,0.3)]"}`}
                         >
                             Add to Cart
                         </button>
                     )}
-                    {canNotify ? (
+                    {canNotify && (
                         <button
                             type="button"
                             onClick={onNotify}
@@ -66,14 +66,6 @@ export default function StickyBuyBar({ isVisible, image, name, subtitle, availab
                         >
                             {notifyLabel}
                             <FaBell className={`text-sm ${isRinging ? "animate-bell-ring" : ""}`} aria-hidden="true" />
-                        </button>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={onBuyNow}
-                            className="rounded-xl bg-orange-500 px-4 lg:px-8 py-3 text-xs font-black uppercase tracking-widest text-white hover:bg-orange-600 shadow-[0_0_20px_rgba(249,115,22,0.3)] transition-colors duration-300 cursor-pointer"
-                        >
-                            Buy Now
                         </button>
                     )}
                 </div>

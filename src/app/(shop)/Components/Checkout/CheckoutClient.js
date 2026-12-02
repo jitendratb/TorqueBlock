@@ -11,6 +11,7 @@ import { useToast } from '@/context/ToastContext';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import TorqueBlockApi from '@/lib/api';
+import { formatPrice } from '@/utils/formatPrice';
 import couponService from '@/services/couponService';
 import { Input } from '@/components/atoms/input';
 import AddressSkeleton from './AddressSkeleton';
@@ -71,14 +72,6 @@ export default function CheckoutClient() {
         setIsMounted(true);
     }, []);
 
-
-    const formatPrice = useCallback((price) => {
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: 'INR',
-            maximumFractionDigits: 0
-        }).format(price);
-    }, []);
 
     useEffect(() => {
         if (isMounted && !isAuthenticated) {
@@ -306,12 +299,16 @@ export default function CheckoutClient() {
 
                     const razorpayOrderId = response.razorpayOrder.id;
                     const selectedAddr = addresses.find(a => a._id === selectedAddressId);
+                    const purchaseDescription = (response.data?.items || [])
+                        .map((i) => [i.productName, i.size !== 'Standard' && i.size, `x ${i.quantity || 1}`].filter(Boolean).join(' '))
+                        .join(', ')
+                        .slice(0, 255);
                     const options = {
                         key: response.razorpayKey,
                         amount: response.razorpayOrder.amount,
                         currency: response.razorpayOrder.currency,
                         name: "TorqueBlock",
-                        description: "Purchase of High-Performance Tyres & Tubes",
+                        description: purchaseDescription || "Purchase of Value & High Performance Tyres & Tubes",
                         order_id: razorpayOrderId,
                         handler: async (payResponse) => {
                             setVerifyLoading(true);

@@ -7,6 +7,7 @@ import { useToast } from '@/context/ToastContext';
 import Slider from './Slider';
 import CartItem from '@/components/molecules/CartItem';
 import OfferCodeBox from '@/components/molecules/OfferCodeBox';
+import { formatPrice } from '@/utils/formatPrice';
 import { FaArrowRightLong } from "react-icons/fa6";
 import { IoCartOutline } from "react-icons/io5";
 import { CgSpinner } from 'react-icons/cg';
@@ -28,14 +29,6 @@ export default function CartSlider() {
     }, [cart]);
 
     const couponDiscount = useMemo(() => getCouponDiscount(cart, coupon), [cart, coupon]);
-
-    const formatPrice = useCallback((price) => {
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: 'INR',
-            maximumFractionDigits: 0
-        }).format(price);
-    }, []);
 
     const totalItems = useMemo(() => {
         return cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -134,7 +127,7 @@ export default function CartSlider() {
                 </div>
             </div>
         );
-    }, [cart, getCartTotal, couponDiscount, formatPrice, handleCheckout, isStarting, hasOutOfStockItems]);
+    }, [cart, getCartTotal, couponDiscount, handleCheckout, isStarting, hasOutOfStockItems]);
 
     return (
         <Slider

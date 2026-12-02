@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo } from 'react';
 import useCartStore from '@/stores/cartStore';
 import CartItem from '@/components/molecules/CartItem';
+import { formatPrice } from '@/utils/formatPrice';
 import { IoReceiptOutline } from 'react-icons/io5';
 
 export default function CartSummary({
@@ -12,14 +13,6 @@ export default function CartSummary({
     couponDiscount = 0
 }) {
     const { cart, removeFromCart, updateQuantity } = useCartStore();
-
-    const formatPrice = useCallback((price) => {
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: 'INR',
-            maximumFractionDigits: 0
-        }).format(price);
-    }, []);
 
     const totalDiscount = useMemo(() => {
         return cart.reduce((acc, item) => {

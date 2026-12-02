@@ -12,7 +12,6 @@ import useCartStore from "@/stores/cartStore";
 import { useToast } from "@/context/ToastContext";
 import Carousel from "@/components/organisms/Carousel";
 import useAuthStore from "@/stores/authStore";
-import useCheckoutStore from "@/stores/checkoutStore";
 import Login from "@/components/organisms/login";
 import { notifyService } from "@/services/notifyService";
 import StarRating from "@/components/atoms/StarRating";
@@ -31,7 +30,6 @@ const TUBE_TYPE_LABELS = { TT: 'Tube Type (TT)', TL: 'Tubeless (TL)' };
 
 const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId }) => {
     const [isLogin, setIsLogin] = useState(false);
-    const [pendingCheckout, setPendingCheckout] = useState(false);
     const [pendingNotify, setPendingNotify] = useState(false);
     const [isRinging, setIsRinging] = useState(false);
     const buyBarRef = useRef(null);
@@ -45,7 +43,6 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
         return () => observer.disconnect();
     }, []);
 
-    const startCheckout = useCheckoutStore((state) => state.startCheckout);
     const { isAuthenticated } = useAuthStore();
     const { addToCart } = useCartStore();
     const toast = useToast();
@@ -230,46 +227,6 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
         addToCart(parentTyre, selectedFront, selectedRear, selectedGeneric);
     }, [parentTyre, tyreData, selectedTubeType, selectedOpposite, isOfferActive, hasExclusiveTag, addToCart, toast]);
 
-    const handleBuyNow = useCallback((bypassAuth = false) => {
-        if (!tyreData?.availability) {
-            toast.warning("This product is currently out of stock.");
-            return;
-        }
-
-        if (!isAuthenticated && bypassAuth !== true) {
-            setPendingCheckout(true);
-            setIsLogin(true);
-            return;
-        }
-
-        if (!parentTyre) {
-            toast.error("Product details not fully loaded");
-            return;
-        }
-
-        const position = tyreData?.position?.toLowerCase();
-        let selectedFront = null;
-        let selectedRear = null;
-        let selectedGeneric = null;
-
-        if (position?.includes('front')) {
-            selectedFront = tyreData;
-            if (selectedOpposite) {
-                selectedRear = selectedOpposite;
-            }
-        } else if (position?.includes('rear')) {
-            selectedRear = tyreData;
-            if (selectedOpposite) {
-                selectedFront = selectedOpposite;
-            }
-        } else {
-            selectedGeneric = tyreData;
-        }
-
-        addToCart(parentTyre, selectedFront, selectedRear, selectedGeneric, false);
-        startCheckout();
-    }, [tyreData, isAuthenticated, parentTyre, selectedOpposite, addToCart, startCheckout, toast]);
-
     const handleNotify = useCallback(async (bypassAuth = false) => {
         setIsRinging(true);
         setTimeout(() => setIsRinging(false), 600);
@@ -294,23 +251,21 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
     }, [isAuthenticated, tyreData?._id, selectedOpposite?._id, toast]);
 
     useEffect(() => {
-        if (isAuthenticated && pendingCheckout && !isLogin) {
-            handleBuyNow(true);
-            setPendingCheckout(false);
-        }
         if (isAuthenticated && pendingNotify) {
             handleNotify(true);
             setPendingNotify(false);
         }
-    }, [isAuthenticated, pendingCheckout, pendingNotify, isLogin, handleBuyNow, handleNotify]);
+    }, [isAuthenticated, pendingNotify, handleNotify]);
 
     const handleCloseLogin = useCallback(() => {
         setIsLogin(false);
         if (!isAuthenticated) {
-            setPendingCheckout(false);
             setPendingNotify(false);
         }
     }, [isAuthenticated]);
+
+    const canNotify = tyreData?.availability === "backorder" || tyreData?.availability === "out_of_stock";
+    const canAddToCart = tyreData?.availability !== "backorder";
 
     const renderCarouselItem = useCallback((item) => {
         const offerProductId = tyreData?.offerProductId || tyreData?.offer?.offerProductId;
@@ -433,28 +388,25 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
                         </section>
                     )}
 
-                    <div ref={buyBarRef} className={`grid gap-2 md:gap-4 ${tyreData?.availability === "backorder" ? 'grid-cols-1' : 'grid-cols-2'}`}>
-                        <button
-                            onClick={handleAddToCart}
-                            className={`${tyreData?.availability === "backorder" && 'hidden'} py-4 lg:py-3 px-1 rounded-xl font-black uppercase tracking-widest text-xs sm:text-sm bg-white/10 text-white border border-white/10 hover:bg-white/15 backdrop-blur-md shadow-lg transform hover:-translate-y-1 transition-all duration-300 cursor-pointer`}
-                        >
-                            Add to Cart
-                        </button>
-
-                        {(tyreData?.availability === "backorder" || tyreData?.availability === "out_of_stock") ? (
+                    <div ref={buyBarRef} className={`grid gap-2 md:gap-4 ${canAddToCart && canNotify ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                        {canAddToCart && (
                             <button
+                                type="button"
+                                onClick={handleAddToCart}
+                                className={`py-4 lg:py-3 px-1 flex flex-wrap gap-x-1 justify-center items-center rounded-xl font-black uppercase tracking-widest text-xs sm:text-sm text-white transform hover:-translate-y-1 transition-all duration-300 cursor-pointer ${canNotify ? 'bg-white/10 border border-white/10 hover:bg-white/15 backdrop-blur-md shadow-lg' : 'bg-orange-500 hover:bg-orange-600 shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:shadow-[0_0_40px_rgba(249,115,22,0.6)]'}`}
+                            >
+                                Add to Cart {selectedOpposite && <span className="inline-block">({formatPrice(prices.totalPrice)})</span>}
+                            </button>
+                        )}
+
+                        {canNotify && (
+                            <button
+                                type="button"
                                 onClick={() => handleNotify(false)}
                                 className="py-4 lg:py-3 px-4 flex gap-2 items-center justify-center rounded-lg font-black uppercase tracking-widest text-xs sm:text-sm bg-orange-500 text-white hover:bg-orange-600 active:scale-95 shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:shadow-[0_0_40px_rgba(249,115,22,0.6)] transform hover:-translate-y-1 transition-all duration-300 cursor-pointer"
                             >
                                 NOTIFY ME
                                 <FaBell className={`text-sm ${isRinging ? "animate-bell-ring" : ""}`} aria-hidden="true" />
-                            </button>
-                        ) : (
-                            <button
-                                onClick={() => handleBuyNow(false)}
-                                className="py-4 lg:py-3 px-1 flex gap-1 justify-center items-center rounded-lg font-black uppercase tracking-widest text-xs sm:text-sm bg-orange-500 text-white hover:bg-orange-600 shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:shadow-[0_0_40px_rgba(249,115,22,0.6)] transform hover:-translate-y-1 transition-all duration-300 cursor-pointer"
-                            >
-                                Buy Now {selectedOpposite && <span className="inline-block"> ({formatPrice(prices.totalPrice)})</span>}
                             </button>
                         )}
                     </div>
@@ -472,7 +424,6 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
                 priceNote={selectedOpposite ? "Set of 2 (Incl. all taxes)" : "(Incl. all taxes)"}
                 isRinging={isRinging}
                 onAddToCart={handleAddToCart}
-                onBuyNow={() => handleBuyNow(false)}
                 onNotify={() => handleNotify(false)}
             />
             <Login isOpen={isLogin} onClose={handleCloseLogin} />
