@@ -114,7 +114,7 @@ export default async function TyresPage() {
             <LocalBusinessSchema />
 
 
-            <div className="space-y-4 pb-6">
+            <div className="space-y-4 pb-4">
                 <Breadcrumb items={BREADCRUMB_ITEMS} />
                 <TyresPageBanner />
                 {!hasError && categories.length > 0 ? (

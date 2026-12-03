@@ -5,9 +5,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import Slider from './Slider';
-import { IoHomeOutline, IoDiscOutline, IoSpeedometerOutline, IoGitCompareOutline, IoReceiptOutline, IoChevronForwardOutline, IoLogInOutline, IoLogOutOutline, IoTrendingUpOutline, IoCartOutline, IoPricetagsOutline, IoPeopleOutline, IoEllipseOutline, IoGridOutline, IoNewspaperOutline, IoInformationCircleOutline, IoCallOutline, IoCubeOutline, IoReturnUpBackOutline, IoDocumentTextOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
+import { IoHomeOutline, IoDiscOutline, IoSpeedometerOutline, IoGitCompareOutline, IoReceiptOutline, IoChevronForwardOutline, IoLogInOutline, IoLogOutOutline, IoTrendingUpOutline, IoCartOutline, IoPricetagsOutline, IoPeopleOutline, IoEllipseOutline, IoGridOutline, IoNewspaperOutline, IoInformationCircleOutline, IoCallOutline, IoCubeOutline, IoReturnUpBackOutline, IoDocumentTextOutline, IoShieldCheckmarkOutline, IoGiftOutline } from 'react-icons/io5';
 import useAuthStore from '@/stores/authStore';
 import useCartStore from '@/stores/cartStore';
+import { REFER_EARN_HREF } from '@/app/(shop)/Components/ReferEarn/referralUtils';
+import ReferEarnCard from '@/app/(shop)/Components/ReferEarn/ReferEarnCard';
 
 const infoSections = [
   {
@@ -126,6 +128,8 @@ export default function ManuSlider({ isOpen = false, setIsLoginOpen, onClose, wh
               <span className="text-[10px] font-bold uppercase tracking-wider">My Orders</span>
             </button>
           </div>
+
+          <ReferEarnCard onClick={onClose} />
         </div>
 
         <div className='space-y-2 md:hidden'>
@@ -273,6 +277,21 @@ export default function ManuSlider({ isOpen = false, setIsLoginOpen, onClose, wh
               <div className="flex items-center gap-2.5">
                 <IoPeopleOutline className="text-lg text-orange-500/80" />
                 <span className="text-[10px] font-bold">Torque Block Riders Network</span>
+              </div>
+              <IoChevronForwardOutline className="text-xs text-zinc-500" />
+            </Link>
+
+            <Link
+              href={REFER_EARN_HREF}
+              onClick={onClose}
+              className={`flex items-center justify-between p-3 rounded-xl border transition-all duration-300 active:scale-95 ${pathname === REFER_EARN_HREF
+                ? 'bg-orange-500/10 border-orange-500/20 text-orange-400'
+                : 'bg-white/[0.02] border-white/[0.05] hover:border-white/[0.1] text-white/80 hover:text-white hover:bg-white/[0.04]'
+                }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <IoGiftOutline className="text-lg text-orange-500/80" />
+                <span className="text-[10px] font-bold">Refer &amp; Earn</span>
               </div>
               <IoChevronForwardOutline className="text-xs text-zinc-500" />
             </Link>

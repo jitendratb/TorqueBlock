@@ -16,7 +16,7 @@ const ZOOM_EASE = "transform 200ms ease-out";
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
-export default function Lightbox({ images, index, onChange, onClose, alt }) {
+export default function Lightbox({ images, index, onChange, onClose, alt, action }) {
     const count = images.length;
     const boxRef = useRef(null);
     const closeRef = useRef(null);
@@ -202,6 +202,11 @@ export default function Lightbox({ images, index, onChange, onClose, alt }) {
             >
                 <FiX size={20} aria-hidden="true" />
             </button>
+            {action && (
+                <div className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-10 transition-all duration-300 starting:-translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+                    {action}
+                </div>
+            )}
             {index > 0 && (
                 <button type="button" aria-label="Previous image" onClick={() => go(index - 1)} className={`${navButton} left-3`}>
                     <FiChevronLeft size={22} aria-hidden="true" />

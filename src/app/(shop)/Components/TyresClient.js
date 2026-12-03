@@ -33,7 +33,7 @@ const FAQSection = dynamic(() => import("@/components/atoms/FAQSection"), {
 const TyresClient = memo(function TyresClient({ initialData }) {
     const tyre = initialData;
     return (
-        <div className="py-4 space-y-4">
+        <div className="pt-2 space-y-4">
             <ProductDetails tyre={tyre}  />
             <Description tyre={tyre} />
 

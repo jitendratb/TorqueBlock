@@ -21,7 +21,6 @@ function TyreSizeClient({ initialData, opposteProductId }) {
     }, [tyreSize])
 
     const isTubeType = tyreSize?.tubeType?.includes?.("TT") || tyreSize?.tubeType === "TT";
-    // Cards need populated size records; bare ids fall back to the category section
     const hasSimilorTyre = tyreSize?.similorTyre?.some?.((item) => item && typeof item === "object");
     const tyreName = tyreSize?.availableTyres?.productName;
     const similarTitle = tyreName ? `Alternatives to ${tyreName}` : "Similar Tyres";
@@ -29,8 +28,6 @@ function TyreSizeClient({ initialData, opposteProductId }) {
         ? `Hand-picked tyres to compare with this ${tyreSize.size}: check grip, mileage and price before you buy`
         : "Hand-picked tyres to compare: check grip, mileage and price before you buy";
     const categoryName = tyreSize?.availableTyres?.categoryId?.name;
-
-    console.log(tyreSize)
 
     return (
         <div className="flex flex-col gap-4  py-2 relative">

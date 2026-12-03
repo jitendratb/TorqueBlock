@@ -13,7 +13,7 @@ const toSlide = (img) => {
     return url ? { ...img, url } : null;
 };
 
-export default function ProductGallery({ images, alt = "Product", className = "h-[300px] lg:h-[540px]", children }) {
+export default function ProductGallery({ images, alt = "Product", className = "h-[300px] lg:h-[540px]", children, lightboxAction }) {
     const slides = useMemo(() => (Array.isArray(images) ? images : images ? [images] : []).map(toSlide).filter(Boolean), [images]);
     const { activeIndex, setActiveIndex, thumbStripRef, thumbScroll, updateThumbScroll, scrollThumbs, revealThumb } = useImageGallery(slides);
 
@@ -28,6 +28,7 @@ export default function ProductGallery({ images, alt = "Product", className = "h
                     onChange={(i) => { setActiveIndex(i); revealThumb(i); }}
                     alt={alt}
                     className="h-full"
+                    lightboxAction={lightboxAction}
                 />
                 {children}
             </div>

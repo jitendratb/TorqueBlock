@@ -5,7 +5,7 @@ import { AVATARS, RATING, REVIEWS, RIDERS } from './socialProof'
 function HeroBadges({ rating = RATING, reviews = REVIEWS }) {
   return (
     <div className='hidden md:flex justify-end h-auto'>
-      <div className='relative isolate flex items-center gap-4 overflow-hidden rounded-2xl border border-white/15 bg-white/10 px-3 py-3 shadow-2xl shadow-black/30 backdrop-blur-xl'>
+      <div className='relative isolate flex items-center gap-4 overflow-hidden rounded-2xl border border-white/15 bg-white/10 px-3 py-3 shadow-2xl shadow-black/30 backdrop-blur-xl backdrop-saturate-0'>
         <span aria-hidden="true" className='pointer-events-none absolute inset-x-6 top-0 block h-px bg-gradient-to-r from-transparent via-white/50 to-transparent' />
 
         {/* Trusted-by headline */}

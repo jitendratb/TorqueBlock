@@ -6,7 +6,7 @@ import Image from "@/components/molecules/CustomImage";
 import Lightbox from "@/components/molecules/Lightbox";
 import { TAP_SLOP, SLIDE_EASE, isSwipe, resist } from "@/utils/galleryGestures";
 
-export default function SwipeGallery({ images, activeIndex, onChange, alt = "Image", className = "", imageClassName = "" }) {
+export default function SwipeGallery({ images, activeIndex, onChange, alt = "Image", className = "", imageClassName = "", lightboxAction }) {
     const wrapRef = useRef(null);
     const start = useRef(null);
     const dragged = useRef(false);
@@ -124,7 +124,7 @@ export default function SwipeGallery({ images, activeIndex, onChange, alt = "Ima
                 )}
             </div>
             {open && (
-                <Lightbox images={images} index={activeIndex} onChange={onChange} onClose={() => setOpen(false)} alt={alt} />
+                <Lightbox images={images} index={activeIndex} onChange={onChange} onClose={() => setOpen(false)} alt={alt} action={lightboxAction} />
             )}
         </>
     );

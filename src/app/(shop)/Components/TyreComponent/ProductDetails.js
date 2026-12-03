@@ -5,6 +5,7 @@ import StarRating from "@/components/atoms/StarRating";
 import PriceCard from "./PriceCard";
 import ProductGallery from "@/components/organisms/ProductGallery";
 import ProductTrust from "@/components/molecules/ProductTrust";
+import ReferEarnPill from "../ReferEarn/ReferEarnPill";
 
 import { FaMotorcycle, FaRoad, FaBolt, FaFlagCheckered, FaShieldAlt, FaChevronDown } from "react-icons/fa";
 import { HiFire } from "react-icons/hi";
@@ -51,7 +52,9 @@ const ProductDetails = memo(function ProductDetails({ tyre, reviewsPromise }) {
         <section className="w-full relative">
             <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2 ">
                 <div className="flex flex-col gap-4">
-                    <ProductGallery images={tyre?.productImages} alt={tyre?.alt || "Tyre"} />
+                    <ProductGallery images={tyre?.productImages} alt={tyre?.alt || "Tyre"} lightboxAction={<ReferEarnPill />}>
+                        <ReferEarnPill className="absolute left-3 top-3 z-10" />
+                    </ProductGallery>
                 </div>
 
                 <div className="flex flex-col gap-4">

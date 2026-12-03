@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useCartStore from '@/stores/cartStore';
 import useCheckoutStore, { getCouponDiscount } from '@/stores/checkoutStore';
 import { useToast } from '@/context/ToastContext';
 import Slider from './Slider';
 import CartItem from '@/components/molecules/CartItem';
 import OfferCodeBox from '@/components/molecules/OfferCodeBox';
+import ReferEarnCard from '@/app/(shop)/Components/ReferEarn/ReferEarnCard';
 import { formatPrice } from '@/utils/formatPrice';
 import { FaArrowRightLong } from "react-icons/fa6";
 import { IoCartOutline } from "react-icons/io5";
@@ -18,6 +19,8 @@ export default function CartSlider() {
     const coupon = useCheckoutStore((state) => state.coupon);
     const isStarting = useCheckoutStore((state) => state.status === 'starting');
     const startCheckout = useCheckoutStore((state) => state.startCheckout);
+    const [isScrolling, setIsScrolling] = useState(false);
+    const scrollTimer = useRef(null);
 
     const hasOutOfStockItems = useMemo(() => {
         return cart.some(item => {
@@ -37,6 +40,19 @@ export default function CartSlider() {
     const handleClose = useCallback(() => {
         setSliderOpen(false);
     }, [setSliderOpen]);
+
+    const handleBodyScroll = useCallback((e) => {
+        const el = e.currentTarget;
+        clearTimeout(scrollTimer.current);
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) {
+            setIsScrolling(false);
+            return;
+        }
+        setIsScrolling(true);
+        scrollTimer.current = setTimeout(() => setIsScrolling(false), 300);
+    }, []);
+
+    useEffect(() => () => clearTimeout(scrollTimer.current), []);
 
     const handleCheckout = useCallback(() => {
         if (hasOutOfStockItems) {
@@ -135,6 +151,7 @@ export default function CartSlider() {
             onClose={handleClose}
             title={headerTitle}
             footer={footerContent}
+            onBodyScroll={handleBodyScroll}
             size="sm"
             placement="right"
         >
@@ -149,6 +166,10 @@ export default function CartSlider() {
                             removeFromCart={removeFromCart}
                         />
                     ))}
+                    <ReferEarnCard
+                        onClick={handleClose}
+                        className={`sticky bottom-0 z-10 backdrop-blur-3xl ${isScrolling ? 'pointer-events-none translate-y-2 opacity-0' : ''}`}
+                    />
                 </div>
             ) : (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12 px-6 gap-6">

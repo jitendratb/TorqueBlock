@@ -18,9 +18,9 @@ export default function ReviewsSection() {
   if (isExpired) return null;
 
   return (
-    <section className="w-full" id="reviews">
+    <section className="w-full " id="reviews">
       <div>
-        <div className="mb-6">
+        <div className="mb-6 ">
           <p className="text-orange-500 text-xs md:text-sm font-semibold tracking-[0.5em] transition-colors uppercase">
             Trusted By
           </p>
@@ -32,7 +32,7 @@ export default function ReviewsSection() {
           </p>
         </div>
 
-        <div className="relative w-full min-h-[350px] overflow-hidden">
+        <div className="relative w-full min-h-auto overflow-hidden">
           {!loaded && (
             <div className="absolute inset-0 z-10 animate-pulse flex flex-col w-full bg-black/90 pt-6 rounded-lg">
               <div className="w-full px-4 mb-6">

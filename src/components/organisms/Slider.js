@@ -2,7 +2,7 @@
 import React, { useEffect, useCallback } from 'react';
 import { FaXmark } from 'react-icons/fa6';
 
-export default function Slider({ isOpen = false, onClose, title, children, size = 'sm', placement = 'right', className = '', footer = '' }) {
+export default function Slider({ isOpen = false, onClose, title, children, size = 'sm', placement = 'right', className = '', footer = '', onBodyScroll }) {
 
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -76,10 +76,12 @@ export default function Slider({ isOpen = false, onClose, title, children, size 
                 role="dialog"
                 aria-modal="true"
                 aria-label={typeof title === 'string' ? title : 'Sidebar Drawer'}
-                className={`relative ${selectedSizeClass} max-w-[95vw] rounded-l-xl  h-full bg-zinc-950/10 backdrop-blur-3xl transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col z-[101] overflow-hidden ${placementConfig.aside} ${placementConfig.translate} ${className}`}
+                className={`relative ${selectedSizeClass} max-w-[95vw] rounded-l-xl  h-full transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] flex flex-col z-[101] overflow-hidden ${placementConfig.aside} ${placementConfig.translate} ${className}`}
             >
     
-                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/[0.03] via-cyan-500/[0.02] to-yellow-500/[0.03] opacity-80 pointer-events-none mix-blend-screen" />
+                <div aria-hidden="true" className="absolute inset-0 bg-zinc-950/10 backdrop-blur-3xl pointer-events-none" />
+
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-500/[0.03] via-cyan-500/[0.02] to-yellow-500/[0.03] opacity-80 pointer-events-none" />
 
                 <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
 
@@ -104,7 +106,7 @@ export default function Slider({ isOpen = false, onClose, title, children, size 
                     </button>
                 </div>
 
-                <div className="relative flex-1 overflow-y-auto px-4 py-2 space-y-2 min-h-0 glass-prism-scrollbar z-10">
+                <div onScroll={onBodyScroll} className="relative flex-1 overflow-y-auto px-4 py-2 space-y-2 min-h-0 glass-prism-scrollbar z-10">
                     {children}
                 </div>
 

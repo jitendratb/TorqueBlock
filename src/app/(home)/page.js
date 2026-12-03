@@ -3,6 +3,7 @@ import { FiChevronDown } from 'react-icons/fi'
 import { MdTwoWheeler } from 'react-icons/md'
 import H1Tags from './component/H1Tags'
 import HeroBadges from './component/HeroBadges'
+import HeroReferCard from './component/HeroReferCard'
 import HeroTrustBar from './component/HeroTrustBar'
 import BrandsSection from './component/BrandsSection'
 import { BrandCardSkeletonGroup } from './component/BrandCardSkeleton'
@@ -163,7 +164,10 @@ function page() {
           <>
             <H1Tags rating={liveRating} reviews={liveReviews} />
             <div className='hidden lg:flex h-full items-end justify-end self-stretch'>
-              <HeroBadges rating={liveRating} reviews={liveReviews} />
+              <div className='flex flex-col gap-3'>
+                <HeroReferCard />
+                <HeroBadges rating={liveRating} reviews={liveReviews} />
+              </div>
             </div>
           </>
         )}
@@ -231,15 +235,17 @@ function page() {
               <RidersNetworkBanner />
             </section>
 
+            <section aria-label="Refer & Earn">
+              <ReferEarnBanner />
+            </section>
+
             <section aria-label="Customer Reviews">
               <Suspense fallback={<ReviewsSectionSkeleton />}>
                 <ReviewsSection />
               </Suspense>
             </section>
 
-            <section aria-label="Refer & Earn">
-              <ReferEarnBanner />
-            </section>
+
 
             {/* <section aria-label="B2B Enterprise Tyre Distribution">
               <Suspense fallback={<B2BEnterpriseSkeleton />}>

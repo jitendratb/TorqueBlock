@@ -23,6 +23,7 @@ import ProductGallery from "@/components/organisms/ProductGallery";
 import ProductTrust from "@/components/molecules/ProductTrust";
 import ShareButton from "@/components/molecules/ShareButton";
 import StickyBuyBar from "./StickyBuyBar";
+import ReferEarnPill from "./ReferEarn/ReferEarnPill";
 
 const priceFormatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const formatPrice = (price) => priceFormatter.format(price);
@@ -306,7 +307,8 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
         <section aria-labelledby="product-details-heading" className="w-full relative  lg:pb-0">
             <div className="relative grid grid-cols-1 gap-4 lg:grid-cols-2 items-start">
                 <div className="flex flex-col gap-4 lg:sticky lg:top-24">
-                    <ProductGallery images={gallery} alt={title || "Tyre"}>
+                    <ProductGallery images={gallery} alt={title || "Tyre"} lightboxAction={<ReferEarnPill />}>
+                        <ReferEarnPill className="absolute left-2 top-14 z-10 md:left-3 md:top-3" />
                         {isOfferActive && hasExclusiveTag && offerExpireDate && (
                             <div className="absolute bottom-4  right-4 border-t border-white/10 flex items-center justify-between gap-2">
                                 <OfferCountdownTimer targetDate={offerExpireDate} label="Exclusive Offer Ends In" />
