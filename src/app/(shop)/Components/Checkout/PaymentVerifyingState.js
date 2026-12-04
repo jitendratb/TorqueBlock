@@ -5,8 +5,8 @@ import { IoLockClosedOutline, IoShieldCheckmarkOutline } from 'react-icons/io5';
 
 export default function PaymentVerifyingState({ gateway = 'Razorpay' }) {
     return (
-        <div className='min-h-[80vh] flex justify-center items-center' >
-            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center py-16 px-4 bg-white/10 border border-white/5 rounded-3xl backdrop-blur-xl max-w-2xl mx-auto space-y-8 relative overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.3)]" role="status" aria-label="Verifying Payment">
+        <div className='min-h-screen flex justify-center items-center' >
+            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center py-16 px-4 bg-white/10 border border-white/5 rounded-3xl backdrop-blur-xl max-w-2xl mx-auto space-y-8 relative overflow-hidden" role="status" aria-label="Verifying Payment">
 
           
 

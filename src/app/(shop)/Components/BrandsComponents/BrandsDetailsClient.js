@@ -9,6 +9,7 @@ import CustomImage from '@/components/molecules/CustomImage';
 import RecommendedTyres from './RecommendedTyres';
 import TyreSection from '../NewLaunchTyres';
 import FAQSection from '@/components/atoms/FAQSection';
+import HeroReferCard from '@/app/(home)/component/HeroReferCard';
 
 const ExpandableText = ({ text, color }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -285,7 +286,10 @@ function BrandsDetailsClient({ brand }) {
 
         <div className="lg:col-span-1 space-y-4 lg:sticky lg:top-24 self-start z-10">
           <RecommendedTyres brandId={brand?._id} primaryColor={primaryColor} />
+          <HeroReferCard />
         </div>
+
+        
       </div>
       <div className="">
         <TyreSection brandId={brand?._id} primaryColor={primaryColor} />

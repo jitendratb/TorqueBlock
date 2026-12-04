@@ -203,7 +203,7 @@ export default function Lightbox({ images, index, onChange, onClose, alt, action
                 <FiX size={20} aria-hidden="true" />
             </button>
             {action && (
-                <div className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] z-10 transition-all duration-300 starting:-translate-y-3 starting:opacity-0 motion-reduce:transition-none">
+                <div className="absolute right-20 top-[max(1rem,env(safe-area-inset-top))] z-10 transition-all duration-300 starting:-translate-y-3 starting:opacity-0 motion-reduce:transition-none">
                     {action}
                 </div>
             )}

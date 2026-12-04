@@ -2,6 +2,15 @@
 
 @theme {
   --font-display: var(--font-space-grotesk), sans-serif;
+  --animate-gift-shake: gift-shake 5s ease-in-out infinite;
+
+  @keyframes gift-shake {
+    0%, 16%, 100% { transform: rotate(0deg); }
+    3% { transform: rotate(-12deg); }
+    6% { transform: rotate(10deg); }
+    9% { transform: rotate(-6deg); }
+    12% { transform: rotate(3deg); }
+  }
 }
 
 

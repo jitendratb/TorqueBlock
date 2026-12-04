@@ -23,7 +23,6 @@ const tagConfig = {
 
 const ProductDetails = memo(function ProductDetails({ tyre, reviewsPromise }) {
 
-
     const allTags = useMemo(() => {
         const eyebrow = tyre?.hero?.eyebrowText || "";
         const subtitle = tyre?.hero?.subtitle || "";
@@ -53,7 +52,7 @@ const ProductDetails = memo(function ProductDetails({ tyre, reviewsPromise }) {
             <div className="grid grid-cols-1 gap-6 md:gap-8 lg:grid-cols-2 ">
                 <div className="flex flex-col gap-4">
                     <ProductGallery images={tyre?.productImages} alt={tyre?.alt || "Tyre"} lightboxAction={<ReferEarnPill />}>
-                        <ReferEarnPill className="absolute left-3 top-3 z-10" />
+                        <ReferEarnPill className="absolute right-0 top-0 md:right-3 md:top-3 z-10" />
                     </ProductGallery>
                 </div>
 

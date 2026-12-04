@@ -12,6 +12,7 @@ import Carousel from '@/components/organisms/Carousel';
 import ProductFamilyCard from '@/components/atoms/ProductFamilyCard';
 import TyreSection from '../NewLaunchTyres';
 import RecommendedTyres from '../BrandsComponents/RecommendedTyres';
+import HeroReferCard from '@/app/(home)/component/HeroReferCard';
 
 export default function CategoryDetailsClient({ category }) {
     const router = useRouter();
@@ -106,7 +107,9 @@ export default function CategoryDetailsClient({ category }) {
             )}
 
           <RecommendedTyres categoryId={category?._id} itemWidth='w-[280px] md:w-[300px]' title={`${category?.name || ''} Tyres`} subTitle='Top picks for this category' bgStatus={false} />
-        
+
+            <HeroReferCard showSteps />
+
             <TyreSection
                 categoryId={category?._id}
                 title={`Explore ${category?.name || 'Category'} Tyres`}

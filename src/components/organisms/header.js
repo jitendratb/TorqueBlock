@@ -9,12 +9,13 @@ import { MdCompareArrows } from "react-icons/md";
 import { usePathname } from "next/navigation";
 import SearchBar from './searchBar';
 import { IoMdMenu } from "react-icons/io";
-import { IoCartOutline } from "react-icons/io5";
+import { IoCartOutline, IoGiftOutline } from "react-icons/io5";
 import ManuSlider from './ManuSlider';
 import CartSlider from './CartSlider';
 import Login from './login';
 import useCartStore from '@/stores/cartStore';
 import useUiStore from '@/stores/uiStore';
+import { REFER_EARN_HREF } from '@/app/(shop)/Components/ReferEarn/referralUtils';
 
 const WHATSAPP_NUMBER = "916366625625";
 
@@ -439,6 +440,7 @@ function Header({ InputLink = true }) {
     const cart = useCartStore((state) => state.cart || []);
     const setCartSliderOpen = useCartStore((state) => state.setSliderOpen);
     const totalItems = isMounted ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
+    const isReferPage = pathname === REFER_EARN_HREF;
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -575,6 +577,14 @@ function Header({ InputLink = true }) {
                                         <SearchBar className='xl:min-w-[360px]' />
                                     </div>
                                 )}
+                                <Link
+                                    href={REFER_EARN_HREF}
+                                    aria-label="Refer & Earn"
+                                    aria-current={isReferPage ? "page" : undefined}
+                                    className={`group relative hidden md:flex shrink-0 items-center justify-center rounded-xl text-orange-400 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${isReferPage ? "border-orange-500" : "border-gray-400"}`}
+                                >
+                                    <IoGiftOutline aria-hidden="true" className={`text-3xl origin-bottom ${isReferPage ? "" : "animate-gift-shake group-hover:animate-none motion-reduce:animate-none"}`} />
+                                </Link>
                                 <div>
                                     <button
                                         onClick={() => setCartSliderOpen(true)}

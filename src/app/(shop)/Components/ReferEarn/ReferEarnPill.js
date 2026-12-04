@@ -3,7 +3,7 @@ import { IoGiftOutline } from 'react-icons/io5';
 import { twMerge } from 'tailwind-merge';
 import { REFERRAL_MAX_EARNING, REFER_EARN_HREF, formatMoney } from './referralUtils';
 
-export default function ReferEarnPill({ className }) {
+export default function ReferEarnPill({ className, compact = false }) {
     return (
         <Link
             href={REFER_EARN_HREF}
@@ -15,7 +15,7 @@ export default function ReferEarnPill({ className }) {
             </span>
             <span className="flex flex-col">
                 <span className="text-[9px] font-black uppercase leading-none tracking-widest text-orange-400">Refer &amp; Earn</span>
-                <span className="mt-1 text-[11px] font-bold leading-none text-white">Earn up to {formatMoney(REFERRAL_MAX_EARNING)}</span>
+                <span className="mt-1 text-[11px] font-bold leading-none text-white">{compact ? 'Up to' : 'Earn up to'} {formatMoney(REFERRAL_MAX_EARNING)}</span>
             </span>
         </Link>
     );

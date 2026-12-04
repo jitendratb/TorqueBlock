@@ -14,6 +14,7 @@ import CompareSizes from "./CompareSizes";
 import CompareChooseIf from "./CompareChooseIf";
 import CompareBestUse from "./CompareBestUse";
 import CompareProducts from "./CompareProducts";
+import HeroReferCard from "@/app/(home)/component/HeroReferCard";
 
 export default function CompareClient({ data, slug }) {
     if (!data) return null;
@@ -94,6 +95,8 @@ export default function CompareClient({ data, slug }) {
             )}
 
             <CompareProducts tyre1={tyre1} tyre2={tyre2} tyre1Name={tyre1Name} tyre2Name={tyre2Name} />
+
+            <HeroReferCard showSteps />
 
             {compatibleBikes.length > 0 && (
                 <div className="">

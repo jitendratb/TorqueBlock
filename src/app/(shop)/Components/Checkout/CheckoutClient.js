@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Script from 'next/script';
 import useCartStore from '@/stores/cartStore';
+import { attachCartImages } from '@/stores/checkoutStore';
 import useAuthStore from '@/stores/authStore';
 import useUiStore from '@/stores/uiStore';
 import useAddressStore from '@/stores/addressStore';
@@ -274,7 +275,8 @@ export default function CheckoutClient() {
                     size: sizeObj.size || 'Standard',
                     shippingCharge: 0,
                     taxAmount: 0,
-                    discount: unitDiscount * (item.quantity || 1)
+                    discount: unitDiscount * (item.quantity || 1),
+                    ...(!isTube && sizeObj.offerId && { offerId: sizeObj.offerId })
                 };
             });
 
@@ -321,7 +323,7 @@ export default function CheckoutClient() {
 
                                 if (verifyRes?.success) {
                                     toast.success("Payment successful! Order placed.");
-                                    setPlacedOrderDetails(verifyRes.data);
+                                    setPlacedOrderDetails(attachCartImages(verifyRes.data, cart));
                                     setOrderPlacedSuccess(true);
                                     await clearCart();
                                 } else {
@@ -385,7 +387,7 @@ export default function CheckoutClient() {
                     return;
                 } else {
                     toast.success("Order placed successfully!");
-                    setPlacedOrderDetails(response.data);
+                    setPlacedOrderDetails(attachCartImages(response.data, cart));
                     setOrderPlacedSuccess(true);
                     await clearCart();
                 }

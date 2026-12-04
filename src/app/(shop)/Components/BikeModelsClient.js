@@ -16,6 +16,7 @@ import FitmentSection from "./TyreComponent/FitmentSection";
 import FAQSection from "@/components/atoms/FAQSection";
 import TyreCard from "@/components/atoms/TyreCard";
 import Carousel from "@/components/organisms/Carousel";
+import HeroReferCard from "@/app/(home)/component/HeroReferCard";
 
 function BikeModelsClient({ data }) {
     const router = useRouter();
@@ -222,6 +223,8 @@ function BikeModelsClient({ data }) {
                         </div>
                     </ExpandableCard>
                 )}
+
+                <HeroReferCard showSteps />
 
                 {(data?.highlights?.length > 0 || data?.whyTyreChoiceMatters?.length > 0 || data?.maintenanceTips?.length > 0) && (
                     <ExpandableCard

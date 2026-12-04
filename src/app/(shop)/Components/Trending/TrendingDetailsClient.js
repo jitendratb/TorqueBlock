@@ -14,6 +14,7 @@ import { useToast } from '@/context/ToastContext';
 import TyreCard from "@/components/atoms/TyreCard"
 import RecommendedTyres from '../BrandsComponents/RecommendedTyres';
 import Carousel from '@/components/organisms/Carousel';
+import HeroReferCard from '@/app/(home)/component/HeroReferCard';
 
 
 function StatPill({ icon: Icon, label, value, accent = false, onClick, disabled }) {
@@ -362,7 +363,7 @@ export default function TrendingDetailsClient({ item }) {
                     )}
                 </div>
 
-                <div className="sticky top-24 h-fit">
+                <div className="sticky top-24 h-fit space-y-4">
                     <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-4 lg:p-6 backdrop-blur-xl shadow-xl space-y-5">
                         <div className="flex items-center gap-3 border-b border-white/10 pb-4">
                             <div
@@ -395,6 +396,7 @@ export default function TrendingDetailsClient({ item }) {
                             />
                         </div>
                     </div>
+                    <HeroReferCard />
                 </div>
             </div>
 

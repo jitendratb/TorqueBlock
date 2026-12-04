@@ -2,7 +2,7 @@ import { FiShare2 } from 'react-icons/fi';
 import { IoTicketOutline, IoWalletOutline } from 'react-icons/io5';
 import { siteConfig } from '@/config/site';
 
-export const REFERRAL_REWARD_PERCENT = 1;
+export const REFERRAL_REWARD_PERCENT = 10;
 
 export const REFERRAL_MAX_FRIEND_DISCOUNT = 10;
 
@@ -133,6 +133,6 @@ export const isReferralActive = (referral) =>
 
 export const buildInviteMessage = (referral) => {
     const discount = formatDiscount(referral?.discountValue, referral?.discountCategory);
-    const offer = discount ? ` and get ${discount} off premium motorcycle tyres` : '';
-    return `Use my Torque Block referral code ${referral?.code} at checkout${offer}.`;
+    const offer = `and get upto 10% off premium motorcycle tyres`;
+    return `Use my Torque Block referral code ${referral?.code} at checkout ${offer}.`;
 };

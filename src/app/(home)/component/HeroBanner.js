@@ -16,7 +16,7 @@ export default function HeroBanner({ banner, topContent, bottomContent }) {
     const { props: mobileProps } = getImageProps({ ...commonProps, src: banner.mobileImage });
 
     return (
-        <section className='relative w-full min-h-svh' aria-label="Hero Section">
+        <section className='relative flex w-full min-h-svh flex-col' aria-label="Hero Section">
             <picture>
                 <source media="(min-width: 768px)" srcSet={desktopProps.srcSet} sizes={desktopProps.sizes} />
                 <source media="(max-width: 767px)" srcSet={mobileProps.srcSet} sizes={mobileProps.sizes} />
@@ -33,13 +33,13 @@ export default function HeroBanner({ banner, topContent, bottomContent }) {
             <span aria-hidden="true" className='pointer-events-none absolute inset-0 z-0 hero-scrim' />
             <span aria-hidden="true" className='pointer-events-none absolute inset-0 z-0 hero-vignette' />
 
-            <div className='absolute inset-0 z-10 flex flex-col justify-start top-[120px] md:top-[150px] lg:top-0 lg:justify-center'>
+            <div className='relative z-10 flex flex-col justify-start pt-[120px] md:pt-[150px] lg:absolute lg:inset-0 lg:pt-0 lg:justify-center'>
                 <div className='max-w-7xl lg:pb-18 w-full mx-auto grid grid-cols-1 lg:grid-cols-[55%_45%] items-center px-4 text-white'>
                     {topContent}
                 </div>
             </div>
 
-            <div className='absolute inset-0 z-10 flex flex-col items-center justify-end pb-4 lg:pb-12 pointer-events-none'>
+            <div className='relative z-10 mt-auto flex flex-col items-center justify-end pt-6 pb-4 lg:absolute lg:inset-0 lg:mt-0 lg:pt-0 lg:pb-12 pointer-events-none'>
                 {bottomContent}
             </div>
         </section>

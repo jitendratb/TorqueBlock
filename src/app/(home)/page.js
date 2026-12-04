@@ -4,6 +4,7 @@ import { MdTwoWheeler } from 'react-icons/md'
 import H1Tags from './component/H1Tags'
 import HeroBadges from './component/HeroBadges'
 import HeroReferCard from './component/HeroReferCard'
+import HeroReferMiniCard from './component/HeroReferMiniCard'
 import HeroTrustBar from './component/HeroTrustBar'
 import BrandsSection from './component/BrandsSection'
 import { BrandCardSkeletonGroup } from './component/BrandCardSkeleton'
@@ -163,6 +164,9 @@ function page() {
         topContent={(
           <>
             <H1Tags rating={liveRating} reviews={liveReviews} />
+            <div className='mt-3 lg:hidden'>
+              <HeroReferMiniCard />
+            </div>
             <div className='hidden lg:flex h-full items-end justify-end self-stretch'>
               <div className='flex flex-col gap-3'>
                 <HeroReferCard />

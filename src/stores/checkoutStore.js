@@ -37,6 +37,30 @@ const getLineTarget = (item) => {
     };
 };
 
+const firstImageUrl = (images) => (typeof images?.[0] === 'string' ? images[0] : images?.[0]?.url);
+
+const getLineImage = (item, isTube) => {
+    const product = item.product || {};
+    return (isTube
+        ? firstImageUrl(product.images) || product.productImages?.[0]
+        : product.productImages?.[0] || firstImageUrl(product.images)) || null;
+};
+
+export const attachCartImages = (order, cart) => {
+    if (!Array.isArray(order?.items) || !Array.isArray(cart)) return order;
+    const images = new Map(cart.map((item) => {
+        const { isTube, id } = getLineTarget(item);
+        return [String(id), getLineImage(item, isTube)];
+    }));
+    return {
+        ...order,
+        items: order.items.map((line) => ({
+            ...line,
+            image: line.image || images.get(String(line.productId || line.tubeId)) || null,
+        })),
+    };
+};
+
 const getItemBrandId = (item, size) =>
     item.product?.brand?._id ||
     item.product?.brandId ||
@@ -197,10 +221,11 @@ const confirmOrder = async () => {
         for (let attempt = 0; attempt < 10; attempt++) {
             const res = await orderService.getGokwikCheckout(cartId);
             if (res?.data?.order) {
+                const order = attachCartImages(res.data.order, useCartStore.getState().cart);
                 await useCartStore.getState().clearCart();
                 useCheckoutStore.setState({
                     status: 'placed',
-                    order: res.data.order,
+                    order,
                     coupon: null,
                     notice: { type: 'success', message: 'Payment successful! Order placed.' }
                 });
