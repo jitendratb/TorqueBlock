@@ -18,6 +18,11 @@ const SUPPORT_NUMBER = siteConfig.phone.replace(/\D/g, '');
 const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent';
 const LABEL = 'text-[10px] font-bold uppercase tracking-[0.2em] text-white/65';
 
+const LAYOUTS = {
+    overlay: { wrapper: 'min-h-[calc(100dvh-3rem)] py-4 lg:min-h-[calc(100dvh-2rem)] lg:py-0', panel: 'lg:max-h-[calc(100dvh-5rem)]' },
+    page: { wrapper: 'min-h-[calc(100dvh-5rem)] py-4 md:min-h-[calc(100dvh-6.25rem)]', panel: 'lg:max-h-[calc(100dvh-8.25rem)]' },
+};
+
 const PAYMENT_METHODS = { gokwik: 'GoKwik', razorpay: 'Razorpay', cod: 'Cash on delivery' };
 
 const PAYMENT_STATUS = {
@@ -118,7 +123,7 @@ function ProgressSteps({ placedOn }) {
     );
 }
 
-export default function OrderSuccessView({ orderDetails, onClose, titleId = 'order-success-title' }) {
+export default function OrderSuccessView({ orderDetails, onClose, titleId = 'order-success-title', showProgress = true, layout = 'overlay' }) {
     if (!orderDetails) return null;
     const items = Array.isArray(orderDetails.items) ? orderDetails.items : [];
     const itemCount = items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
@@ -136,8 +141,8 @@ export default function OrderSuccessView({ orderDetails, onClose, titleId = 'ord
     const isPaid = orderDetails.paymentStatus === 'paid';
 
     return (
-        <div className="flex min-h-[calc(100dvh-3rem)] items-center justify-center py-4 lg:min-h-[calc(100dvh-2rem)] lg:py-0">
-            <div className="relative isolate w-full max-w-[68rem] overflow-hidden rounded-3xl lg:flex lg:max-h-[calc(100dvh-5rem)] lg:flex-col border border-white/20 bg-white/10 backdrop-blur-3xl text-left">
+        <div className={`flex items-center justify-center ${LAYOUTS[layout].wrapper}`}>
+            <div className={`relative isolate w-full max-w-[68rem] overflow-hidden rounded-3xl lg:flex lg:flex-col border border-white/20 bg-white/10 backdrop-blur-3xl text-left ${LAYOUTS[layout].panel}`}>
        
                 {onClose && (
                     <button
@@ -171,9 +176,11 @@ export default function OrderSuccessView({ orderDetails, onClose, titleId = 'ord
                                     Thank you for shopping with Torque Block. We&apos;re getting your tyres ready for dispatch, and you can follow every update in My Orders.
                                 </p>
                             </div>
-                            <div className="hidden lg:w-[24rem] shrink-0 lg:block">
-                                <ProgressSteps placedOn={placedOn} />
-                            </div>
+                            {showProgress && (
+                                <div className="hidden lg:w-[24rem] shrink-0 lg:block">
+                                    <ProgressSteps placedOn={placedOn} />
+                                </div>
+                            )}
                         </div>
 
                         <dl className="mt-4 grid grid-cols-2 rounded-2xl border border-white/20 bg-black/15 lg:grid-cols-3">
@@ -197,9 +204,11 @@ export default function OrderSuccessView({ orderDetails, onClose, titleId = 'ord
 
                     <div className="grid grid-cols-1 border-t border-white/20 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1fr)_30rem] lg:grid-rows-[minmax(0,1fr)]">
                         <section aria-labelledby="order-summary-heading" className="flex flex-col gap-4 px-4 pt-5 lg:min-h-0 lg:pr-0 lg:pt-0">
-                            <div className="lg:hidden">
-                                <ProgressSteps placedOn={placedOn} />
-                            </div>
+                            {showProgress && (
+                                <div className="lg:hidden">
+                                    <ProgressSteps placedOn={placedOn} />
+                                </div>
+                            )}
 
                             <div className=" lg:flex lg:min-h-0 lg:flex-col">
                                 <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/15 py-3 sm:px-5">

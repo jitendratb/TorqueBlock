@@ -423,7 +423,7 @@ export default function CheckoutClient() {
     }
 
     if (orderPlacedSuccess && placedOrderDetails) {
-        return <OrderSuccessView orderDetails={placedOrderDetails} />;
+        return <OrderSuccessView orderDetails={placedOrderDetails} layout="page" />;
     }
 
     if (cart.length === 0) {
