@@ -66,16 +66,22 @@ const displayName = (name) => {
         : text;
 };
 
-const itemTitle = (item) => item.productId?.hero?.title || [item.productName, item.size].filter(Boolean).join(' ');
+const itemTitle = (item) => item.productId?.hero?.title || (item.tubeId ? item.productName : [item.productName, item.size].filter(Boolean).join(' '));
 
 const itemImage = (item) => {
+    if (item.tubeId) return (item.tubeId.images?.find((image) => image.isPrimary) || item.tubeId.images?.[0])?.url || null;
     const size = item.productId || {};
     return size.sizeSpecificImages?.[0]?.imageUrl || size.availableTyres?.productImages?.[0] || size.hero?.heroImage || null;
 };
 
 const lineQuantity = (item) => Number(item.quantity) || 1;
 
-const unitMrp = (item) => Math.max(Number(item.productId?.price) || 0, Number(item.price) || 0);
+const unitMrp = (item) => Math.max(
+    Number(item.productId?.price) || 0,
+    Number(item.tubeId?.pricing?.mrp) || 0,
+    Number(item.tubeId?.pricing?.sellingPrice) || 0,
+    Number(item.price) || 0,
+);
 
 const toOrderDetails = (sale) => ({
     _id: sale.order?._id,
@@ -468,7 +474,7 @@ export default function WalkInCheckoutClient({ token }) {
 
                         <ul className="divide-y divide-white/10 px-5 sm:px-6">
                             {items.map((item, index) => (
-                                <ItemRow key={item.productId?._id || index} item={item} />
+                                <ItemRow key={item.productId?._id || item.tubeId?._id || index} item={item} />
                             ))}
                         </ul>
 
