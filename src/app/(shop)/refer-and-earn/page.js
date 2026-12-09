@@ -29,15 +29,16 @@ export default function ReferAndEarnPage() {
         <>
             <WebPageSchema type="WebPage" title={TITLE} description={DESCRIPTION} url={REFER_EARN_HREF} />
             <Breadcrumb items={[{ label: TITLE, href: REFER_EARN_HREF }]} />
+            <div className="my-2 space-y-4">
+                <ReferralDashboard />
 
-            <ReferralDashboard />
-            <div className="mt-4">
                 <ReferEarnBanner headingAs="h1" showPageLink={false} />
-            </div>
 
-            <section aria-label="Refer & Earn questions" className="pt-4">
-                <FAQSection faqs={REFERRAL_FAQS} />
-            </section>
+
+                <section aria-label="Refer & Earn questions">
+                    <FAQSection faqs={REFERRAL_FAQS} />
+                </section>
+            </div>
         </>
     );
 }

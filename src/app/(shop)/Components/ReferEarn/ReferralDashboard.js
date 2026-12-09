@@ -6,7 +6,7 @@ import { IoPeopleOutline, IoReceiptOutline, IoTimeOutline, IoTrendingUpOutline, 
 import useMyReferral from './useMyReferral';
 import WalletRow from './WalletRow';
 import WithdrawButton from './WithdrawButton';
-import { PURCHASE_STATUS, ROW, ROW_ICON, findPendingWithdrawal, formatDate, formatMoney } from './referralUtils';
+import { PURCHASE_STATUS, ROW, ROW_ICON, findEntryWithdrawal, findPendingWithdrawal, formatDate, formatMoney } from './referralUtils';
 
 const PAGE_SIZE = 6;
 
@@ -129,14 +129,6 @@ export default function ReferralDashboard() {
 
     return (
         <section aria-labelledby={`${tabsId}-heading`} className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-2">
-                {referral.totalRedeemed > 0 && (
-                    <p className="text-xs text-zinc-400">
-                        Redeemed so far <span className="ml-1 font-bold text-white">{formatMoney(referral.totalRedeemed)}</span>
-                    </p>
-                )}
-            </div>
-
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {stats.map((stat) => (
                     <StatTile key={stat.label} {...stat} />
@@ -195,7 +187,7 @@ export default function ReferralDashboard() {
                             {items.slice(0, visibleCount).map((item) =>
                                 activeTab === 'orders'
                                     ? <ReferralOrderRow key={item._id} line={item} />
-                                    : <WalletRow key={item._id} entry={item} />
+                                    : <WalletRow key={item._id} entry={item} withdrawal={findEntryWithdrawal(item, referral.withdrawals)} />
                             )}
                         </ul>
                     )}

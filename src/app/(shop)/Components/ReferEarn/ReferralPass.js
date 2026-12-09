@@ -19,11 +19,11 @@ import {
     isReferralActive,
 } from './referralUtils';
 
-const CODE_TEXT = 'font-display text-[1.75rem] sm:text-4xl font-bold leading-none tracking-[0.18em]';
-const LABEL_TEXT = 'text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-500';
+const CODE_TEXT = 'font-display text-2xl sm:text-[1.75rem] font-bold leading-none tracking-[0.18em]';
+const LABEL_TEXT = 'text-[10px] font-bold uppercase leading-none tracking-[0.25em] text-zinc-500';
 const FOCUS_RING = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950';
-const PRIMARY_BUTTON = `group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-[0_12px_30px_-12px_rgba(249,115,22,0.9)] transition-colors hover:bg-orange-600 ${FOCUS_RING}`;
-const SECONDARY_BUTTON = `flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-white transition-colors hover:border-white/30 hover:bg-white/10 ${FOCUS_RING}`;
+const PRIMARY_BUTTON = `group flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 text-xs font-bold uppercase tracking-wider text-white shadow-[0_12px_30px_-12px_rgba(249,115,22,0.9)] transition-colors hover:bg-orange-600 ${FOCUS_RING}`;
+const SECONDARY_BUTTON = `flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-white/30 hover:bg-white/10 ${FOCUS_RING}`;
 
 function StatusPill({ tone, children }) {
     const tones = {
@@ -40,9 +40,9 @@ function StatusPill({ tone, children }) {
 
 function Term({ label, value, prefix, accent = false }) {
     return (
-        <div className="px-1.5 py-3 text-center sm:px-2">
+        <div className="px-1.5 py-2 text-center sm:px-2">
             <dt className="whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.1em] text-zinc-500 sm:text-[10px] sm:tracking-[0.18em]">{label}</dt>
-            <dd className={`mt-1 whitespace-nowrap text-base sm:text-lg font-black tracking-tight ${accent ? 'text-orange-400' : 'text-white'}`}>
+            <dd className={`mt-0.5 whitespace-nowrap text-sm sm:text-base font-black tracking-tight ${accent ? 'text-orange-400' : 'text-white'}`}>
                 {prefix && <span className="mr-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">{prefix}</span>}
                 {value}
             </dd>
@@ -129,8 +129,8 @@ export default function ReferralPass({ className = '' }) {
             <>
                 <span aria-hidden="true" className={`${CODE_TEXT} select-none text-white/30 blur-[6px]`}>TB4X7R2K</span>
                 <span className="sr-only">Log in to see your referral code</span>
-                <span aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-zinc-300">
-                    <FiLock className="text-lg" />
+                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-300">
+                    <FiLock className="text-base" />
                 </span>
             </>
         );
@@ -139,8 +139,8 @@ export default function ReferralPass({ className = '' }) {
     } else {
         codeRow = (
             <>
-                <Shimmer className="h-9 w-44 sm:w-56" />
-                <Shimmer className="h-12 w-12 sm:w-24 rounded-xl" />
+                <Shimmer className="h-7 w-36 sm:w-44" />
+                <Shimmer className="h-9 w-9 sm:w-20" />
             </>
         );
     }
@@ -149,12 +149,12 @@ export default function ReferralPass({ className = '' }) {
     if (isReady) {
         details = (
             <>
-                <dl className="grid grid-cols-2 divide-x divide-white/10 rounded-2xl border border-white/10 bg-white/[0.03]">
+                <dl className="grid grid-cols-2 divide-x divide-white/10 rounded-xl border border-white/10 bg-white/[0.03]">
                     <Term label="Friends get" prefix={discount && 'Up to'} value={discount ? `${REFERRAL_MAX_FRIEND_DISCOUNT}% off` : '—'} />
                     <Term label="You earn" prefix="Up to" value={formatMoney(REFERRAL_MAX_EARNING)} accent />
                 </dl>
                 {isActive ? (
-                    <div className="mt-4 grid grid-cols-2 gap-2.5">
+                    <div className="mt-3 grid grid-cols-2 gap-2">
                         <button type="button" onClick={handleWhatsApp} className={SECONDARY_BUTTON}>
                             <FaWhatsapp aria-hidden="true" className="text-lg text-green-400" />
                             WhatsApp
@@ -165,8 +165,8 @@ export default function ReferralPass({ className = '' }) {
                         </button>
                     </div>
                 ) : (
-                    <div className="mt-4 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4">
-                        <p className="text-sm text-zinc-300">
+                    <div className="mt-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
+                        <p className="text-xs text-zinc-300">
                             Your referral code is paused right now. Get in touch and we&apos;ll get it back on track.
                         </p>
                         <Link href="/contact" className="group mt-2 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-amber-200">
@@ -180,11 +180,12 @@ export default function ReferralPass({ className = '' }) {
     } else if (status === 'guest') {
         details = (
             <>
-                <p className="text-sm text-zinc-300">
-                    Log in with your mobile number to unlock your personal code and start earning on every ride you refer.
+                <p className="text-sm font-bold text-white">Your code is one login away</p>
+                <p className="mt-1 text-xs leading-5 text-zinc-400">
+                    Log in with your mobile number. It&apos;s free, and your code is ready right away.
                 </p>
-                <button type="button" onClick={() => setLoginOpen(true)} className={`${PRIMARY_BUTTON} mt-4`}>
-                    Log in to get your code
+                <button type="button" onClick={() => setLoginOpen(true)} className={`${PRIMARY_BUTTON} mt-3`}>
+                    Get my referral code
                     <FiArrowRight aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
                 </button>
             </>
@@ -192,8 +193,8 @@ export default function ReferralPass({ className = '' }) {
     } else if (status === 'error') {
         details = (
             <>
-                <p role="alert" className="text-sm text-zinc-300">{error}</p>
-                <button type="button" onClick={retry} className={`${SECONDARY_BUTTON} mt-4`}>
+                <p role="alert" className="text-xs text-zinc-300">{error}</p>
+                <button type="button" onClick={retry} className={`${SECONDARY_BUTTON} mt-3`}>
                     <FiRefreshCw aria-hidden="true" />
                     Try again
                 </button>
@@ -202,10 +203,10 @@ export default function ReferralPass({ className = '' }) {
     } else {
         details = (
             <>
-                <Shimmer className="h-[4.25rem] w-full rounded-2xl" />
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
-                    <Shimmer className="h-12 rounded-xl" />
-                    <Shimmer className="h-12 rounded-xl" />
+                <Shimmer className="h-[3.25rem] w-full rounded-xl" />
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Shimmer className="h-10 rounded-xl" />
+                    <Shimmer className="h-10 rounded-xl" />
                 </div>
             </>
         );
@@ -214,29 +215,29 @@ export default function ReferralPass({ className = '' }) {
     return (
         <div
             aria-busy={isBusy}
-            className={`relative isolate overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#1b2030] via-[#10141f] to-[#07090f] p-5 sm:p-6 [--notch-y:161px] sm:[--notch-y:165px] [mask:radial-gradient(circle_at_0_var(--notch-y),transparent_12px,#000_12.5px)_left/51%_100%_no-repeat,radial-gradient(circle_at_100%_var(--notch-y),transparent_12px,#000_12.5px)_right/51%_100%_no-repeat] ${className}`}
+            className={`relative isolate overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#1b2030] via-[#10141f] to-[#07090f] p-4 sm:p-5 [--notch-y:121px] sm:[--notch-y:125px] [mask:radial-gradient(circle_at_0_var(--notch-y),transparent_10px,#000_10.5px)_left/51%_100%_no-repeat,radial-gradient(circle_at_100%_var(--notch-y),transparent_10px,#000_10.5px)_right/51%_100%_no-repeat] ${className}`}
         >
-            <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full bg-orange-500/25 blur-3xl" />
-            <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-20 -z-10 h-56 w-56 rounded-full bg-orange-600/10 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 -z-10 h-48 w-48 rounded-full bg-orange-500/25 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-16 -z-10 h-40 w-40 rounded-full bg-orange-600/10 blur-3xl" />
             {/* <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-16 bg-[repeating-linear-gradient(-45deg,rgba(249,115,22,0.16)_0_6px,transparent_6px_14px)] [mask-image:linear-gradient(to_left,#000,transparent)]" /> */}
             {/* <div aria-hidden="true" className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-orange-400/70 to-transparent" /> */}
             {/* <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                 <div className="animate-pass-sheen h-full w-full bg-[linear-gradient(105deg,transparent_42%,rgba(255,255,255,0.07)_50%,transparent_58%)]" />
             </div> */}
 
-            <div className="flex h-6 items-center justify-between gap-2">
+            <div className="flex h-5 items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-2 whitespace-nowrap text-[10px] font-black uppercase tracking-[0.18em] text-orange-400 sm:tracking-[0.3em]">
-                    <MdTwoWheeler aria-hidden="true" className="text-base" />
+                    <MdTwoWheeler aria-hidden="true" className="text-sm" />
                     Rider Referral Pass
                 </span>
             </div>
 
-            <div className="mt-6 flex h-[4.5rem] flex-col justify-end gap-2">
-                {isBusy ? <Shimmer className="h-3 w-32 rounded" /> : <p className={LABEL_TEXT}>Your referral code</p>}
-                <div className="flex h-12 items-center justify-between gap-3">{codeRow}</div>
+            <div className="mt-4 flex h-[3.25rem] flex-col justify-end gap-1.5">
+                {isBusy ? <Shimmer className="h-2.5 w-28 rounded" /> : <p className={LABEL_TEXT}>Your referral code</p>}
+                <div className="flex h-9 items-center justify-between gap-3">{codeRow}</div>
             </div>
 
-            <div aria-hidden="true" className="-mx-2 flex h-10 items-center">
+            <div aria-hidden="true" className="-mx-2 flex h-8 items-center">
                 <span className="h-px flex-1 border-t border-dashed border-white/20" />
             </div>
 

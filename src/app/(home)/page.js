@@ -9,7 +9,6 @@ import HeroTrustBar from './component/HeroTrustBar'
 import BrandsSection from './component/BrandsSection'
 import { BrandCardSkeletonGroup } from './component/BrandCardSkeleton'
 import { PageShell } from '@/components/layout/page-shell'
-import ScrollBackgroundWrapper from './component/ScrollBackgroundWrapper'
 import WebPageSchema from '@/components/seo/WebPageSchema'
 import TrendingSection from './component/TrendingSection'
 import TrendCardSkelton from '@/components/atoms/TrendCardSkelton'
@@ -200,7 +199,7 @@ function page() {
           </>
         )}
       />
-      <ScrollBackgroundWrapper>
+      <div className='dark-mode w-full bg-[#0B0F19]'>
         <PageShell>
           <div className='space-y-10 pb-10 mt-10'>
             <section aria-label="Motorcycle Tyre Brands">
@@ -259,7 +258,7 @@ function page() {
 
           </div>
         </PageShell>
-      </ScrollBackgroundWrapper>
+      </div>
     </main>
   )
 }
