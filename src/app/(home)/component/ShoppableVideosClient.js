@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { preconnect } from 'react-dom';
 import dynamic from 'next/dynamic';
 import Carousel from '@/components/organisms/Carousel';
 import ShoppableVideoCard from '@/components/molecules/ShoppableVideoCard';
@@ -10,6 +11,19 @@ const ShoppableVideoModal = dynamic(() => import('@/components/organisms/Shoppab
 export default function ShoppableVideosClient({ videos }) {
     const [openIndex, setOpenIndex] = useState(null);
     const handleClose = useCallback(() => setOpenIndex(null), []);
+
+    const firstSrc = videos?.[0]?.previewUrl || videos?.[0]?.videoUrl;
+    if (firstSrc?.startsWith('http')) preconnect(new URL(firstSrc).origin);
+
+    useEffect(() => {
+        const warm = () => { import('@/components/organisms/ShoppableVideoModal'); };
+        if ('requestIdleCallback' in window) {
+            const id = window.requestIdleCallback(warm, { timeout: 4000 });
+            return () => window.cancelIdleCallback(id);
+        }
+        const timer = setTimeout(warm, 2000);
+        return () => clearTimeout(timer);
+    }, []);
 
     if (!videos?.length) return null;
 

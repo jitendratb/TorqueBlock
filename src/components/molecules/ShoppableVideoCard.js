@@ -17,17 +17,37 @@ export default function ShoppableVideoCard({ video, onOpen, active = true, class
         if (!el) return;
         if (!active) {
             el.pause();
+            const src = el.getAttribute('src');
+            if (src) {
+                el.dataset.src = src;
+                el.removeAttribute('src');
+                el.load();
+            }
             return;
         }
+        if (el.dataset.src && !el.getAttribute('src')) el.setAttribute('src', el.dataset.src);
+        if (navigator.connection?.saveData) return;
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduceMotion || navigator.connection?.saveData) return;
 
-        const observer = new IntersectionObserver(([entry]) => {
+        const warm = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            warm.disconnect();
+            if (el.preload !== 'none') return;
+            el.preload = reduceMotion ? 'metadata' : 'auto';
+            if (el.readyState === 0 && el.paused) el.load();
+        }, { rootMargin: '400px 0px' });
+        warm.observe(el);
+        if (reduceMotion) return () => warm.disconnect();
+
+        const play = new IntersectionObserver(([entry]) => {
             if (entry.isIntersecting) el.play().catch(() => { });
             else el.pause();
-        }, { threshold: 0.6 });
-        observer.observe(el);
-        return () => observer.disconnect();
+        }, { threshold: 0.4 });
+        play.observe(el);
+        return () => {
+            warm.disconnect();
+            play.disconnect();
+        };
     }, [active]);
 
     return (
@@ -41,7 +61,7 @@ export default function ShoppableVideoCard({ video, onOpen, active = true, class
                 {previewSrc ? (
                     <video
                         ref={videoRef}
-                        src={previewSrc}
+                        src={poster ? previewSrc : `${previewSrc}#t=0.1`}
                         poster={poster || undefined}
                         muted
                         loop

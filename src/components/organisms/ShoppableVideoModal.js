@@ -17,6 +17,7 @@ export default function ShoppableVideoModal({ videos, index, onIndexChange, onCl
     const dialogRef = useRef(null);
     const closeRef = useRef(null);
     const [muted, setMuted] = useState(false);
+    const [readyIndex, setReadyIndex] = useState(null);
     const [pairing, setPairing] = useState({});
 
     const sizes = useMemo(() => getVideoSizes(video), [video]);
@@ -27,6 +28,9 @@ export default function ShoppableVideoModal({ videos, index, onIndexChange, onCl
     const handlePair = useCallback((id) => setPairing((prev) => ({ ...prev, [selectedId]: prev[selectedId] === id ? null : id })), [selectedId]);
 
     const hasPrev = index > 0;
+    const saveData = typeof navigator !== 'undefined' && Boolean(navigator.connection?.saveData);
+    const playerWindow = (saveData ? [index] : [index - 1, index, index + 1]).filter((i) => i >= 0 && i < videos.length);
+    const markReady = useCallback(() => setReadyIndex(index), [index]);
     const hasNext = index < videos.length - 1;
     const goPrev = useCallback(() => { if (index > 0) onIndexChange(index - 1); }, [index, onIndexChange]);
     const goNext = useCallback(() => { if (index < videos.length - 1) onIndexChange(index + 1); }, [index, videos.length, onIndexChange]);
@@ -91,7 +95,17 @@ export default function ShoppableVideoModal({ videos, index, onIndexChange, onCl
 
             <div className="relative z-10 flex h-[100dvh] w-full overflow-hidden  lg:h-[min(88vh,800px)] lg:w-auto lg:rounded-2xl lg:border lg:border-white/10 lg:shadow-[0_30px_80px_rgba(0,0,0,0.6)]">
                 <div onTouchStart={swipe.onTouchStart} onTouchEnd={swipe.onTouchEnd} className="relative h-full w-full shrink-0 touch-none lg:aspect-[9/16] lg:w-auto">
-                    <ShoppableVideoPlayer key={video._id} video={video} muted={muted} onMutedChange={setMuted} />
+                    {playerWindow.map((i) => (
+                        <ShoppableVideoPlayer
+                            key={videos[i]._id}
+                            video={videos[i]}
+                            active={i === index}
+                            preload={readyIndex === index}
+                            onReady={i === index ? markReady : undefined}
+                            muted={muted}
+                            onMutedChange={setMuted}
+                        />
+                    ))}
 
                     {videos.length > 1 && (
                         <span className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md lg:hidden">
