@@ -91,7 +91,7 @@ const toClientVideo = (video) => {
 };
 
 async function ShoppableVideosSection() {
-    const res = await shoppableVideoService.getPublished({ limit: 12 });
+    const res = await shoppableVideoService.getPublished({ limit: 15 });
     const videos = (res?.data || []).filter((video) => video?.previewUrl || video?.hlsUrl || video?.videoUrl).map(toClientVideo);
 
     if (!videos.length) return null;
