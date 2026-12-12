@@ -13,7 +13,8 @@ import WebPageSchema from '@/components/seo/WebPageSchema'
 import TrendingSection from './component/TrendingSection'
 import TrendCardSkelton from '@/components/atoms/TrendCardSkelton'
 import dynamic from 'next/dynamic'
-import { FeatureCardSkeleton, CategorySkeleton, ValuePerformanceBrandsSkeleton, B2BEnterpriseSkeleton, ReviewsSectionSkeleton, FeaturedProductBannerSkeleton } from './component/HomeSkeletons'
+import { FeatureCardSkeleton, CategorySkeleton, ValuePerformanceBrandsSkeleton, B2BEnterpriseSkeleton, ReviewsSectionSkeleton, FeaturedProductBannerSkeleton, ShoppableVideosSkeleton } from './component/HomeSkeletons'
+import ShoppableVideosSection from './component/ShoppableVideosSection'
 import AiSearchBar from './component/BigSearchBar'
 import HeroSearchObserver from './component/HeroSearchObserver'
 import HeroSearchChips from './component/HeroSearchChips'
@@ -208,6 +209,11 @@ function page() {
               </Suspense>
             </section>
 
+            <section aria-label="Shoppable Videos">
+              <Suspense fallback={<ShoppableVideosSkeleton />}>
+                <ShoppableVideosSection />
+              </Suspense>
+            </section>
 
 
             <section aria-label="Trending Motorcycle Tyres">

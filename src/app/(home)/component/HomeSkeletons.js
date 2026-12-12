@@ -183,6 +183,24 @@ export function ReviewsSectionSkeleton() {
     );
 }
 
+export function ShoppableVideosSkeleton({ count = 5 }) {
+    return (
+        <div className="w-full animate-pulse">
+            <SectionHeadingSkeleton eyebrowClassName="w-32" headingClassName="w-64 md:w-[26rem]" className="py-4" />
+            <div className="flex w-full gap-3 overflow-hidden">
+                {Array.from({ length: count }).map((_, i) => (
+                    <div key={i} className="flex w-[42%] shrink-0 flex-col items-center sm:w-[220px] lg:w-[232px]">
+                        <div className="aspect-[9/16] w-full rounded-2xl border border-white/10 bg-zinc-900/70" />
+                        <div className="-mt-8 h-14 w-14 rounded-xl border border-white/10 bg-zinc-800 md:h-16 md:w-16" />
+                        <div className="mt-2 h-4 w-3/4 rounded bg-zinc-800" />
+                        <div className="mt-1.5 h-3 w-1/3 rounded bg-zinc-800" />
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+}
+
 export function FeaturedProductBannerSkeleton() {
     return (
         <div className="h-[96px] w-full animate-pulse rounded-2xl bg-zinc-900 ring-1 ring-white/10 sm:h-[120px] lg:h-[140px] [.light-mode_&]:ring-black/10">
