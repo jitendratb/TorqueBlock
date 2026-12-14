@@ -22,7 +22,7 @@ function HeroReferCard({ showSteps = false }) {
             <span className='text-2xl font-black leading-none tracking-tight text-white max-sm:text-xl'>{formatMoney(REFERRAL_MAX_EARNING)}</span>
           </span>
           <span className='mt-1.5 block text-[11px] font-medium text-white/70 max-sm:mt-1 max-sm:leading-tight'>
-            Friends save up to <span className='font-bold text-orange-300'>{REFERRAL_MAX_FRIEND_DISCOUNT}%</span> on tyres
+            Friends save up to <span className='font-bold text-orange-300'>{REFERRAL_MAX_FRIEND_DISCOUNT}%</span> + <span className='font-bold text-orange-300'>free delivery</span>
           </span>
         </span>
 

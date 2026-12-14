@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import orderService from '@/services/orderService';
 import { loadGokwik } from '@/utils/loadGokwik';
 import useAuthStore from './authStore';
@@ -25,6 +26,8 @@ const isTubeItem = (item, size) => Boolean(
     item.sku?.toLowerCase().includes('tube') ||
     size.sku?.toLowerCase().includes('tube')
 );
+
+export const isTubeCartItem = (item) => isTubeItem(item, getSize(item));
 
 const getLineTarget = (item) => {
     const size = getSize(item);
@@ -76,17 +79,41 @@ export const hasOfferItem = (cart) => cart.some((item) =>
     [item.selectedFront, item.selectedRear, item.selectedGeneric].some((size) => size?.isOfferItem)
 );
 
-export const getCouponDiscount = (cart, coupon) => {
-    if (!coupon || hasOfferItem(cart)) return 0;
+const getCartLines = (cart) => cart.map((item) => {
+    const size = getSize(item);
+    const quantity = item.quantity || 1;
+    const discount = size.discount || size.discountAmount || item.discount || item.product?.discount || 0;
+    const unitPrice = item.price || size.price || 0;
+    const unitSale = discount > 0 ? Math.max(0, unitPrice - discount) : unitPrice;
+    return { item, size, quantity, total: unitSale * quantity };
+});
 
-    const lines = cart.map((item) => {
-        const size = getSize(item);
-        const quantity = item.quantity || 1;
-        const discount = size.discount || size.discountAmount || item.discount || item.product?.discount || 0;
-        const unitPrice = item.price || size.price || 0;
-        const unitSale = discount > 0 ? Math.max(0, unitPrice - discount) : unitPrice;
-        return { item, size, quantity, total: unitSale * quantity };
-    });
+export const getCartTotals = (cart) => getCartLines(cart).reduce(
+    (totals, line) => ({ subtotal: totals.subtotal + line.total, quantity: totals.quantity + line.quantity }),
+    { subtotal: 0, quantity: 0 }
+);
+
+const formatRupees = (amount) => `₹${Math.ceil(amount).toLocaleString('en-IN')}`;
+
+export const getCouponConditionError = (cart, coupon) => {
+    if (!coupon) return '';
+    const { subtotal, quantity } = getCartTotals(cart);
+    const minOrderValue = Number(coupon.minOrderValue) || 0;
+    if (minOrderValue > 0 && subtotal < minOrderValue) {
+        return `Add ${formatRupees(minOrderValue - subtotal)} more to use this coupon. Minimum order is ${formatRupees(minOrderValue)}.`;
+    }
+    const minQuantity = Number(coupon.minQuantity) || 0;
+    if (minQuantity > 0 && quantity < minQuantity) {
+        const missing = minQuantity - quantity;
+        return `Add ${missing} more item${missing === 1 ? '' : 's'} to use this coupon. It needs at least ${minQuantity} items in the cart.`;
+    }
+    return '';
+};
+
+export const getCouponDiscount = (cart, coupon) => {
+    if (!coupon || hasOfferItem(cart) || getCouponConditionError(cart, coupon)) return 0;
+
+    const lines = getCartLines(cart);
     const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
     const brandRules = coupon.brand || [];
     const productIds = coupon.productIds || [];
@@ -130,7 +157,7 @@ const landingAttribution = typeof window === 'undefined' ? {} : captureLandingAt
 
 let gokwikEventsBound = false;
 
-const useCheckoutStore = create((set, get) => ({
+const useCheckoutStore = create(persist((set, get) => ({
     coupon: null,
     status: 'idle',
     cartId: null,
@@ -161,11 +188,12 @@ const useCheckoutStore = create((set, get) => ({
             return;
         }
 
-        const couponBlocked = Boolean(coupon) && hasOfferItem(cart);
+        const couponCondition = getCouponConditionError(cart, coupon);
+        const couponBlocked = Boolean(coupon) && (hasOfferItem(cart) || Boolean(couponCondition));
         set({
             status: 'starting',
             order: null,
-            ...(couponBlocked && { notice: { type: 'warning', message: 'Offer code not applied: your cart already has an exclusive offer discount.' } })
+            ...(couponBlocked && { notice: { type: 'warning', message: couponCondition ? `Offer code not applied: ${couponCondition}` : 'Offer code not applied: your cart already has an exclusive offer discount.' } })
         });
         try {
             const items = cart.map((item) => {
@@ -208,6 +236,10 @@ const useCheckoutStore = create((set, get) => ({
             set({ status: 'idle', notice: { type: 'error', message: err?.response?.data?.message || 'Failed to start checkout. Please try again.' } });
         }
     }
+}), {
+    name: 'checkout-coupon',
+    storage: createJSONStorage(() => sessionStorage),
+    partialize: (state) => ({ coupon: state.coupon }),
 }));
 
 const confirmOrder = async () => {

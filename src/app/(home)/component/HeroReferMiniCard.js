@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { FiArrowRight } from 'react-icons/fi'
 import { IoGiftOutline, IoSparkles } from 'react-icons/io5'
-import { REFERRAL_MAX_EARNING, REFER_EARN_HREF, formatMoney } from '@/app/(shop)/Components/ReferEarn/referralUtils'
+import { REFERRAL_MAX_EARNING, REFERRAL_MAX_FRIEND_DISCOUNT, REFER_EARN_HREF, formatMoney } from '@/app/(shop)/Components/ReferEarn/referralUtils'
 
 const TICKET_NOTCHES = '[mask-image:radial-gradient(circle_at_calc(100%_-_3.5rem)_0,transparent_5px,#000_5.5px),radial-gradient(circle_at_calc(100%_-_3.5rem)_100%,transparent_5px,#000_5.5px)] [mask-composite:intersect]'
 
@@ -20,6 +20,9 @@ function HeroReferMiniCard() {
           <span className='mt-1.5 flex items-baseline gap-1.5 whitespace-nowrap'>
             <span className='text-[10px] font-semibold uppercase tracking-wide text-white/60'>Earn up to</span>
             <span className='text-sm font-black leading-none tracking-tight text-white'>{formatMoney(REFERRAL_MAX_EARNING)}</span>
+          </span>
+          <span className='mt-1 block text-[10px] font-medium leading-snug text-white/70'>
+            Friends save up to <span className='font-bold text-orange-300'>{REFERRAL_MAX_FRIEND_DISCOUNT}%</span> + <span className='font-bold text-orange-300'>free delivery</span>
           </span>
         </span>
 

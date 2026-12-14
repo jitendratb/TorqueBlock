@@ -3,10 +3,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useCartStore from '@/stores/cartStore';
 import useCheckoutStore, { getCouponDiscount } from '@/stores/checkoutStore';
+import { getCartDeliveryCharge, isReferralDelivery } from '@/utils/deliveryCharge';
 import { useToast } from '@/context/ToastContext';
 import Slider from './Slider';
 import CartItem from '@/components/molecules/CartItem';
+import CartPairSuggestion from '@/components/molecules/CartPairSuggestion';
 import OfferCodeBox from '@/components/molecules/OfferCodeBox';
+import PriceBreakdown from '@/components/molecules/PriceBreakdown';
 import ReferEarnCard from '@/app/(shop)/Components/ReferEarn/ReferEarnCard';
 import { formatPrice } from '@/utils/formatPrice';
 import { FaArrowRightLong } from "react-icons/fa6";
@@ -15,7 +18,7 @@ import { CgSpinner } from 'react-icons/cg';
 
 export default function CartSlider() {
     const toast = useToast();
-    const { cart, isSliderOpen, setSliderOpen, removeFromCart, updateQuantity, getCartTotal } = useCartStore();
+    const { cart, isSliderOpen, setSliderOpen, addToCart, removeFromCart, updateQuantity, getCartTotal, getCartOriginalTotal } = useCartStore();
     const coupon = useCheckoutStore((state) => state.coupon);
     const isStarting = useCheckoutStore((state) => state.status === 'starting');
     const startCheckout = useCheckoutStore((state) => state.startCheckout);
@@ -30,6 +33,45 @@ export default function CartSlider() {
             return frontOut || rearOut || genOut;
         });
     }, [cart]);
+
+    const suggestionItemId = useMemo(() => {
+        const positions = {};
+        cart.forEach((item) => {
+            const familyId = item.product?._id;
+            if (!familyId) return;
+            positions[familyId] = positions[familyId] || { front: false, rear: false };
+            if (item.selectedFront) positions[familyId].front = true;
+            if (item.selectedRear) positions[familyId].rear = true;
+        });
+        const unpaired = cart.filter((item) => {
+            const p = positions[item.product?._id];
+            if (!p || item.selectedGeneric) return false;
+            return (item.selectedFront && !p.rear) || (item.selectedRear && !p.front);
+        });
+        return unpaired.length ? unpaired[unpaired.length - 1].id : null;
+    }, [cart]);
+
+    const handleAddPair = useCallback(async (product, size, target, qty = 1) => {
+        const entry = {
+            _id: size._id,
+            size: size.size,
+            identifier: size.identifier,
+            price: size.price,
+            discount: size.discount || 0,
+            sku: size.sku,
+            position: size.position,
+            availability: size.availability,
+            type: 'Tyre',
+        };
+        const added = target === 'Rear'
+            ? addToCart(product, null, entry, null, true)
+            : addToCart(product, entry, null, null, true);
+        toast.success(`${qty} × ${target} tyre ${size.size} added to cart`);
+        if (qty > 1) {
+            await added;
+            updateQuantity(`${product._id}-${size._id}`, qty - 1);
+        }
+    }, [addToCart, updateQuantity, toast]);
 
     const couponDiscount = useMemo(() => getCouponDiscount(cart, coupon), [cart, coupon]);
 
@@ -81,41 +123,22 @@ export default function CartSlider() {
     const footerContent = useMemo(() => {
         if (cart.length === 0) return null;
         const subtotal = getCartTotal();
+        const deliveryCharge = getCartDeliveryCharge(cart, coupon);
+        const referralDelivery = deliveryCharge === 0 && isReferralDelivery(cart, coupon);
 
         return (
             <div className="space-y-4 pt-1">
                 <OfferCodeBox cart={cart} discount={couponDiscount} formatPrice={formatPrice} />
 
-                <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.05] space-y-2">
-                    <div className="flex items-center justify-between">
-                        <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">
-                            Subtotal
-                        </span>
-                        <span className="text-base font-black text-white tracking-tight bg-gradient-to-r from-white to-zinc-300 bg-clip-text text-transparent">
-                            {formatPrice(subtotal)}
-                        </span>
-                    </div>
-                    {couponDiscount > 0 && (
-                        <>
-                            <div className="flex items-center justify-between">
-                                <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">
-                                    Offer Discount
-                                </span>
-                                <span className="text-sm font-black text-emerald-400">
-                                    -{formatPrice(couponDiscount)}
-                                </span>
-                            </div>
-                            <div className="flex items-center justify-between border-t border-white/5 pt-2">
-                                <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">
-                                    Total
-                                </span>
-                                <span className="text-base font-black text-white tracking-tight">
-                                    {formatPrice(Math.max(0, subtotal - couponDiscount))}
-                                </span>
-                            </div>
-                        </>
-                    )}
-                </div>
+                <PriceBreakdown
+                    itemCount={totalItems}
+                    originalTotal={getCartOriginalTotal()}
+                    subtotal={subtotal}
+                    couponDiscount={couponDiscount}
+                    couponName={coupon?.name}
+                    deliveryCharge={deliveryCharge}
+                    referralDelivery={referralDelivery}
+                />
 
                 <div>
                     <button
@@ -143,7 +166,7 @@ export default function CartSlider() {
                 </div>
             </div>
         );
-    }, [cart, getCartTotal, couponDiscount, handleCheckout, isStarting, hasOutOfStockItems]);
+    }, [cart, getCartTotal, getCartOriginalTotal, couponDiscount, coupon, totalItems, handleCheckout, isStarting, hasOutOfStockItems]);
 
     return (
         <Slider
@@ -156,15 +179,19 @@ export default function CartSlider() {
             placement="right"
         >
             {cart.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-2">
                     {cart.map((item) => (
-                        <CartItem
-                            key={item.id}
-                            item={item}
-                            formatPrice={formatPrice}
-                            updateQuantity={updateQuantity}
-                            removeFromCart={removeFromCart}
-                        />
+                        <div key={item.id} className="space-y-2">
+                            <CartItem
+                                item={item}
+                                formatPrice={formatPrice}
+                                updateQuantity={updateQuantity}
+                                removeFromCart={removeFromCart}
+                            />
+                            {item.id === suggestionItemId && (
+                                <CartPairSuggestion item={item} formatPrice={formatPrice} onAdd={handleAddPair} />
+                            )}
+                        </div>
                     ))}
                     <ReferEarnCard
                         onClick={handleClose}

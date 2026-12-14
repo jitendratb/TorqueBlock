@@ -73,7 +73,7 @@ export const REFERRAL_FAQS = [
     },
     {
         question: 'How do my friends use my code?',
-        answer: 'They add tyres to their cart, open “Have an offer code?”, enter your code and tap Apply. The discount comes off their order straight away.',
+        answer: 'They add tyres to their cart, open “Have an offer code?”, enter your code and tap Apply. The discount comes off their order straight away, and delivery is free.',
     },
     {
         question: 'How much do I earn?',

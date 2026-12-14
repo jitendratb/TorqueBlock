@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Script from 'next/script';
 import useCartStore from '@/stores/cartStore';
-import { attachCartImages } from '@/stores/checkoutStore';
+import useCheckoutStore, { attachCartImages, getCartTotals, getCouponConditionError } from '@/stores/checkoutStore';
 import useAuthStore from '@/stores/authStore';
 import useUiStore from '@/stores/uiStore';
 import useAddressStore from '@/stores/addressStore';
@@ -13,6 +13,7 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import TorqueBlockApi from '@/lib/api';
 import { formatPrice } from '@/utils/formatPrice';
+import { getCartDeliveryCharge, isReferralDelivery } from '@/utils/deliveryCharge';
 import couponService from '@/services/couponService';
 import { Input } from '@/components/atoms/input';
 import AddressSkeleton from './AddressSkeleton';
@@ -63,7 +64,8 @@ export default function CheckoutClient() {
     const [placedOrderDetails, setPlacedOrderDetails] = useState(null);
     const [verifyLoading, setVerifyLoading] = useState(false);
     const [couponCode, setCouponCode] = useState('');
-    const [couponData, setCouponData] = useState(null);
+    const couponData = useCheckoutStore((state) => state.coupon);
+    const setCouponData = useCheckoutStore((state) => state.setCoupon);
     const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
     const [couponError, setCouponError] = useState('');
     const [isCouponOpen, setIsCouponOpen] = useState(false);
@@ -101,10 +103,12 @@ export default function CheckoutClient() {
     }, [addresses, selectedAddressId]);
 
     const subtotal = useMemo(() => getCartTotal(), [getCartTotal, cart]);
-    const deliveryCharge = useMemo(() => (subtotal > 0 ? 0 : 0), [subtotal]);
+    const deliveryCharge = useMemo(() => getCartDeliveryCharge(cart, couponData), [cart, couponData]);
+
+    const couponCondition = useMemo(() => getCouponConditionError(cart, couponData), [cart, couponData]);
 
     const discountAmount = useMemo(() => {
-        if (!couponData) return 0;
+        if (!couponData || couponCondition) return 0;
 
         let totalDiscount = 0;
         let isGlobalDiscount = (!couponData.productIds || couponData.productIds.length === 0) && (!couponData.brand || couponData.brand.length === 0);
@@ -190,14 +194,20 @@ export default function CheckoutClient() {
         });
 
         return totalDiscount;
-    }, [couponData, subtotal, cart]);
+    }, [couponData, couponCondition, subtotal, cart]);
 
 
     const hasOfferItem = useMemo(() => cart.some((item) =>
         [item.selectedFront, item.selectedRear, item.selectedGeneric].some((size) => size?.isOfferItem)
     ), [cart]);
 
-    const finalTotal = useMemo(() => Math.max(0, subtotal + deliveryCharge - discountAmount), [subtotal, deliveryCharge, discountAmount]);
+    const couponNote = couponData && discountAmount === 0
+        ? `${couponData.name} is not applied: ${hasOfferItem
+            ? 'your cart already has an exclusive offer discount.'
+            : couponCondition || 'it does not apply to the items in your cart.'}`
+        : '';
+
+    const finalTotal = useMemo(() => Math.max(0, subtotal - discountAmount) + deliveryCharge, [subtotal, deliveryCharge, discountAmount]);
 
     const handleApplyCoupon = useCallback(async () => {
         if (!couponCode) {
@@ -211,10 +221,14 @@ export default function CheckoutClient() {
         setCouponError("");
         setIsApplyingCoupon(true);
         try {
-            const response = await couponService.applyCoupon(couponCode);
-            if (response?.success) {
+            const response = await couponService.applyCoupon(couponCode, getCartTotals(cart));
+            const conditionError = response?.success ? getCouponConditionError(cart, response.data) : '';
+            if (response?.success && !conditionError) {
                 setCouponData(response.data);
                 toast.success("Coupon applied successfully");
+            } else if (conditionError) {
+                setCouponError(conditionError);
+                setCouponData(null);
             } else {
                 setCouponError(response?.message || "Invalid coupon");
                 setCouponData(null);
@@ -225,7 +239,7 @@ export default function CheckoutClient() {
         } finally {
             setIsApplyingCoupon(false);
         }
-    }, [couponCode, hasOfferItem, toast]);
+    }, [couponCode, cart, hasOfferItem, toast, setCouponData]);
 
     const handleRemoveCoupon = useCallback(() => {
         setCouponCode('');
@@ -325,6 +339,7 @@ export default function CheckoutClient() {
                                     toast.success("Payment successful! Order placed.");
                                     setPlacedOrderDetails(attachCartImages(verifyRes.data, cart));
                                     setOrderPlacedSuccess(true);
+                                    setCouponData(null);
                                     await clearCart();
                                 } else {
                                     toast.error(verifyRes?.message || "Payment verification failed.");
@@ -389,6 +404,7 @@ export default function CheckoutClient() {
                     toast.success("Order placed successfully!");
                     setPlacedOrderDetails(attachCartImages(response.data, cart));
                     setOrderPlacedSuccess(true);
+                    setCouponData(null);
                     await clearCart();
                 }
             } else {
@@ -399,7 +415,7 @@ export default function CheckoutClient() {
         } finally {
             setIsOrderPlacing(false);
         }
-    }, [cart, selectedAddressId, paymentMethod, createOrder, verifyPayment, paymentFailed, addresses, user, clearCart, toast, couponData, discountAmount]);
+    }, [cart, selectedAddressId, paymentMethod, createOrder, verifyPayment, paymentFailed, addresses, user, clearCart, toast, couponData, discountAmount, setCouponData]);
 
     if (!isMounted) {
         return (
@@ -507,9 +523,12 @@ export default function CheckoutClient() {
                     <CartSummary
                         subtotal={subtotal}
                         deliveryCharge={deliveryCharge}
-                        finalTotal={finalTotal}
                         couponDiscount={discountAmount}
+                        couponName={couponData?.name}
+                        couponNote={couponNote}
+                        referralDelivery={deliveryCharge === 0 && isReferralDelivery(cart, couponData)}
                     />
+
 
                     {/* <div className="bg-white/10 border border-white/10 rounded-2xl backdrop-blur-sm">
                         <button
@@ -520,7 +539,7 @@ export default function CheckoutClient() {
                             className="flex w-full cursor-pointer items-center gap-3 rounded-2xl p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
                         >
                             <IoTicketOutline aria-hidden="true" className="shrink-0 text-2xl text-orange-400" />
-                            <span className="flex-1 text-sm font-semibold text-white">Have an offer code?</span>
+                            <span className="flex-1 text-sm font-semibold text-white">Have an offer or referral code?</span>
                             <IoChevronDown
                                 aria-hidden="true"
                                 className={`shrink-0 text-lg text-zinc-400 transition-transform duration-300 ${isCouponOpen ? 'rotate-180' : ''}`}
@@ -536,7 +555,7 @@ export default function CheckoutClient() {
                                 <div className="px-4 pb-4">
                                     {!couponData && (
                                         <p className="pl-9 text-xs leading-relaxed text-zinc-400">
-                                            Enter your code if you received one from a Torque Block campaign or partner.
+                                            Enter a friend's referral code, or one you received from a Torque Block campaign or partner.
                                         </p>
                                     )}
                                     <div className="mt-4 flex gap-2 items-start">
@@ -552,8 +571,8 @@ export default function CheckoutClient() {
                                                     handleApplyCoupon();
                                                 }
                                             }}
-                                            aria-label="Offer code"
-                                            placeholder="Enter offer code"
+                                            aria-label="Offer or referral code"
+                                            placeholder="Offer or referral code"
                                             variant="glass"
                                             disabled={isApplyingCoupon || !!couponData}
                                             error={couponError}
@@ -588,7 +607,7 @@ export default function CheckoutClient() {
                                     )}
                                     {couponData && discountAmount === 0 && (
                                         <div className="mt-2 text-xs font-bold text-orange-400 flex items-center gap-1.5">
-                                            Coupon applied, but not applicable to your items.
+                                            {couponCondition || 'Coupon applied, but not applicable to your items.'}
                                         </div>
                                     )}
                                 </div>

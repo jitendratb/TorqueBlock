@@ -153,6 +153,11 @@ export default function ReferralPass({ className = '' }) {
                     <Term label="Friends get" prefix={discount && 'Up to'} value={discount ? `${REFERRAL_MAX_FRIEND_DISCOUNT}% off` : '—'} />
                     <Term label="You earn" prefix="Up to" value={formatMoney(REFERRAL_MAX_EARNING)} accent />
                 </dl>
+                {discount && (
+                    <p className="mt-2 text-center text-[11px] font-medium text-zinc-400">
+                        Friends save up to <span className="font-bold text-orange-300">{REFERRAL_MAX_FRIEND_DISCOUNT}%</span> on tyres and get <span className="font-bold text-orange-300">free delivery</span>.
+                    </p>
+                )}
                 {isActive ? (
                     <div className="mt-3 grid grid-cols-2 gap-2">
                         <button type="button" onClick={handleWhatsApp} className={SECONDARY_BUTTON}>

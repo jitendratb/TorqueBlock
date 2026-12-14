@@ -7,7 +7,7 @@ import ReferralSteps from './ReferralSteps';
 import { REFERRAL_MAX_EARNING, REFERRAL_MAX_FRIEND_DISCOUNT, REFER_EARN_HREF, formatMoney } from './referralUtils';
 
 const OFFERS = [
-    { icon: IoGiftOutline, kicker: 'Up to', value: `${REFERRAL_MAX_FRIEND_DISCOUNT}% off`, caption: 'for your friends' },
+    { icon: IoGiftOutline, kicker: 'Up to', value: `${REFERRAL_MAX_FRIEND_DISCOUNT}% off`, caption: 'for friends + free delivery' },
     { icon: IoTrophyOutline, kicker: 'Up to', value: formatMoney(REFERRAL_MAX_EARNING), caption: 'in wallet rewards', accent: true },
 ];
 
@@ -29,7 +29,7 @@ export default function ReferEarnBanner({ headingAs: Heading = 'h2', showPageLin
                     </Heading>
 
                     <p className="mt-4 max-w-xl text-sm text-zinc-300 md:text-base">
-                        Share your personal code with riding buddies. They save on premium tyres, and every order they place puts money in your wallet.
+                        Share your personal code with riding buddies. They save up to {REFERRAL_MAX_FRIEND_DISCOUNT}% on tyres and get free delivery, and every order they place puts money in your wallet.
                     </p>
 
                     <ul className="mt-5 grid max-w-md grid-cols-2 gap-2">

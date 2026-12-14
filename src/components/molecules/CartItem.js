@@ -41,11 +41,11 @@ const CartItem = memo(({ item, formatPrice, updateQuantity, removeFromCart }) =>
     const discountPercentage = (unitOriginalPrice > 0 && unitDiscount > 0) ? Math.round((unitDiscount / unitOriginalPrice) * 100) : 0;
 
     return (
-        <div className={`flex relative items-center gap-4 p-4 rounded-xl transition-all duration-300 group ${isItemOutOfStock
+        <div className={`flex relative items-center gap-4 p-2 rounded-xl transition-all duration-300 group ${isItemOutOfStock
                 ? "bg-red-950/10 border border-red-500/15 hover:border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.05)]"
                 : "bg-white/5 border border-white/15 hover:border-white/10 hover:bg-white/15"
             }`}>
-            <div className="relative h-15 w-15 md:h-20 md:w-20 shrink-0 overflow-hidden rounded-xl border border-zinc-800 bg-black/40 flex items-center justify-center">
+            <div className="relative h-15 w-15 md:h-20 md:w-20 shrink-0 overflow-hidden rounded-xl bg-black/20 flex items-center justify-center">
                 {itemImage ? (
                     <Image
                         src={itemImage}
@@ -97,8 +97,8 @@ const CartItem = memo(({ item, formatPrice, updateQuantity, removeFromCart }) =>
                     )}
                 </div>
 
-                <div className="flex items-center justify-between mt-1 md:mt-3 gap-2">
-                    <div className="flex items-center bg-white/10 border border-white/10 rounded-lg md:rounded-xl md:p-0.5">
+                <div className="flex items-center justify-between mt-1  gap-2">
+                    <div className="flex items-center bg-white/10 border border-white/10 rounded-lg">
                         <button
                             onClick={() => updateQuantity(item.id, -1)}
                             className="w-6 h-5 md:h-6 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"
