@@ -48,28 +48,31 @@ const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, form
                 : 'cursor-not-allowed border-white/10 bg-white/[0.03] opacity-50 grayscale'
                 }`}
         >
-            <div className="relative aspect-square w-[72px] shrink-0 overflow-hidden  border border-white/10 bg-black/20">
-                {image ? (
-                    <Image src={image} alt={`${productName} ${size.size}`} fill sizes="80px" imageClassName="object-contain transition-transform duration-500 group-hover:scale-110" />
-                ) : (
-                    <span className="absolute inset-0 grid place-items-center text-[8px] font-bold uppercase text-zinc-600">No Image</span>
-                )}
+            <div className="relative w-[72px] shrink-0 self-stretch overflow-hidden rounded-lg border border-white/10 bg-black/20">
+                <div className="absolute inset-0">
+                    {image ? (
+                        <Image src={image} alt={`${productName} ${size.size}`} fill sizes="96px" imageClassName="object-cover transition-transform duration-500 group-hover:scale-110" />
+                    ) : (
+                        <span className="absolute inset-0 grid place-items-center text-[8px] font-bold uppercase text-zinc-600">No Image</span>
+                    )}
+                </div>
             </div>
 
-            <div className="flex min-w-0 flex-1 flex-col justify-between gap-1.5">
+            <div className="flex min-h-[72px] min-w-0 flex-1 flex-col justify-between gap-1">
                 <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
+                    <div className="mb-0.5 flex min-w-0 items-center gap-1.5">
                         {brandName && (
-                            <span className="truncate text-[9px] font-black uppercase tracking-widest text-orange-500">{brandName}</span>
+                            <span className="min-w-0 truncate text-[9px] font-black uppercase tracking-widest text-orange-500">{brandName}</span>
                         )}
-                        <span className="shrink-0 rounded-full border border-white/20 bg-white/10 px-1.5 text-[8px] font-black uppercase tracking-wider text-zinc-200">
-                            {target}
+                        <span className="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-white/15 font-black uppercase leading-none">
+                            <span className="bg-orange-500/15 px-1.5 py-0.5 text-[8px] tracking-wider text-orange-300">{target}</span>
+                            <span className="border-l border-white/15 bg-white/5 px-1.5 py-0.5 text-[9px] tabular-nums tracking-wide text-zinc-100">{size.size}</span>
                         </span>
                     </div>
                     <h4 className="truncate text-xs md:text-sm font-bold leading-tight tracking-tight text-white">{productName}</h4>
-                    <p className="truncate text-[10px] font-bold uppercase tracking-wider text-zinc-400">{size.size}</p>
+
                     {unlock && (
-                        <p className="mt-0.5 flex min-w-0 items-center gap-1 text-[10px] font-bold text-emerald-400">
+                        <p className="flex min-w-0 items-center gap-1 text-[10px] font-bold leading-tight text-emerald-400">
                             <IoTicketOutline className="shrink-0 text-xs" aria-hidden="true" />
                             <span className="shrink-0">Unlocks {formatPrice(Math.round(unlock.amount))} off</span>
                         </p>
@@ -96,7 +99,7 @@ const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, form
                         disabled={!buyable}
                         onClick={() => onAdd(size, target, qty)}
                         aria-label={`Add ${qty} ${target} tyre ${size.size} to cart`}
-                        className="flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-orange-500 px-3 text-[10px] font-black uppercase tracking-wider text-white shadow-[0_0_14px_rgba(249,115,22,0.3)] transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 disabled:shadow-none"
+                        className="flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-orange-500 px-3 text-[10px] font-black uppercase tracking-wider text-white shadow-[0_0_14px_rgba(249,115,22,0.3)] transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 disabled:shadow-none"
                     >
                         <FaPlus className="text-[8px]" aria-hidden="true" />
                         Add
