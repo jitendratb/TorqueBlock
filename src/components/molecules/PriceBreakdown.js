@@ -9,7 +9,7 @@ export default function PriceBreakdown({
     couponName,
     couponNote,
     deliveryCharge = 0,
-    referralDelivery = false,
+    freeDeliveryLabel = '',
     className = '',
 }) {
     const mrpTotal = Math.max(subtotal, originalTotal || 0);
@@ -43,7 +43,7 @@ export default function PriceBreakdown({
                     <dd className="font-semibold tabular-nums text-zinc-200">
                         {deliveryCharge > 0
                             ? formatPrice(deliveryCharge)
-                            : <span className="font-bold text-emerald-400">{referralDelivery ? 'Free with referral' : 'Free'}</span>}
+                            : <span className="font-bold text-emerald-400">{freeDeliveryLabel || 'Free'}</span>}
                     </dd>
                 </div>
                 <div className="flex items-end justify-between border-t border-white/[0.06] pt-2.5">

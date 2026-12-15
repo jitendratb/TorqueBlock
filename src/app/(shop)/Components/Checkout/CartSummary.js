@@ -13,7 +13,7 @@ export default function CartSummary({
     couponDiscount = 0,
     couponName,
     couponNote,
-    referralDelivery = false
+    freeDeliveryLabel = ''
 }) {
     const { cart, removeFromCart, updateQuantity, getCartOriginalTotal } = useCartStore();
     const itemCount = useMemo(() => cart.reduce((sum, item) => sum + (item.quantity || 1), 0), [cart]);
@@ -47,7 +47,7 @@ export default function CartSummary({
                 couponName={couponName}
                 couponNote={couponNote}
                 deliveryCharge={deliveryCharge}
-                referralDelivery={referralDelivery}
+                freeDeliveryLabel={freeDeliveryLabel}
             />
         </section>
     );

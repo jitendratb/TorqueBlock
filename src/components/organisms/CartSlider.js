@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useCartStore from '@/stores/cartStore';
 import useCheckoutStore, { getCouponDiscount } from '@/stores/checkoutStore';
-import { getCartDeliveryCharge, isReferralDelivery } from '@/utils/deliveryCharge';
+import { getCartDeliveryCharge, getFreeDeliveryLabel } from '@/utils/deliveryCharge';
 import { useToast } from '@/context/ToastContext';
 import Slider from './Slider';
 import CartItem from '@/components/molecules/CartItem';
@@ -124,7 +124,6 @@ export default function CartSlider() {
         if (cart.length === 0) return null;
         const subtotal = getCartTotal();
         const deliveryCharge = getCartDeliveryCharge(cart, coupon);
-        const referralDelivery = deliveryCharge === 0 && isReferralDelivery(cart, coupon);
 
         return (
             <div className="space-y-4 pt-1">
@@ -137,7 +136,7 @@ export default function CartSlider() {
                     couponDiscount={couponDiscount}
                     couponName={coupon?.name}
                     deliveryCharge={deliveryCharge}
-                    referralDelivery={referralDelivery}
+                    freeDeliveryLabel={getFreeDeliveryLabel(cart, coupon)}
                 />
 
                 <div>

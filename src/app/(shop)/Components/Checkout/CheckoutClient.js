@@ -13,7 +13,7 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import TorqueBlockApi from '@/lib/api';
 import { formatPrice } from '@/utils/formatPrice';
-import { getCartDeliveryCharge, isReferralDelivery } from '@/utils/deliveryCharge';
+import { getCartDeliveryCharge, getFreeDeliveryLabel } from '@/utils/deliveryCharge';
 import couponService from '@/services/couponService';
 import { Input } from '@/components/atoms/input';
 import AddressSkeleton from './AddressSkeleton';
@@ -526,7 +526,7 @@ export default function CheckoutClient() {
                         couponDiscount={discountAmount}
                         couponName={couponData?.name}
                         couponNote={couponNote}
-                        referralDelivery={deliveryCharge === 0 && isReferralDelivery(cart, couponData)}
+                        freeDeliveryLabel={getFreeDeliveryLabel(cart, couponData)}
                     />
 
 
