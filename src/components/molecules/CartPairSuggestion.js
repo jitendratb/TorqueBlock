@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { FaMotorcycle } from 'react-icons/fa';
 import { FaPlus } from 'react-icons/fa6';
 import { IoTicketOutline } from 'react-icons/io5';
+import { RiSparkling2Fill } from 'react-icons/ri';
 import Image from '@/components/molecules/CustomImage';
 import Carousel from '@/components/organisms/Carousel';
 import tyresService from '@/services/tyresService';
@@ -62,12 +63,15 @@ const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, form
                 <div className="min-w-0">
                     <div className="mb-0.5 flex min-w-0 items-center gap-1.5">
                         {brandName && (
-                            <span className="min-w-0 truncate text-[9px] font-black uppercase tracking-widest text-orange-500">{brandName}</span>
+                            <span className="flex min-w-0 items-center gap-1 text-orange-500">
+                                <RiSparkling2Fill className="shrink-0 text-[11px] drop-shadow-[0_0_6px_rgba(249,115,22,0.8)]" aria-hidden="true" />
+                                <span className="truncate text-[9px] font-black uppercase tracking-widest">{brandName}</span>
+                            </span>
                         )}
-                        <span className="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-white/15 font-black uppercase leading-none">
-                            <span className="bg-orange-500/15 px-1.5 py-0.5 text-[8px] tracking-wider text-orange-300">{target}</span>
-                            <span className="border-l border-white/15 bg-white/5 px-1.5 py-0.5 text-[9px] tabular-nums tracking-wide text-zinc-100">{size.size}</span>
-                        </span>
+
+                            <span className="bg-orange-500/15 px-1.5 rounded-sm border border-orange-500/20 py-0.5 text-[8px] tracking-wider text-orange-300 font-bold">{target}</span>
+                            <span className="bg-white/15 border border-white/20 px-1.5 py-0.5 rounded-sm text-[9px] tabular-nums tracking-wide text-zinc-100 font-bold">{size.size}</span>
+                    
                     </div>
                     <h4 className="truncate text-xs md:text-sm font-bold leading-tight tracking-tight text-white">{productName}</h4>
 
