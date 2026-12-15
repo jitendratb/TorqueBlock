@@ -72,6 +72,8 @@ export default function ShoppableVideosClient({ videos: initialVideos, initialHa
                 endThreshold={400}
                 showArrows={true}
                 showDots={false}
+                autoScroll
+                paused={openIndex !== null}
                 leftArrowClassName="-left-3 p-2"
                 rightArrowClassName="-right-3 p-2"
                 renderItem={(video, index) => (

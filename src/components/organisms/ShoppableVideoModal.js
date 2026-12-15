@@ -9,6 +9,7 @@ import { getVideoFamilies, getVideoSizes, isSizeBuyable } from '@/utils/shoppabl
 import ShoppableVideoPlayer from '@/components/organisms/ShoppableVideo/ShoppableVideoPlayer';
 import ProductPanel from '@/components/organisms/ShoppableVideo/ProductPanel';
 import VideoNavButton from '@/components/organisms/ShoppableVideo/VideoNavButton';
+import ReferEarnPill from '@/app/(shop)/Components/ReferEarn/ReferEarnPill';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -106,6 +107,8 @@ export default function ShoppableVideoModal({ videos, index, onIndexChange, onCl
                             onMutedChange={setMuted}
                         />
                     ))}
+
+                    <ReferEarnPill onClick={onClose} className="absolute left-3 top-16 z-10 bg-black/40 lg:top-4" />
 
                     {videos.length > 1 && (
                         <span className="pointer-events-none absolute left-1/2 top-6 -translate-x-1/2 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md lg:hidden">
