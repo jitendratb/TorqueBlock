@@ -44,72 +44,85 @@ const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, form
     return (
         <div
             aria-disabled={!buyable}
-            className={`group flex w-full items-stretch gap-3 rounded-xl border p-2 transition-all duration-300 ${buyable
-                ? 'border-white/15 bg-white/5 hover:border-orange-500/30 hover:bg-white/10'
+            className={`group flex w-full flex-col overflow-hidden rounded-xl border transition-colors duration-300 ${buyable
+                ? 'border-white/15 bg-white/5 hover:border-orange-500/40 hover:bg-white/[0.08]'
                 : 'cursor-not-allowed border-white/10 bg-white/[0.03] opacity-50 grayscale'
                 }`}
         >
-            <div className="relative w-[72px] shrink-0 self-stretch overflow-hidden rounded-lg border border-white/10 bg-black/20">
-                <div className="absolute inset-0">
-                    {image ? (
-                        <Image src={image} alt={`${productName} ${size.size}`} fill sizes="96px" imageClassName="object-cover transition-transform duration-500 group-hover:scale-110" />
-                    ) : (
-                        <span className="absolute inset-0 grid place-items-center text-[8px] font-bold uppercase text-zinc-600">No Image</span>
-                    )}
-                </div>
-            </div>
-
-            <div className="flex min-h-[72px] min-w-0 flex-1 flex-col justify-between gap-1">
-                <div className="min-w-0">
-                    <div className="mb-0.5 flex min-w-0 items-center gap-1.5">
-                        {brandName && (
-                            <span className="flex min-w-0 items-center gap-1 text-orange-500">
-                                <RiSparkling2Fill className="shrink-0 text-[11px] drop-shadow-[0_0_6px_rgba(249,115,22,0.8)]" aria-hidden="true" />
-                                <span className="truncate text-[9px] font-black uppercase tracking-widest">{brandName}</span>
-                            </span>
+            <div className="flex flex-1 gap-2 p-1.5">
+                <div className="relative w-[80px] h-[80px] shrink-0 self-stretch overflow-hidden rounded-lg bg-black/30 ring-1 ring-white/10">
+                    <div className="absolute inset-0">
+                        {image ? (
+                            <Image src={image} alt={`${productName} ${size.size}`} fill sizes="80px" imageClassName="object-cover transition-transform duration-500 group-hover:scale-110" />
+                        ) : (
+                            <span className="absolute inset-0 grid place-items-center text-[8px] font-bold uppercase text-zinc-600">No Image</span>
                         )}
-
-                            <span className="bg-orange-500/15 px-1.5 rounded-sm border border-orange-500/20 py-0.5 text-[8px] tracking-wider text-orange-300 font-bold">{target}</span>
-                            <span className="bg-white/15 border border-white/20 px-1.5 py-0.5 rounded-sm text-[9px] tabular-nums tracking-wide text-zinc-100 font-bold">{size.size}</span>
-                    
                     </div>
-                    <h4 className="truncate text-xs md:text-sm font-bold leading-tight tracking-tight text-white">{productName}</h4>
-
-                    {unlock && (
-                        <p className="flex min-w-0 items-center gap-1 text-[10px] font-bold leading-tight text-emerald-400">
-                            <IoTicketOutline className="shrink-0 text-xs" aria-hidden="true" />
-                            <span className="shrink-0">Unlocks {formatPrice(Math.round(unlock.amount))} off</span>
-                        </p>
+                    {percentOff > 0 && (
+                        <span className="absolute left-0 top-0 rounded-br-md bg-emerald-500 px-1 py-0.5 text-[7px] font-black leading-none text-black">
+                            {percentOff}% OFF
+                        </span>
                     )}
                 </div>
 
-                <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-1.5 py-0.5">
+                    <div className="flex min-w-0 flex-col">
+                        {brandName && (
+                            <p className="flex min-w-0 items-center gap-1 leading-none text-orange-500">
+                                <RiSparkling2Fill className="shrink-0 text-[10px] drop-shadow-[0_0_6px_rgba(249,115,22,0.8)]" aria-hidden="true" />
+                                <span className="truncate text-[9px] font-black uppercase tracking-[0.18em]">{brandName}</span>
+                            </p>
+                        )}
+                        <h4 className="mt-1 truncate text-xs font-bold leading-none tracking-tight text-white md:text-[13px]">{productName}</h4>
+                        <p className="mt-1.5 flex min-w-0 max-w-full items-center self-start overflow-hidden whitespace-nowrap rounded border border-white/10 bg-black/30 text-[9px] font-bold leading-none">
+                            <span className="shrink-0 border-r border-white/10 bg-orange-500/15 px-1.5 py-[3px] uppercase tracking-wider text-orange-300">{target}</span>
+                            <span className="truncate px-1.5 py-[3px] tabular-nums tracking-wide text-zinc-100">{size.size}</span>
+                        </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
                         {sale > 0 ? (
-                            <>
+                            <p className="flex min-w-0 items-baseline gap-1.5 overflow-hidden whitespace-nowrap leading-none">
                                 <span className="text-sm font-black tracking-tight text-white">{formatPrice(sale)}</span>
                                 {sale < mrp && (
                                     <span className="text-[9px] font-semibold text-zinc-500 line-through decoration-red-500/70">{formatPrice(mrp)}</span>
                                 )}
-                                {percentOff > 0 && <span className="text-[9px] font-bold text-emerald-400">{percentOff}% off</span>}
                                 {qty > 1 && <span className="text-[9px] font-bold text-zinc-400">× {qty}</span>}
-                            </>
+                            </p>
                         ) : (
                             <span className="text-[10px] font-bold text-zinc-400">Price on request</span>
                         )}
+                        <button
+                            type="button"
+                            disabled={!buyable}
+                            onClick={() => onAdd(size, target, qty)}
+                            aria-label={`Add ${qty} ${target} tyre ${size.size} to cart`}
+                            className="flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 text-[9px] font-black uppercase tracking-wider text-white shadow-[0_2px_12px_rgba(249,115,22,0.35)] transition-all hover:from-orange-600 hover:to-amber-600 active:scale-95 disabled:cursor-not-allowed disabled:from-zinc-800 disabled:to-zinc-800 disabled:text-zinc-500 disabled:shadow-none"
+                        >
+                            {buyable ? (
+                                <>
+                                    <FaPlus className="text-[7px]" aria-hidden="true" />
+                                    Add
+                                </>
+                            ) : size.availability === 'out_of_stock' ? 'Sold out' : 'Unavailable'}
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        disabled={!buyable}
-                        onClick={() => onAdd(size, target, qty)}
-                        aria-label={`Add ${qty} ${target} tyre ${size.size} to cart`}
-                        className="flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-orange-500 px-3 text-[10px] font-black uppercase tracking-wider text-white shadow-[0_0_14px_rgba(249,115,22,0.3)] transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 disabled:shadow-none"
-                    >
-                        <FaPlus className="text-[8px]" aria-hidden="true" />
-                        Add
-                    </button>
                 </div>
             </div>
+
+            {unlock && (
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-dashed border-emerald-500/30 bg-emerald-500/[0.08] px-2 py-1">
+                    <p className="flex items-center gap-1 text-[10px] font-bold leading-none text-emerald-400">
+                        <IoTicketOutline className="shrink-0 text-xs" aria-hidden="true" />
+                        <span>Unlocks <span className="text-emerald-300">{formatPrice(Math.round(unlock.amount))} off</span></span>
+                    </p>
+                    {unlock.coupon?.name && (
+                        <span className="break-all rounded border border-dashed border-emerald-400/50 bg-emerald-400/10 px-1.5 py-0.5 font-mono text-[9px] font-bold leading-none tracking-wider text-emerald-300">
+                            {unlock.coupon.name}
+                        </span>
+                    )}
+                </div>
+            )}
         </div>
     );
 };
@@ -162,6 +175,11 @@ export default function CartPairSuggestion({ item, formatPrice, onAdd }) {
                         Add a matching <span className="font-bold text-zinc-200">{target.toLowerCase()}</span> tyre
                     </p>
                 </div>
+                {options.length > 1 && (
+                    <span className="ml-auto shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-bold text-zinc-300">
+                        {options.length} options
+                    </span>
+                )}
             </div>
             <Carousel
                 items={options}

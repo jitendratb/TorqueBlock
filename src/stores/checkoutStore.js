@@ -233,7 +233,24 @@ const useCheckoutStore = create(persist((set, get) => ({
                 nativeCheckoutUrl: `${window.location.origin}${NATIVE_CHECKOUT_PATH}`
             });
         } catch (err) {
-            set({ status: 'idle', notice: { type: 'error', message: err?.response?.data?.message || 'Failed to start checkout. Please try again.' } });
+            const message = err?.response?.data?.message || '';
+            const staleId = err?.response?.status === 404 && message.match(/unavailable for ID: ([a-f\d]{24})/i)?.[1];
+            if (staleId) {
+                const staleLine = cart.find((item) => getLineTarget(item).id === staleId);
+                if (staleLine) useCartStore.getState().removeFromCart(staleLine.id);
+                const name = staleLine?.product?.name || staleLine?.product?.productName;
+                set({
+                    status: 'idle',
+                    notice: {
+                        type: 'warning',
+                        message: staleLine
+                            ? `${name || 'An item'} is no longer available, so we removed it from your cart. Please review your cart and checkout again.`
+                            : 'An item in your cart is no longer available. Please remove it and try again.'
+                    }
+                });
+                return;
+            }
+            set({ status: 'idle', notice: { type: 'error', message: message || 'Failed to start checkout. Please try again.' } });
         }
     }
 }), {

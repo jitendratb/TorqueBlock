@@ -1,6 +1,6 @@
 import { getCartTotals, getCouponConditionError, getCouponDiscount } from '@/stores/checkoutStore';
 
-const canEstimate = (coupon) => !coupon.selectedItemsOnly && Number(coupon.discountValue) > 0;
+export const canEstimate = (coupon) => !coupon.selectedItemsOnly && Number(coupon.discountValue) > 0;
 
 export const formatCouponOff = (coupon, formatPrice) => (
     coupon.discountCategory === 'percentage' ? `${coupon.discountValue}%` : formatPrice(coupon.discountValue)
