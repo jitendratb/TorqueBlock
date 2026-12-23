@@ -33,7 +33,6 @@ import FAQSchema from '@/components/seo/FAQSchema'
 import LocalBusinessSchema from '@/components/seo/LocalBusinessSchema'
 import TrustindexValue from './component/TrustindexValue'
 import { RATING, REVIEWS } from './component/socialProof'
-import { getFestiveSeason } from '@/config/festive'
 import SantaSleigh from '@/components/atoms/SantaSleigh'
 
 export const revalidate = 0;
@@ -165,7 +164,7 @@ function page() {
         banner={banner}
         topContent={(
           <>
-            <H1Tags rating={liveRating} reviews={liveReviews} festiveSeason={getFestiveSeason()} />
+            <H1Tags rating={liveRating} reviews={liveReviews} />
             <div className='mt-3 lg:hidden'>
               <HeroReferMiniCard />
             </div>

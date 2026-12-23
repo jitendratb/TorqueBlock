@@ -22,15 +22,3 @@ export function getFestiveSeason(date = new Date()) {
   if ((month === 12 && day >= 27) || (month === 1 && day <= 6)) return "newyear";
   return null;
 }
-
-export function getFestiveGreeting(season, date = new Date()) {
-  const { year, month } = indiaDate(date);
-  const newYear = month === 12 ? year + 1 : year;
-  if (season === "christmas") {
-    return { title: "Merry Christmas", rest: `& Happy New Year ${newYear}` };
-  }
-  if (season === "newyear") {
-    return { title: `Happy New Year ${newYear}`, rest: "Ride safe, ride far" };
-  }
-  return null;
-}

@@ -4,7 +4,6 @@ import { BsSpeedometer2 } from 'react-icons/bs'
 import { FaStar } from 'react-icons/fa'
 import { FcGoogle } from 'react-icons/fc'
 import { AVATARS, RATING, REVIEWS } from './socialProof'
-import FestiveGreeting from '@/components/atoms/FestiveGreeting'
 import Frost from '@/components/atoms/Frost'
 
 const HEADINGS = [
@@ -17,7 +16,7 @@ const HEADINGS = [
 
 
 
-function H1Tags({ rating = RATING, reviews = REVIEWS, festiveSeason = null }) {
+function H1Tags({ rating = RATING, reviews = REVIEWS }) {
   const [index, setIndex] = useState(0)
 
   useEffect(() => {
@@ -43,7 +42,6 @@ function H1Tags({ rating = RATING, reviews = REVIEWS, festiveSeason = null }) {
 
   return (
     <div className='flex flex-col justify-start md:justify-center space-y-4 md:space-y-3 lg:space-y-5'>
-      <FestiveGreeting initialSeason={festiveSeason} />
       <div className='flex items-center gap-3 animate-slide-down-fade'>
         <BsSpeedometer2 aria-hidden="true" className='shrink-0 text-orange-500 text-lg sm:text-xl' />
         <span className='text-orange-500  text-[12px] sm:text-xs font-bold md:font-semibold md:tracking-[0.25em] [text-shadow:0_0_10px_rgba(249,115,22,0.9)]'>
