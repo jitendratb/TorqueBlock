@@ -3,6 +3,7 @@ import React from 'react';
 import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import CustomImage from '@/components/molecules/CustomImage';
 import { getCategoryPreset } from './performanceBrandPresets';
+import Frost from '@/components/atoms/Frost';
 
 const MAX_CHIPS = 3;
 const MAX_HEADLINE_LINES = 2;
@@ -28,6 +29,7 @@ function PerformanceBrandCard({ brand }) {
       href={`/brands/${brand._id}`}
       className="group relative flex h-[380px] mt-1 lg:h-[420px] w-full flex-col overflow-hidden rounded-[2rem] bg-[#07090d] transition-all duration-500 ease-out hover:-translate-y-1 hover:border-orange-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-black  [.light-mode_&]:border-black/10"
     >
+      <Frost size="lg" />
       <div className="absolute inset-0 z-0">
         <CustomImage
           src={brand?.brandBanner}

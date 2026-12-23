@@ -6,6 +6,7 @@ import { IoSearchSharp, IoClose, IoArrowForward } from 'react-icons/io5';
 import useSearchStore from '@/stores/searchStore';
 import Link from 'next/link';
 import HighlightedText from '@/components/atoms/HighlightedText';
+import Frost from '@/components/atoms/Frost';
 import { buildDropdownRows } from '@/utils/searchDropdown';
 import { buildCompletionCandidates, pickCompletion } from '@/utils/inlineCompletion';
 
@@ -230,6 +231,7 @@ function SearchBar({
                 className="relative flex items-center w-full bg-white/10 border border-white/30 rounded-full px-2 lg:px-4 py-2 transition-all duration-300 hover:bg-white/20 hover:border-gray-300 hover:shadow-sm focus-within:bg-white/20 focus-within:border-oragnge-500 focus-within:ring-2 focus-within:ring-orange-500/20 focus-within:shadow-md cursor-text"
                 onClick={() => inputRef.current?.focus()}
             >
+                <Frost size="btn" />
                 <IoSearchSharp className="text-white text-lg md:text-xl mr-1 md:mr-3 flex-shrink-0" />
                 <div className="relative flex-1 min-h-[1rem] md:min-h-[1.6rem] flex items-center min-w-0">
                     <input

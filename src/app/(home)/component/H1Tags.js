@@ -4,6 +4,8 @@ import { BsSpeedometer2 } from 'react-icons/bs'
 import { FaStar } from 'react-icons/fa'
 import { FcGoogle } from 'react-icons/fc'
 import { AVATARS, RATING, REVIEWS } from './socialProof'
+import FestiveGreeting from '@/components/atoms/FestiveGreeting'
+import Frost from '@/components/atoms/Frost'
 
 const HEADINGS = [
   ['Find the Right', 'Tyres for Your', 'Motorcycle'],
@@ -15,7 +17,7 @@ const HEADINGS = [
 
 
 
-function H1Tags({ rating = RATING, reviews = REVIEWS }) {
+function H1Tags({ rating = RATING, reviews = REVIEWS, festiveSeason = null }) {
   const [index, setIndex] = useState(0)
 
   useEffect(() => {
@@ -41,6 +43,7 @@ function H1Tags({ rating = RATING, reviews = REVIEWS }) {
 
   return (
     <div className='flex flex-col justify-start md:justify-center space-y-4 md:space-y-3 lg:space-y-5'>
+      <FestiveGreeting initialSeason={festiveSeason} />
       <div className='flex items-center gap-3 animate-slide-down-fade'>
         <BsSpeedometer2 aria-hidden="true" className='shrink-0 text-orange-500 text-lg sm:text-xl' />
         <span className='text-orange-500  text-[12px] sm:text-xs font-bold md:font-semibold md:tracking-[0.25em] [text-shadow:0_0_10px_rgba(249,115,22,0.9)]'>
@@ -62,6 +65,7 @@ function H1Tags({ rating = RATING, reviews = REVIEWS }) {
       </p>
 
       <div className='relative isolate flex lg:hidden w-fit max-w-full items-center gap-3 overflow-hidden rounded-xl border border-white/15 bg-white/10 px-3 py-2 shadow-lg shadow-black/30 backdrop-blur-xl'>
+        <Frost size="sm" />
         <span aria-hidden="true" className='pointer-events-none absolute inset-x-4 top-0 block h-px bg-gradient-to-r from-transparent via-white/50 to-transparent' />
         <span aria-hidden="true" className='flex shrink-0 -space-x-2'>
           {AVATARS.map((a) => (

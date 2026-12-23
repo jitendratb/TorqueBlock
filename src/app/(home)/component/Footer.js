@@ -3,6 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { FaInstagram, FaFacebookF, FaYoutube, FaLinkedinIn, FaPhoneAlt, FaWhatsapp, FaEnvelope, FaMapMarkerAlt, FaChevronRight, FaArrowRight, FaShoppingCart, FaLayerGroup, FaUsers, FaHeadset, FaShieldAlt, FaTruck, FaCreditCard, FaBuilding, FaExternalLinkAlt } from 'react-icons/fa'
 import { getActiveBrands } from "@/services/getActiveBrands";
+import SnowDrift from "@/components/atoms/SnowDrift";
+import LogoFrost from "@/components/atoms/LogoFrost";
 
 const shopLinks = [
     { label: 'Shop Tyres', href: '/tyres' },
@@ -102,8 +104,9 @@ async function Footer() {
 
 
                     <div className="">
-                        <Link href="/" className="text-2xl font-bold flex-shrink-0" aria-label="Torque Block Home">
+                        <Link href="/" className="relative inline-block text-2xl font-bold flex-shrink-0" aria-label="Torque Block Home">
                             <Image src="/newlogo.webp" alt="Torque Block Logo" width={130} height={60} priority className="inline-block h-auto w-[100px] md:w-[130px]" style={{ objectFit: 'contain', height: 'auto' }} />
+                            <LogoFrost />
                         </Link>
 
                         <p className="text-zinc-400 text-[15px] leading-relaxed max-w-xs pt-4">
@@ -245,7 +248,7 @@ async function Footer() {
                 </div>
             </div>
 
-
+            <SnowDrift />
         </footer>
     )
 }

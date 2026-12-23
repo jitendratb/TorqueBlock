@@ -2,6 +2,7 @@ import { FaInstagram, FaRegStar, FaStar, FaStarHalfAlt, FaYoutube } from 'react-
 import { FiAward, FiHeadphones, FiThumbsUp, FiTruck, FiUsers } from 'react-icons/fi';
 import { RiDoubleQuotesL } from 'react-icons/ri';
 import CustomImage from '@/components/molecules/CustomImage';
+import Frost from '@/components/atoms/Frost';
 
 const ACCENTS = ['#f97316', '#38bdf8', '#a78bfa', '#f472b6', '#34d399', '#fbbf24'];
 
@@ -76,6 +77,7 @@ function TestimonialCard({ testimonial, clamp = false, className = '' }) {
                 backgroundImage: `radial-gradient(circle at 100% 0%, ${accent}2b, transparent 55%), linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.015))`,
             }}
         >
+            <Frost size="sm" />
             <div className="flex min-h-5 items-center justify-between gap-3">
                 {rating >= 1 && rating <= 5 ? <Stars rating={rating} /> : <span />}
 

@@ -4,6 +4,7 @@ import WhatsAppButton from '@/components/atoms/WhatsAppButton';
 import Image from 'next/image';
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import Frost from '@/components/atoms/Frost';
 
 function TyreCard({ tyre }) {
   const router = useRouter();
@@ -15,6 +16,7 @@ function TyreCard({ tyre }) {
 
   return (
     <div onClick={handleCardClick} className='group relative cursor-pointer min-w-[280px] md:min-w-[320px] w-full flex flex-col bg-zinc-950/80 backdrop-blur-2xl border border-white/5 rounded-[2rem] overflow-hidden hover:border-orange-500/30 transition-all duration-700 shadow-2xl hover:shadow-[0_20px_40px_rgba(249,115,22,0.15)] hover:-translate-y-2'>
+      <Frost />
 
       <div className="absolute inset-0 bg-gradient-to-br from-orange-500/0 via-transparent to-orange-500/0 group-hover:from-orange-500/10 group-hover:to-transparent transition-colors duration-700 pointer-events-none z-0" />
       <div className='relative h-[240px] w-full overflow-hidden shrink-0'>

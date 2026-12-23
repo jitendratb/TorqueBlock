@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
 import Carousel from '@/components/organisms/Carousel';
 import CustomImage from '@/components/molecules/CustomImage';
+import Frost from '@/components/atoms/Frost';
 import { getCategoryPreset } from './performanceBrandPresets';
 
 const CATEGORY_DESCRIPTIONS = {
@@ -62,6 +63,7 @@ export default function CategoryCarouselClient({ categories = [] }) {
                         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(4,8,13,0.96)_0%,rgba(4,8,13,0.72)_34%,rgba(4,8,13,0.12)_72%,transparent_100%)]" />
                         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(4,8,13,0.25),transparent_75%)]" />
 
+                        <Frost size="lg" under />
      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-end p-4 sm:p-5">
          
                             <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md transition-all duration-300 group-hover:border-orange-500 group-hover:bg-orange-500">

@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { FiTarget, FiCloudRain, FiMap, FiSettings } from 'react-icons/fi';
 import WhatsAppButton from '@/components/atoms/WhatsAppButton';
+import Frost from '@/components/atoms/Frost';
 
 const getDeterministicRating = (id = '') => {
     let hash = 0;
@@ -24,7 +25,8 @@ export default function ProductCard({ item }) {
     const price = item.pricing?.frontTyrePrice || item.pricing?.rearTyrePrice || item.pricing?.comboPrice || null;
 
     return (
-        <article onClick={() => router.push(`/tyres/${item.identifier}`)} className="group cursor-pointer grid grid-cols-1 md:grid-cols-[40%_60%] md:h-[260px] rounded-2xl border border-zinc-800 bg-zinc-900/50 overflow-hidden hover:bg-zinc-800/60 hover:border-orange-500/50 transition-all duration-300">
+        <article onClick={() => router.push(`/tyres/${item.identifier}`)} className="group relative cursor-pointer grid grid-cols-1 md:grid-cols-[40%_60%] md:h-[260px] rounded-2xl border border-zinc-800 bg-zinc-900/50 overflow-hidden hover:bg-zinc-800/60 hover:border-orange-500/50 transition-all duration-300">
+            <Frost size="sm" />
             <div className="relative h-[180px] md:h-full w-full overflow-hidden bg-zinc-950 flex items-center justify-center p-4">
                 <Image
                     src={item.hero?.heroImage || '/newLogo.webp'}

@@ -83,6 +83,7 @@ import { ToastProvider } from "@/context/ToastContext";
 import LocalBusinessSchema from "@/components/seo/LocalBusinessSchema";
 import CartSlider from "@/components/organisms/CartSlider";
 import CheckoutStatus from "@/app/(shop)/Components/Checkout/CheckoutStatus";
+import FestiveTheme from "@/components/organisms/FestiveTheme";
 
 export default function RootLayout({ children }) {
   return (
@@ -99,6 +100,7 @@ export default function RootLayout({ children }) {
           <CartSlider />
           <CheckoutStatus />
         </ToastProvider>
+        <FestiveTheme />
         {/* <FloatingWhatsApp /> */}
         <LocalBusinessSchema />
 

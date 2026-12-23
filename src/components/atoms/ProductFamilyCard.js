@@ -5,6 +5,7 @@ import Image from "@/components/molecules/CustomImage";
 import { useRouter } from "next/navigation";
 import { FaChevronLeft, FaChevronRight, FaArrowRight } from 'react-icons/fa';
 import { getCategoryPreset } from '@/app/(home)/component/performanceBrandPresets';
+import Frost from '@/components/atoms/Frost';
 
 const priceFormatter = new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -75,6 +76,7 @@ const ProductCard = ({ tyre, className = "" }) => {
             tabIndex={0}
             className={`group mt-1 cursor-pointer relative flex flex-col w-full bg-white/20 hover:bg-white/10 [.light-mode_&]:bg-white/20  [.light-mode_&]:backdrop-blur-3xl hover:bg-white/10 [.light-mode_&]:hover:bg-zinc-950/20 backdrop-blur-md border border-white/5 [.light-mode_&]:border-white/30 hover:border-orange-500/30 [.light-mode_&]:hover:border-orange-400/50 rounded-3xl overflow-hidden transition-all duration-500 hover:shadow-[0_0_30px_rgba(249,115,22,0.15)] [.light-mode_&]:shadow-[0_2px_15px_rgba(0,0,0,0.04)] [.light-mode_&]:hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-1 ${className}`}
         >
+            <Frost />
             <div className="relative w-full h-[200px] flex items-center justify-center p-4 transition-colors duration-500">
                 {images.length > 0 ? (
                     images.map((img, index) => seenImgs.has(index) && (

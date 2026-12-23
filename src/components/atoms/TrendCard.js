@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { FiArrowRight } from 'react-icons/fi';
 import { getCategoryPreset } from '@/app/(home)/component/performanceBrandPresets';
 import CustomImage from '../molecules/CustomImage';
+import Frost from '@/components/atoms/Frost';
 
 function TrendCard({ item, className = "w-full" }) {
     const productName = item?.productId?.productName || item?.name || 'Performance Tyre';
@@ -15,6 +16,7 @@ function TrendCard({ item, className = "w-full" }) {
             href={`/trending/${item?.slug}`}
             className={`group relative block h-[380px] lg:h-[420px] shrink-0 overflow-hidden rounded-[2rem] border border-white/10 bg-zinc-950 shadow-[0_30px_80px_rgba(0,0,0,0.45)] transition-transform duration-500 hover:-translate-y-1 ${className}`}
         >
+            <Frost size="lg" />
             <CustomImage
                 src={heroImage}
                 alt={productName}

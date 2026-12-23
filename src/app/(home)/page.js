@@ -33,6 +33,8 @@ import FAQSchema from '@/components/seo/FAQSchema'
 import LocalBusinessSchema from '@/components/seo/LocalBusinessSchema'
 import TrustindexValue from './component/TrustindexValue'
 import { RATING, REVIEWS } from './component/socialProof'
+import { getFestiveSeason } from '@/config/festive'
+import SantaSleigh from '@/components/atoms/SantaSleigh'
 
 export const revalidate = 0;
 
@@ -163,7 +165,7 @@ function page() {
         banner={banner}
         topContent={(
           <>
-            <H1Tags rating={liveRating} reviews={liveReviews} />
+            <H1Tags rating={liveRating} reviews={liveReviews} festiveSeason={getFestiveSeason()} />
             <div className='mt-3 lg:hidden'>
               <HeroReferMiniCard />
             </div>
@@ -178,16 +180,19 @@ function page() {
         bottomContent={(
           <>
             <div className='w-full max-w-xl lg:max-w-4xl mx-auto px-4 pointer-events-auto text-white'>
-              <div className='mb-3 flex items-center justify-between px-1'>
+              <div className='relative z-[2] mb-3 flex items-center justify-between px-1'>
                 <span className='inline-flex items-center gap-2 text-orange-400 text-[11px] font-bold uppercase tracking-[0.25em] [text-shadow:0_0_10px_rgba(249,115,22,0.9)]'>
                   <MdTwoWheeler aria-hidden="true" className='text-orange-500 text-sm drop-shadow-[0_0_10px_rgba(249,115,22,0.9)]' />
                   Find Your Tyres
                 </span>
               </div>
 
-              <HeroSearchObserver>
-                <AiSearchBar />
-              </HeroSearchObserver>
+              <div className='relative'>
+                <HeroSearchObserver>
+                  <AiSearchBar />
+                </HeroSearchObserver>
+                <SantaSleigh />
+              </div>
 
               <HeroSearchChips popular={POPULAR_SEARCHES} />
             </div>

@@ -5,6 +5,7 @@ import { FiPlay } from 'react-icons/fi';
 import CustomImage from '@/components/molecules/CustomImage';
 import { formatPrice } from '@/utils/formatPrice';
 import { getPreviewSrc, getVideoPoster, getVideoSummary } from '@/utils/shoppableVideo';
+import Frost from '@/components/atoms/Frost';
 
 export default function ShoppableVideoCard({ video, onOpen, active = true, className = '' }) {
     const videoRef = useRef(null);
@@ -77,6 +78,8 @@ export default function ShoppableVideoCard({ video, onOpen, active = true, class
                 ) : null}
 
                 <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+
+                <Frost under />
 
                 {summary.bestOff > 0 && (
                     <span className="absolute left-2.5 top-2.5 rounded-full bg-emerald-500 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-[0_0_12px_rgba(16,185,129,0.45)]">
