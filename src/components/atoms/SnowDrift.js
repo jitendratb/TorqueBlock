@@ -26,6 +26,7 @@ function createPile(canvas, wrap) {
   let frontFill;
   let backFill;
   let maxGrowth = 0;
+  let floor = 0;
   let sparkles = [];
   let flakes = [];
   let spawnDebt = 0;
@@ -33,7 +34,7 @@ function createPile(canvas, wrap) {
   let last = 0;
   let running = false;
 
-  const surfaceY = (i) => h - height[Math.max(0, Math.min(cols - 1, i))];
+  const surfaceY = (i) => floor - height[Math.max(0, Math.min(cols - 1, i))];
 
   function setup() {
     const rect = wrap.getBoundingClientRect();
@@ -45,8 +46,9 @@ function createPile(canvas, wrap) {
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const pileH = h * 0.8;
-    maxGrowth = h * 0.18;
+    floor = Math.min(h, window.matchMedia("(min-width: 768px)").matches ? 100 : 72);
+    const pileH = floor * 0.8;
+    maxGrowth = floor * 0.18;
     cols = Math.ceil(w / COL) + 1;
     base = new Float32Array(cols);
     height = new Float32Array(cols);
@@ -57,18 +59,24 @@ function createPile(canvas, wrap) {
       const u = ((i * COL) / w) * W;
       base[i] = ((H - frontTop(u)) / H) * pileH;
       height[i] = base[i];
-      backPath.lineTo(i * COL, h - ((H - backTop(u)) / H) * pileH);
+      backPath.lineTo(i * COL, floor - ((H - backTop(u)) / H) * pileH);
     }
     backPath.lineTo(w, h);
     backPath.closePath();
 
-    backFill = ctx.createLinearGradient(0, h - pileH, 0, h);
+    const extended = h > floor + 1;
+    const gradTop = floor - pileH;
+    const gradEnd = extended ? floor + 14 : floor;
+    const at = (y) => Math.min(1, Math.max(0, (y - gradTop) / (gradEnd - gradTop)));
+    backFill = ctx.createLinearGradient(0, gradTop, 0, gradEnd);
     backFill.addColorStop(0, "rgba(232, 240, 250, 0.9)");
-    backFill.addColorStop(1, "rgba(174, 196, 220, 0.9)");
-    frontFill = ctx.createLinearGradient(0, h - pileH, 0, h);
+    backFill.addColorStop(at(floor), "rgba(174, 196, 220, 0.9)");
+    if (extended) backFill.addColorStop(1, "rgba(174, 196, 220, 0)");
+    frontFill = ctx.createLinearGradient(0, gradTop, 0, gradEnd);
     frontFill.addColorStop(0, "#ffffff");
-    frontFill.addColorStop(0.45, "#f3f8fd");
-    frontFill.addColorStop(1, "#c9dbee");
+    frontFill.addColorStop(at(floor - pileH * 0.55), "#f3f8fd");
+    frontFill.addColorStop(at(floor), "#c9dbee");
+    if (extended) frontFill.addColorStop(1, "rgba(201, 219, 238, 0)");
 
     sparkles = Array.from({ length: Math.round(w / 28) }, () => ({
       i: Math.floor(Math.random() * cols),
@@ -267,7 +275,7 @@ export default function SnowDrift() {
   if (!season) return null;
 
   return (
-    <div ref={wrapRef} aria-hidden="true" className="pointer-events-none relative z-[36] h-[72px] w-full md:h-[100px] print:hidden">
+    <div ref={wrapRef} aria-hidden="true" className="pointer-events-none relative z-[36] h-[72px] w-full md:h-[100px] print:hidden [body:has([data-sticky-buy-bar])_&]:-mb-[calc(128px+env(safe-area-inset-bottom))] [body:has([data-sticky-buy-bar])_&]:h-[calc(200px+env(safe-area-inset-bottom))] md:[body:has([data-sticky-buy-bar])_&]:-mb-[104px] md:[body:has([data-sticky-buy-bar])_&]:h-[204px]">
       <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
     </div>
   );
