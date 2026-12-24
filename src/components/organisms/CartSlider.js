@@ -126,7 +126,7 @@ export default function CartSlider() {
         const deliveryCharge = getCartDeliveryCharge(cart, coupon);
 
         return (
-            <div className="space-y-4 pt-1">
+            <div className="space-y-2">
                 <OfferCodeBox cart={cart} discount={couponDiscount} formatPrice={formatPrice} />
 
                 <PriceBreakdown
