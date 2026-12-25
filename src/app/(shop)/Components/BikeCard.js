@@ -9,7 +9,10 @@ function BikeCard({ brand, index, className = "" }) {
     const href = `/motorcycles/${brand.identifier}`;
     const imageSrc = brand?.hero?.banner || brand?.heroImage || brand?.mobileHeroImage || brand?.image; // CustomImage shows its fallback when empty
     const brandName = brand?.bikeBrandId?.brandName ||  brand?.bikeBrand || brand?.name || 'Motorcycle Brand';
-    const modelName = brand?.bikeModel || '';
+    const rawModel = (brand?.bikeModel || '').trim();
+    const modelName = rawModel.toLowerCase().startsWith(`${brandName.toLowerCase()} `)
+        ? rawModel.slice(brandName.length).trim()
+        : rawModel;
     const title = modelName ? `${brandName} ${modelName}` : brandName;
 
     const titleWords = title.trim().split(' ');

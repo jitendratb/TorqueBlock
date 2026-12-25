@@ -31,6 +31,8 @@ export async function generateMetadata() {
   };
 }
 
+export const revalidate = 300;
+
 export default async function BikesPage() {
   let initialBrands = [];
   try {
