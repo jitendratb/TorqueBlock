@@ -4,6 +4,7 @@ const NOT_BUYABLE = new Set(['backorder', 'out_of_stock']);
 
 const AVAILABILITY_LABELS = {
     in_stock: 'In Stock',
+    Limited_stock: 'Limited Stock',
     backorder: 'Available To Order',
     preorder: 'Pre Order',
     out_of_stock: 'Out of Stock',

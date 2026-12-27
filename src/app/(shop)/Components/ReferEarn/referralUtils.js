@@ -2,11 +2,13 @@ import { FiShare2 } from 'react-icons/fi';
 import { IoTicketOutline, IoWalletOutline } from 'react-icons/io5';
 import { siteConfig } from '@/config/site';
 
-export const REFERRAL_REWARD_PERCENT = 10;
+export const REFERRAL_FRIEND_REWARD = { perTyre: 250, perTube: 120, maxPerOrder: 700 };
 
-export const REFERRAL_MAX_FRIEND_DISCOUNT = 10;
+export const REFERRAL_EARN_REWARD = { perTyre: 250, perTube: 80 };
 
-export const REFERRAL_MAX_EARNING = 100000;
+export const REFERRAL_MAX_FRIEND_DISCOUNT = REFERRAL_FRIEND_REWARD.maxPerOrder;
+
+export const REFERRAL_MAX_EARNING = 15200;
 
 export const REFER_EARN_HREF = '/refer-and-earn';
 
@@ -43,10 +45,10 @@ export const formatDate = (value) => {
     return Number.isNaN(date.getTime()) ? '' : dateFormatter.format(date);
 };
 
-export const formatDiscount = (value, category) => {
-    if (value === null || value === undefined) return null;
-    return category === 'flat' ? formatMoney(value) : `${value}%`;
-};
+export const FRIEND_TYRE_OFF = formatMoney(REFERRAL_FRIEND_REWARD.perTyre);
+export const FRIEND_TUBE_OFF = formatMoney(REFERRAL_FRIEND_REWARD.perTube);
+export const EARN_PER_TYRE = formatMoney(REFERRAL_EARN_REWARD.perTyre);
+export const EARN_PER_TUBE = formatMoney(REFERRAL_EARN_REWARD.perTube);
 
 export const REFERRAL_STEPS = [
     {
@@ -57,12 +59,12 @@ export const REFERRAL_STEPS = [
     {
         icon: IoTicketOutline,
         title: 'They save at checkout',
-        text: 'Friends enter it under “Have an offer code?” in their cart and save on their tyres.',
+        text: 'Friends enter your code in their cart, then save on tyres and get free delivery.',
     },
     {
         icon: IoWalletOutline,
         title: 'You earn on delivery',
-        text: `Earn up to ${formatMoney(REFERRAL_MAX_EARNING)} in your wallet as their orders get delivered.`,
+        text: 'Every order they place puts money in your wallet once it’s delivered.',
     },
 ];
 
@@ -73,11 +75,15 @@ export const REFERRAL_FAQS = [
     },
     {
         question: 'How do my friends use my code?',
-        answer: 'They add tyres to their cart, open “Have an offer code?”, enter your code and tap Apply. The discount comes off their order straight away, and delivery is free.',
+        answer: 'They add tyres or tubes to their cart, open “Have an offer code?”, enter your code and tap Apply. The discount comes off their order straight away, and delivery is free.',
+    },
+    {
+        question: 'How much do my friends save?',
+        answer: `${FRIEND_TYRE_OFF} off every tyre and ${FRIEND_TUBE_OFF} off every tube, up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off an order, plus free delivery.`,
     },
     {
         question: 'How much do I earn?',
-        answer: `You earn ${REFERRAL_REWARD_PERCENT}% of the price of every tyre your friends buy with your code, after their discount.`,
+        answer: `${EARN_PER_TYRE} for every tyre and ${EARN_PER_TUBE} for every tube your friends buy with your code.`,
     },
     {
         question: 'When do I get my reward?',
@@ -136,8 +142,5 @@ export const findPendingWithdrawal = (referral) =>
 export const isReferralActive = (referral) =>
     referral?.status === 'active' && referral?.codeStatus === 'active';
 
-export const buildInviteMessage = (referral) => {
-    const discount = formatDiscount(referral?.discountValue, referral?.discountCategory);
-    const offer = `and get upto 10% off premium motorcycle tyres`;
-    return `Use my Torque Block referral code ${referral?.code} at checkout ${offer}.`;
-};
+export const buildInviteMessage = (referral) =>
+    `Use my Torque Block referral code ${referral?.code} at checkout to get ${FRIEND_TYRE_OFF} off every tyre and ${FRIEND_TUBE_OFF} off every tube (up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}), plus free delivery.`;

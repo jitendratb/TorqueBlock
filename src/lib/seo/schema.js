@@ -262,6 +262,7 @@ export function generateTyreSizeSchema(sizeData, tyreSlug, sizeSlug) {
         priceCurrency: sizeData?.currency || "INR",
         price: sizeData?.price || sizeData?.pricing?.minPrice || 0,
         availability: sizeData?.availability === "in_stock" ? "https://schema.org/InStock"
+            : sizeData?.availability === "Limited_stock" ? "https://schema.org/LimitedAvailability"
             : sizeData?.availability === "backorder" ? "https://schema.org/BackOrder"
                 : sizeData?.availability === "preorder" ? "https://schema.org/PreOrder"
                     : "https://schema.org/OutOfStock",

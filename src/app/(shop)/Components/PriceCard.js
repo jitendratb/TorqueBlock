@@ -3,6 +3,8 @@ import { FaShieldAlt } from "react-icons/fa";
 import { MdLocalShipping } from "react-icons/md";
 import { deliveryService } from "@/services/deliveryService";
 import DeliveryLocationModal from "./DeliveryLocationModal";
+import { toStockGroup } from "@/utils/availability";
+import { WAIVED_FEES } from "@/config/fees";
 
 export default function PriceCard({ tyreData, selectedOpposite, prices, formatPrice, baseLabel, oppositeLabel }) {
     const { basePrice, oppositePrice, baseOriginalPrice, baseDiscountAmount, baseDiscountPercentage } = prices;
@@ -18,7 +20,7 @@ export default function PriceCard({ tyreData, selectedOpposite, prices, formatPr
     }, []);
 
     const isExpressEligible = useMemo(() => {
-        const mainInStock = tyreData?.quantity > 0 || tyreData?.availability === "in_stock";
+        const mainInStock = tyreData?.quantity > 0 || toStockGroup(tyreData?.availability) === "in_stock";
         const oppInStock = !selectedOpposite || (selectedOpposite.quantity > 0 || selectedOpposite.availability !== "out_of_stock");
         return mainInStock && oppInStock;
     }, [tyreData?.quantity, tyreData?.availability, selectedOpposite]);
@@ -75,6 +77,8 @@ export default function PriceCard({ tyreData, selectedOpposite, prices, formatPr
 
                         <div className={`flex min-w-[90px] absolute top-0 right-0 items-center gap-1.5 rounded-xl border px-2 py-1 backdrop-blur-xl shadow-lg transition-all duration-300 ${tyreData?.availability === "in_stock"
                             ? 'border-green-500/20 bg-green-500/10'
+                            : tyreData?.availability === "Limited_stock"
+                                ? 'border-orange-500/20 bg-orange-500/10'
                             : tyreData?.availability === "backorder"
                                 ? 'border-yellow-500/20 bg-yellow-500/10'
                                 : tyreData?.availability === "preorder"
@@ -82,22 +86,37 @@ export default function PriceCard({ tyreData, selectedOpposite, prices, formatPr
                                     : 'border-red-500/20 bg-red-500/10'
                             }`}>
                             <FaShieldAlt className={`text-[9px] ${tyreData?.availability === "in_stock" ? 'text-green-400'
+                                : tyreData?.availability === "Limited_stock" ? 'text-orange-400'
                                 : tyreData?.availability === "backorder" ? 'text-yellow-400'
                                     : tyreData?.availability === "preorder" ? 'text-blue-400'
                                         : 'text-red-400'
                                 }`} aria-hidden="true" />
                             <p className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-widest ${tyreData?.availability === "in_stock" ? 'text-green-100'
+                                : tyreData?.availability === "Limited_stock" ? 'text-orange-100'
                                 : tyreData?.availability === "backorder" ? 'text-yellow-100'
                                     : tyreData?.availability === "preorder" ? 'text-blue-100'
                                         : 'text-red-100'
                                 }`}>
                                 {tyreData?.availability === "in_stock" ? 'In Stock'
+                                    : tyreData?.availability === "Limited_stock" ? 'Limited Stock'
                                     : tyreData?.availability === "backorder" ? 'Available To Order'
                                         : tyreData?.availability === "preorder" ? 'Pre Order'
                                             : 'Out of Stock'}
                             </p>
                         </div>
                     </div>
+
+                    <dl className="pt-3 lg:pt-2 border-t border-white/10 flex flex-col gap-1 text-[11px] md:text-xs">
+                        {WAIVED_FEES.map(({ label, amount }) => (
+                            <div key={label} className="flex items-center justify-between gap-2">
+                                <dt className="min-w-0 truncate font-medium text-zinc-400">{label}</dt>
+                                <dd className="shrink-0 flex items-center gap-1.5 tabular-nums">
+                                    <span className="text-zinc-500 line-through decoration-red-500/60">{formatPrice(amount)}</span>
+                                    <span className="font-bold text-emerald-400">{formatPrice(0)}</span>
+                                </dd>
+                            </div>
+                        ))}
+                    </dl>
 
                     {tyreData?.availability !== "backorder" && (
                         <div className="pt-3 lg:pt-2 border-t border-white/10 flex items-center gap-2">

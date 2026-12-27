@@ -3,6 +3,7 @@
 import React, { useId, useState } from 'react';
 import { IoChevronDown } from 'react-icons/io5';
 import { formatPrice } from '@/utils/formatPrice';
+import { WAIVED_FEES } from '@/config/fees';
 
 export default function PriceBreakdown({
     itemCount,
@@ -13,14 +14,16 @@ export default function PriceBreakdown({
     couponNote,
     deliveryCharge = 0,
     freeDeliveryLabel = '',
+    waivedDeliveryCharge = 0,
     className = '',
 }) {
     const [isOpen, setIsOpen] = useState(false);
     const detailsId = useId();
     const mrpTotal = Math.max(subtotal, originalTotal || 0);
     const productSavings = mrpTotal - subtotal;
+    const shippingSavings = deliveryCharge > 0 ? 0 : waivedDeliveryCharge;
     const total = Math.max(0, subtotal - couponDiscount) + deliveryCharge;
-    const totalSavings = productSavings + couponDiscount;
+    const totalSavings = productSavings + couponDiscount + shippingSavings;
 
     return (
         <div className={`rounded-xl border transition-colors duration-300 ${isOpen ? 'border-white/10 bg-white/[0.04]' : 'border-white/[0.06] bg-white/[0.02]'} ${className}`}>
@@ -49,14 +52,28 @@ export default function PriceBreakdown({
                                 <dd className="shrink-0 font-semibold tabular-nums text-emerald-400">-{formatPrice(couponDiscount)}</dd>
                             </div>
                         )}
-                        <div className="flex items-center justify-between">
-                            <dt className="text-zinc-400">Delivery</dt>
-                            <dd className="font-semibold tabular-nums text-zinc-200">
-                                {deliveryCharge > 0
-                                    ? formatPrice(deliveryCharge)
-                                    : <span className="font-bold text-emerald-400">{freeDeliveryLabel || 'Free'}</span>}
-                            </dd>
+                        <div className="flex items-center justify-between gap-2">
+                            <dt className="min-w-0 truncate text-zinc-400">Shipping Fee</dt>
+                            {deliveryCharge > 0 ? (
+                                <dd className="shrink-0 font-semibold tabular-nums text-zinc-200">{formatPrice(deliveryCharge)}</dd>
+                            ) : (
+                                <dd className="flex shrink-0 items-center gap-1.5 tabular-nums">
+                                    {shippingSavings > 0 && (
+                                        <span className="text-zinc-500 line-through decoration-red-500/60">{formatPrice(shippingSavings)}</span>
+                                    )}
+                                    <span className="font-bold text-emerald-400">{freeDeliveryLabel || 'Free'}</span>
+                                </dd>
+                            )}
                         </div>
+                        {WAIVED_FEES.map(({ label, amount }) => (
+                            <div key={label} className="flex items-center justify-between gap-2">
+                                <dt className="min-w-0 truncate text-zinc-400">{label}</dt>
+                                <dd className="flex shrink-0 items-center gap-1.5 tabular-nums">
+                                    <span className="text-zinc-500 line-through decoration-red-500/60">{formatPrice(amount)}</span>
+                                    <span className="font-bold text-emerald-400">{formatPrice(0)}</span>
+                                </dd>
+                            </div>
+                        ))}
                     </dl>
                 </div>
             </div>

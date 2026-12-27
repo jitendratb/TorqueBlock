@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { FiArrowRight } from 'react-icons/fi'
-import { IoGiftOutline, IoSparkles } from 'react-icons/io5'
+import { IoGiftOutline, IoPricetagOutline, IoSparkles } from 'react-icons/io5'
 import { REFERRAL_MAX_EARNING, REFERRAL_MAX_FRIEND_DISCOUNT, REFER_EARN_HREF, formatMoney } from '@/app/(shop)/Components/ReferEarn/referralUtils'
 import Frost from '@/components/atoms/Frost'
 
@@ -12,19 +12,21 @@ function HeroReferMiniCard() {
       href={REFER_EARN_HREF}
       className='group block w-fit max-w-full rounded-xl shadow-lg shadow-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
     >
-      <span className={`relative isolate flex overflow-hidden rounded-xl bg-white/10 backdrop-blur-xl backdrop-saturate-0 ${TICKET_NOTCHES}`}>
+      <span className={`relative isolate flex overflow-hidden rounded-xl bg-zinc-950/55 backdrop-blur-xl ${TICKET_NOTCHES}`}>
         <Frost size="sm" />
+        <span aria-hidden="true" className='pointer-events-none absolute -left-10 -top-14 -z-10 h-32 w-48 rounded-full bg-orange-500/25 blur-2xl' />
         <span className='flex min-w-0 flex-col justify-center px-3 py-3'>
           <span className='flex items-center gap-1.5 text-[9px] font-bold uppercase leading-none tracking-[0.2em] text-orange-400'>
             <IoSparkles aria-hidden="true" className='text-[10px] text-orange-500 drop-shadow-[0_0_6px_rgba(249,115,22,0.9)]' />
             Refer &amp; Earn
           </span>
           <span className='mt-1.5 flex items-baseline gap-1.5 whitespace-nowrap'>
-            <span className='text-[10px] font-semibold uppercase tracking-wide text-white/60'>Earn up to</span>
-            <span className='text-sm font-black leading-none tracking-tight text-white'>{formatMoney(REFERRAL_MAX_EARNING)}</span>
+            <span className='text-xs font-bold text-white'>Earn up to</span>
+            <span className='bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text font-display text-xl font-bold leading-none tracking-tight text-transparent'>{formatMoney(REFERRAL_MAX_EARNING)}</span>
           </span>
-          <span className='mt-1 block text-[10px] font-medium leading-snug text-white/70'>
-            Friends save up to <span className='font-bold text-orange-300'>{REFERRAL_MAX_FRIEND_DISCOUNT}%</span> + <span className='font-bold text-orange-300'>free delivery</span>
+          <span className='mt-1.5 flex w-fit items-start gap-1 rounded-md border border-dashed border-orange-400/60 bg-orange-500/15 px-1.5 py-1 text-[10px] font-medium leading-tight text-white/80'>
+            <IoPricetagOutline aria-hidden="true" className='mt-px shrink-0 text-[11px] text-orange-300' />
+            <span>Friend gets up to <span className='whitespace-nowrap font-bold text-orange-300'>{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off</span> <span className='whitespace-nowrap'>+ free delivery</span></span>
           </span>
         </span>
 

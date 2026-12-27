@@ -32,6 +32,7 @@ export default function SearchCard({ product, tyre, className, onClick }) {
 
     const labelText = "Price"
     const sizeCountText = product?.availability === "in_stock" ? "In Stock"
+        : product?.availability === "Limited_stock" ? "Limited Stock"
         : product?.availability === "backorder" ? "Available To Order"
             : product?.availability === "preorder" ? "Pre Order"
                 : "Out of Stock";
@@ -63,13 +64,15 @@ export default function SearchCard({ product, tyre, className, onClick }) {
 
                 <span className={`absolute top-2 right-2 flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[8px] font-extrabold uppercase tracking-wider backdrop-blur-md border transition-all duration-300 ${product?.availability === "in_stock"
                     ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.1)]"
+                    : product?.availability === "Limited_stock"
+                        ? "bg-orange-500/10 border-orange-500/20 text-orange-400 shadow-[0_0_10px_rgba(249,115,22,0.1)]"
                     : product?.availability === "backorder"
                         ? "bg-yellow-500/10 border-yellow-500/20 text-yellow-400 shadow-[0_0_10px_rgba(234,179,8,0.1)]"
                         : product?.availability === "preorder"
                             ? "bg-blue-500/10 border-blue-500/20 text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.1)]"
                             : "bg-red-500/10 border-red-500/20 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.1)]"
                     }`}>
-                    {product?.availability === "in_stock" ? (
+                    {product?.availability === "in_stock" || product?.availability === "Limited_stock" ? (
                         <FiCheckCircle size={10} className="" />
                     ) : product?.availability === "backorder" || product?.availability === "preorder" ? (
                         <FiClock size={10} />

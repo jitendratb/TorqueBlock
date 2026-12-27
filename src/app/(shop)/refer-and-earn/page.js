@@ -6,7 +6,7 @@ import ReferralDashboard from '../Components/ReferEarn/ReferralDashboard';
 import { REFERRAL_FAQS, REFER_EARN_HREF } from '../Components/ReferEarn/referralUtils';
 
 const TITLE = 'Refer & Earn';
-const DESCRIPTION = 'Share your Torque Block referral code with fellow riders. They save on premium motorcycle tyres, and you earn wallet rewards on every delivered order.';
+const DESCRIPTION = 'Share your Torque Block referral code. Friends get up to ₹700 off tyres and tubes with free delivery, and you earn ₹250 per tyre and ₹80 per tube.';
 
 export const metadata = {
     title: TITLE,
@@ -33,7 +33,6 @@ export default function ReferAndEarnPage() {
                 <ReferralDashboard />
 
                 <ReferEarnBanner headingAs="h1" showPageLink={false} />
-
 
                 <section aria-label="Refer & Earn questions">
                     <FAQSection faqs={REFERRAL_FAQS} />

@@ -11,7 +11,7 @@ import CustomImage from '@/components/molecules/CustomImage';
 import { formatPrice } from '@/utils/formatPrice';
 import { copyText } from '@/utils/share';
 import ReferralMiniPass from '../ReferEarn/ReferralMiniPass';
-import { REFERRAL_REWARD_PERCENT, REFER_EARN_HREF } from '../ReferEarn/referralUtils';
+import { EARN_PER_TUBE, EARN_PER_TYRE, REFERRAL_MAX_FRIEND_DISCOUNT, REFER_EARN_HREF, formatMoney } from '../ReferEarn/referralUtils';
 
 const SUPPORT_NUMBER = siteConfig.phone.replace(/\D/g, '');
 
@@ -282,7 +282,7 @@ export default function OrderSuccessView({ orderDetails, onClose, titleId = 'ord
                                     Ride together. Earn together.
                                 </h3>
                                 <p className="mt-1 text-xs leading-relaxed text-white/85 sm:mt-1.5 sm:text-sm">
-                                    Share your code with riding buddies. They save on their tyres, and you earn upto 10% of every tyre they buy, added to your wallet on delivery.
+                                    Share your code with riding buddies. They save up to {formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} on their order, and you earn {EARN_PER_TYRE} for every tyre and {EARN_PER_TUBE} for every tube they buy, added to your wallet on delivery.
                                 </p>
 
                                 <ReferralMiniPass className="mt-3 sm:mt-4" />

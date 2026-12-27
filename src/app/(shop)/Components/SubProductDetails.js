@@ -23,6 +23,7 @@ import ProductGallery from "@/components/organisms/ProductGallery";
 import ProductTrust from "@/components/molecules/ProductTrust";
 import ShareButton from "@/components/molecules/ShareButton";
 import StickyBuyBar from "./StickyBuyBar";
+import { toStockGroup } from "@/utils/availability";
 import ReferEarnPill from "./ReferEarn/ReferEarnPill";
 import HeroReferCard from "@/app/(home)/component/HeroReferCard";
 
@@ -117,7 +118,7 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
 
                 const availability = item?.availability;
                 const parentAvailability = tyreData?.availability;
-                const isOrderable = availability !== "out_of_stock" && (parentAvailability ? availability === parentAvailability : true);
+                const isOrderable = availability !== "out_of_stock" && (parentAvailability ? toStockGroup(availability) === toStockGroup(parentAvailability) : true);
                 const isStock = item?.quantity === undefined || item?.quantity > 0;
 
                 return isOrderable && isStock;
@@ -148,7 +149,7 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
 
                 const availability = item?.availability;
                 const parentAvailability = tyreData?.availability;
-                const isOrderable = availability !== "out_of_stock" && (parentAvailability ? availability === parentAvailability : true);
+                const isOrderable = availability !== "out_of_stock" && (parentAvailability ? toStockGroup(availability) === toStockGroup(parentAvailability) : true);
                 const isStock = item?.quantity === undefined || item?.quantity > 0;
 
                 return isOrderable && isStock;

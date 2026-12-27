@@ -115,6 +115,22 @@ export const getCouponDiscount = (cart, coupon) => {
 
     const lines = getCartLines(cart);
     const subtotal = lines.reduce((sum, line) => sum + line.total, 0);
+
+    const referral = coupon.discountType === 'referral' && coupon.referralReward;
+    if (referral) {
+        if (Array.isArray(referral.tiers)) {
+            const tier = [...referral.tiers]
+                .sort((a, b) => (Number(b.minOrderValue) || 0) - (Number(a.minOrderValue) || 0))
+                .find((t) => subtotal >= (Number(t.minOrderValue) || 0));
+            return Math.min(subtotal, Number(tier?.discount) || 0);
+        }
+        const discount = lines.reduce((sum, line) => {
+            const rate = isTubeItem(line.item, line.size) ? Number(referral.perTube) || 0 : Number(referral.perTyre) || 0;
+            return sum + Math.min(line.total, rate * line.quantity);
+        }, 0);
+        return Math.min(subtotal, Number(referral.maxPerOrder) || Infinity, discount);
+    }
+
     const brandRules = coupon.brand || [];
     const productIds = coupon.productIds || [];
     const ruleDiscount = (rule, line) => rule.discountCategory === 'percentage'

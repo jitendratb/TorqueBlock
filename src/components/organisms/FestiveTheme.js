@@ -48,7 +48,7 @@ export default function FestiveTheme() {
 
   return (
     <>
-      <div aria-hidden="true" className={`festive-fall festive-fall--${season}`}>
+      <div aria-hidden="true" className="festive-fall festive-fall--christmas">
         {PARTICLES.map((p, i) => (
           <span key={i} className="festive-particle" data-tone={p.tone} data-flake={p.flake || undefined} style={p.style} />
         ))}

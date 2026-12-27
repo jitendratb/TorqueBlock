@@ -1,30 +1,39 @@
 import Link from 'next/link'
 import { FiArrowRight } from 'react-icons/fi'
-import { IoGiftOutline, IoSparkles } from 'react-icons/io5'
+import { IoGiftOutline, IoPricetagOutline, IoSparkles } from 'react-icons/io5'
 import { REFERRAL_MAX_EARNING, REFERRAL_MAX_FRIEND_DISCOUNT, REFERRAL_STEPS, REFER_EARN_HREF, formatMoney } from '@/app/(shop)/Components/ReferEarn/referralUtils'
 import Frost from '@/components/atoms/Frost'
 
-const TICKET_NOTCHES = '[mask-image:radial-gradient(circle_at_calc(100%_-_7rem)_0,transparent_7px,#000_7.5px),radial-gradient(circle_at_calc(100%_-_7rem)_100%,transparent_7px,#000_7.5px)] [mask-composite:intersect]'
+const TICKET_NOTCHES = '[mask-image:radial-gradient(circle_at_calc(100%_-_7rem)_0,transparent_7px,#000_7.5px),radial-gradient(circle_at_calc(100%_-_7rem)_100%,transparent_7px,#000_7.5px)] max-sm:[mask-image:radial-gradient(circle_at_calc(100%_-_6rem)_0,transparent_7px,#000_7.5px),radial-gradient(circle_at_calc(100%_-_6rem)_100%,transparent_7px,#000_7.5px)] [mask-composite:intersect]'
 
 function HeroReferCard({ showSteps = false }) {
   return (
     <Link
       href={REFER_EARN_HREF}
-      className='group block rounded-2xl'
+      className='group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
     >
-      <span className={`relative isolate flex overflow-hidden rounded-2xl bg-white/10 backdrop-blur-xl backdrop-blur-xl ${TICKET_NOTCHES}`}>
+      <span className={`relative isolate flex overflow-hidden rounded-2xl bg-zinc-950/55 backdrop-blur-xl ${TICKET_NOTCHES}`}>
         <Frost />
-        <span className={`relative min-w-0 flex-1 px-4 py-3.5 max-sm:py-2.5 ${showSteps ? 'lg:flex-none' : ''}`}>
-          <span className='flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-orange-400 max-sm:leading-none'>
+        <span aria-hidden="true" className='pointer-events-none absolute -left-16 -top-24 -z-10 h-48 w-72 rounded-full bg-orange-500/25 blur-3xl' />
+
+        <span className={`relative min-w-0 flex-1 px-4 py-3 max-sm:px-3 max-sm:py-2.5 ${showSteps ? 'lg:flex-none' : ''}`}>
+          <span className='flex items-center gap-2 text-[10px] font-bold uppercase leading-none tracking-[0.25em] text-orange-400'>
             <IoSparkles aria-hidden="true" className='text-xs text-orange-500 drop-shadow-[0_0_6px_rgba(249,115,22,0.9)]' />
             Refer &amp; Earn
           </span>
-          <span className='mt-1.5 flex flex-wrap items-baseline gap-x-2 max-sm:mt-1'>
-            <span className='whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide text-white/60'><span className='max-sm:hidden'>Earn </span>up to</span>
-            <span className='text-2xl font-black leading-none tracking-tight text-white max-sm:text-xl'>{formatMoney(REFERRAL_MAX_EARNING)}</span>
-          </span>
-          <span className='mt-1.5 block text-[11px] font-medium text-white/70 max-sm:mt-1 max-sm:leading-tight'>
-            Friends save up to <span className='font-bold text-orange-300'>{REFERRAL_MAX_FRIEND_DISCOUNT}%</span> + <span className='font-bold text-orange-300'>free delivery</span>
+
+          <span className='mt-2 flex flex-col items-start gap-2 md:max-lg:flex-row md:max-lg:items-end md:max-lg:gap-8'>
+            <span className='flex items-baseline gap-2 whitespace-nowrap'>
+              <span className='text-sm font-bold text-white max-sm:text-xs'>Earn up to</span>
+              <span className='bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text font-display text-[2rem] font-bold leading-none tracking-tight text-transparent max-sm:text-[1.625rem]'>
+                {formatMoney(REFERRAL_MAX_EARNING)}
+              </span>
+            </span>
+
+            <span className='flex items-start gap-1.5 rounded-lg border border-dashed border-orange-400/60 bg-orange-500/15 px-2 py-1.5 text-[10px] font-medium leading-tight text-white/80'>
+              <IoPricetagOutline aria-hidden="true" className='mt-px shrink-0 text-xs text-orange-300' />
+              <span>Friend gets up to <span className='whitespace-nowrap font-bold text-orange-300'>{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off</span> <span className='whitespace-nowrap'>+ free delivery</span></span>
+            </span>
           </span>
         </span>
 
@@ -48,10 +57,13 @@ function HeroReferCard({ showSteps = false }) {
           </span>
         )}
 
-        <span className='relative flex w-28 shrink-0 flex-col items-center justify-center gap-1.5 max-sm:gap-1 bg-gradient-to-br from-orange-500 to-orange-600 text-white transition-colors duration-300 group-hover:from-orange-400 group-hover:to-orange-500'>
+        <span className='relative flex w-28 shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden bg-gradient-to-br from-orange-500 to-orange-600 text-white transition-colors duration-300 group-hover:from-orange-400 group-hover:to-orange-500 max-sm:w-24 max-sm:gap-1'>
+          <span aria-hidden="true" className='pointer-events-none absolute inset-0'>
+            <span className='animate-pass-sheen block h-full w-full bg-[linear-gradient(105deg,transparent_35%,rgba(255,255,255,0.3)_50%,transparent_65%)]' />
+          </span>
           <span aria-hidden="true" className='pointer-events-none absolute inset-y-2.5 left-0 w-px [background:repeating-linear-gradient(to_bottom,rgba(255,255,255,0.65)_0_4px,transparent_4px_8px)]' />
-          <IoGiftOutline aria-hidden="true" className='text-2xl max-sm:text-xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110' />
-          <span className='inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em]'>
+          <IoGiftOutline aria-hidden="true" className='relative text-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 max-sm:text-xl' />
+          <span className='relative inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] max-sm:tracking-[0.1em]'>
             Refer now
             <FiArrowRight aria-hidden="true" className='transition-transform duration-300 group-hover:translate-x-0.5' />
           </span>

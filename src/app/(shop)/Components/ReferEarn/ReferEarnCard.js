@@ -24,7 +24,7 @@ export default function ReferEarnCard({ onClick, className }) {
                 <span className="block text-[9px] font-black uppercase tracking-widest text-orange-400">Refer &amp; Earn</span>
                 <span className="mt-0.5 block text-xs font-black text-white">Earn up to {formatMoney(REFERRAL_MAX_EARNING)}</span>
                 <span className="mt-0.5 block text-[10px] font-medium text-zinc-400">
-                    Friends save up to <span className="font-bold text-orange-300">{REFERRAL_MAX_FRIEND_DISCOUNT}%</span> + <span className="font-bold text-orange-300">free delivery</span>
+                    Friend gets up to <span className="font-bold text-orange-300">{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off</span> + <span className="font-bold text-orange-300">free delivery</span>
                 </span>
             </span>
             <span aria-hidden="true" className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-400 transition-transform duration-300 group-hover:translate-x-0.5">

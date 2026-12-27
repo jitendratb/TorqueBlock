@@ -5,10 +5,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import Slider from './Slider';
-import { IoHomeOutline, IoDiscOutline, IoSpeedometerOutline, IoGitCompareOutline, IoReceiptOutline, IoChevronForwardOutline, IoLogInOutline, IoLogOutOutline, IoTrendingUpOutline, IoCartOutline, IoPricetagsOutline, IoPeopleOutline, IoEllipseOutline, IoGridOutline, IoNewspaperOutline, IoInformationCircleOutline, IoCallOutline, IoCubeOutline, IoReturnUpBackOutline, IoDocumentTextOutline, IoShieldCheckmarkOutline, IoGiftOutline } from 'react-icons/io5';
+import { IoHomeOutline, IoDiscOutline, IoSpeedometerOutline, IoGitCompareOutline, IoReceiptOutline, IoChevronForwardOutline, IoLogInOutline, IoLogOutOutline, IoTrendingUpOutline, IoCartOutline, IoPricetagsOutline, IoPeopleOutline, IoEllipseOutline, IoGridOutline, IoNewspaperOutline, IoInformationCircleOutline, IoCallOutline, IoCubeOutline, IoReturnUpBackOutline, IoDocumentTextOutline, IoShieldCheckmarkOutline, IoGiftOutline, IoWalletOutline } from 'react-icons/io5';
 import useAuthStore from '@/stores/authStore';
 import useCartStore from '@/stores/cartStore';
-import { REFER_EARN_HREF } from '@/app/(shop)/Components/ReferEarn/referralUtils';
+import useReferralStore from '@/stores/referralStore';
+import { REFER_EARN_HREF, formatMoney } from '@/app/(shop)/Components/ReferEarn/referralUtils';
 import ReferEarnCard from '@/app/(shop)/Components/ReferEarn/ReferEarnCard';
 
 const infoSections = [
@@ -28,10 +29,26 @@ export default function ManuSlider({ isOpen = false, setIsLoginOpen, onClose, wh
   const { isAuthenticated, logout } = useAuthStore();
   const { cart, setSliderOpen } = useCartStore();
   const [mounted, setMounted] = useState(false);
+  const referral = useReferralStore((state) => state.referral);
+  const referralError = useReferralStore((state) => state.error);
+  const fetchReferral = useReferralStore((state) => state.fetchReferral);
+  const clearReferral = useReferralStore((state) => state.clearReferral);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (!isAuthenticated) clearReferral();
+    else if (isOpen) fetchReferral();
+  }, [mounted, isOpen, isAuthenticated, fetchReferral, clearReferral]);
+
+  let walletValue = null;
+  if (!mounted || !isAuthenticated) walletValue = 'Log in';
+  else if (referral) walletValue = formatMoney(referral.walletMoney);
+  else if (referralError) walletValue = '—';
+  const pendingEarning = mounted && isAuthenticated ? Number(referral?.pendingEarning) || 0 : 0;
 
   const totalItems = mounted ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
 
@@ -119,7 +136,7 @@ export default function ManuSlider({ isOpen = false, setIsLoginOpen, onClose, wh
 
             <button
               onClick={() => { if (isAuthenticated) { router.push('/orders'); onClose(); } else { setIsLoginOpen(true); onClose(); } }}
-              className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border transition-all duration-300 active:scale-95 ${pathname === '/orders'
+              className={`flex flex-col items-start gap-1.5 p-3 rounded-xl border text-left transition-all duration-300 active:scale-95 ${pathname === '/orders'
                 ? 'bg-orange-500/10 border-orange-500/20 text-orange-400 shadow-[inset_0_0_12px_rgba(249,115,22,0.05)]'
                 : 'bg-white/[0.02] border-white/[0.05] hover:border-white/[0.1] text-zinc-300 hover:text-white hover:bg-white/[0.04]'
                 }`}
@@ -128,6 +145,39 @@ export default function ManuSlider({ isOpen = false, setIsLoginOpen, onClose, wh
               <span className="text-[10px] font-bold uppercase tracking-wider">My Orders</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => { if (isAuthenticated) { router.push(REFER_EARN_HREF); } else { setIsLoginOpen(true); } onClose(); }}
+            className={`group flex w-full items-center gap-3 p-3 rounded-xl border text-left cursor-pointer transition-all duration-300 active:scale-95 ${pathname === REFER_EARN_HREF
+              ? 'bg-orange-500/10 border-orange-500/20 shadow-[inset_0_0_12px_rgba(249,115,22,0.05)]'
+              : 'bg-white/[0.02] border-white/[0.05] hover:border-white/[0.1] hover:bg-white/[0.04]'
+              }`}
+          >
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/10 text-lg text-orange-400">
+              <IoWalletOutline />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block whitespace-nowrap text-[9px] font-black uppercase tracking-widest text-zinc-400">Wallet Balance</span>
+              {walletValue === null ? (
+                <span aria-hidden="true" className="mt-1 block h-5 w-16 animate-pulse rounded bg-white/10" />
+              ) : walletValue === 'Log in' ? (
+                <span className="mt-0.5 block text-xs font-semibold text-zinc-300">Log in to see your balance</span>
+              ) : (
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="whitespace-nowrap text-base font-black tabular-nums text-white">{walletValue}</span>
+                  {pendingEarning > 0 && (
+                    <span className="whitespace-nowrap rounded-md border border-blue-500/30 bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold text-blue-300">
+                      +{formatMoney(pendingEarning)} pending
+                    </span>
+                  )}
+                </span>
+              )}
+            </span>
+            <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-400 transition-all duration-300 group-hover:translate-x-0.5 group-hover:border-orange-500/30 group-hover:text-orange-400">
+              <IoChevronForwardOutline className="text-xs" />
+            </span>
+          </button>
 
           <ReferEarnCard onClick={onClose} />
         </div>

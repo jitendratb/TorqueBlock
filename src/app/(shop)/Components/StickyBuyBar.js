@@ -6,6 +6,7 @@ import Image from "@/components/molecules/CustomImage";
 
 const AVAILABILITY = {
     in_stock: { label: "In Stock", badge: "border-green-500/20 bg-green-500/10 text-green-400" },
+    Limited_stock: { label: "Limited Stock", badge: "border-orange-500/20 bg-orange-500/10 text-orange-400" },
     backorder: { label: "Available To Order", badge: "border-yellow-500/20 bg-yellow-500/10 text-yellow-400" },
     preorder: { label: "Pre Order", badge: "border-blue-500/20 bg-blue-500/10 text-blue-400" },
 };

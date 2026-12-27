@@ -17,6 +17,7 @@ export default async function sitemap() {
     '/brands',
     '/about',
     '/contact',
+    '/faq',
     '/trending',
     '/tbrn',
     '/refer-and-earn',

@@ -11,10 +11,8 @@ import { copyText, openWhatsAppShare } from '@/utils/share';
 import useMyReferral from './useMyReferral';
 import {
     INVITE_URL,
-    REFERRAL_MAX_EARNING,
     REFERRAL_MAX_FRIEND_DISCOUNT,
     buildInviteMessage,
-    formatDiscount,
     formatMoney,
     isReferralActive,
 } from './referralUtils';
@@ -38,18 +36,6 @@ function StatusPill({ tone, children }) {
     );
 }
 
-function Term({ label, value, prefix, accent = false }) {
-    return (
-        <div className="px-1.5 py-2 text-center sm:px-2">
-            <dt className="whitespace-nowrap text-[9px] font-bold uppercase tracking-[0.1em] text-zinc-500 sm:text-[10px] sm:tracking-[0.18em]">{label}</dt>
-            <dd className={`mt-0.5 whitespace-nowrap text-sm sm:text-base font-black tracking-tight ${accent ? 'text-orange-400' : 'text-white'}`}>
-                {prefix && <span className="mr-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">{prefix}</span>}
-                {value}
-            </dd>
-        </div>
-    );
-}
-
 function Shimmer({ className }) {
     return <span aria-hidden="true" className={`block animate-pulse rounded-lg bg-white/10 ${className}`} />;
 }
@@ -66,7 +52,6 @@ export default function ReferralPass({ className = '' }) {
     const isReady = status === 'ready';
     const isActive = isReady && isReferralActive(referral) && Boolean(referral.code);
     const isBusy = status === 'pending' || status === 'loading';
-    const discount = isReady ? formatDiscount(referral.discountValue, referral.discountCategory) : null;
 
     const handleCopy = async () => {
         if (await copyText(referral.code)) {
@@ -149,15 +134,9 @@ export default function ReferralPass({ className = '' }) {
     if (isReady) {
         details = (
             <>
-                <dl className="grid grid-cols-2 divide-x divide-white/10 rounded-xl border border-white/10 bg-white/[0.03]">
-                    <Term label="Friends get" prefix={discount && 'Up to'} value={discount ? `${REFERRAL_MAX_FRIEND_DISCOUNT}% off` : '—'} />
-                    <Term label="You earn" prefix="Up to" value={formatMoney(REFERRAL_MAX_EARNING)} accent />
-                </dl>
-                {discount && (
-                    <p className="mt-2 text-center text-[11px] font-medium text-zinc-400">
-                        Friends save up to <span className="font-bold text-orange-300">{REFERRAL_MAX_FRIEND_DISCOUNT}%</span> on tyres and get <span className="font-bold text-orange-300">free delivery</span>.
-                    </p>
-                )}
+                <p className="text-center text-[11px] font-medium text-zinc-400">
+                    Friends save up to <span className="font-bold text-orange-300">{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}</span> an order, with <span className="font-bold text-orange-300">free delivery</span>.
+                </p>
                 {isActive ? (
                     <div className="mt-3 grid grid-cols-2 gap-2">
                         <button type="button" onClick={handleWhatsApp} className={SECONDARY_BUTTON}>

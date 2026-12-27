@@ -8,6 +8,7 @@ import useCheckoutStore, { getCartTotals, getCouponConditionError, getCouponDisc
 import { useToast } from '@/context/ToastContext';
 import usePublicCoupons from '@/hooks/usePublicCoupons';
 import { canEstimate, formatCouponOff, getCouponUpsell } from '@/utils/couponNudge';
+import { getWaivedDeliveryCharge } from '@/utils/deliveryCharge';
 
 const OFFER_ITEM_ERROR = 'Not eligible: your cart already has an exclusive offer discount.';
 
@@ -22,7 +23,8 @@ const validTill = (date) => new Date(date).toLocaleDateString('en-IN', { day: 'n
 const iconTile = 'grid size-8 shrink-0 place-items-center rounded-lg';
 
 function AppliedCoupon({ coupon, cart, discount, offerInCart, formatPrice, onRemove }) {
-    const saves = discount > 0;
+    const saved = discount + getWaivedDeliveryCharge(cart, coupon);
+    const saves = saved > 0;
     const note = offerInCart
         ? OFFER_ITEM_ERROR
         : getCouponConditionError(cart, coupon) || 'Coupon applied, but not applicable to your items.';
@@ -42,7 +44,7 @@ function AppliedCoupon({ coupon, cart, discount, offerInCart, formatPrice, onRem
                     )}
                 </span>
                 <span className={`mt-0.5 block text-[11px] font-semibold leading-snug ${saves ? 'text-emerald-400' : 'text-orange-400'}`}>
-                    {saves ? `You save ${formatPrice(discount)} on this order` : note}
+                    {saves ? `You save ${formatPrice(saved)} on this order` : note}
                 </span>
             </span>
             <button

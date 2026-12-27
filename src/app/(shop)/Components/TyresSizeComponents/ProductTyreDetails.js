@@ -194,6 +194,8 @@ function ProductTyreDetails({ tyreData }) {
                         {tyreData?.availability !== undefined && (
                             <div className={`absolute top-2 right-2 flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider border ${tyreData.availability === "in_stock"
                                 ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                                : tyreData.availability === "Limited_stock"
+                                    ? 'border-orange-500/30 bg-orange-500/10 text-orange-400'
                                 : tyreData.availability === "backorder"
                                     ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400'
                                     : tyreData.availability === "preorder"
@@ -201,10 +203,12 @@ function ProductTyreDetails({ tyreData }) {
                                         : 'border-red-500/30 bg-red-500/10 text-red-400'
                                 }`}>
                                 <FaCircle className={`text-[5px] ${tyreData.availability === "in_stock" ? 'text-emerald-400 drop-shadow-[0_0_4px_rgba(52,211,153,0.8)]'
+                                    : tyreData.availability === "Limited_stock" ? 'text-orange-400 drop-shadow-[0_0_4px_rgba(251,146,60,0.8)]'
                                     : tyreData.availability === "backorder" ? 'text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.8)]'
                                         : tyreData.availability === "preorder" ? 'text-blue-400 drop-shadow-[0_0_4px_rgba(96,165,250,0.8)]'
                                             : 'text-red-400 drop-shadow-[0_0_4px_rgba(248,113,113,0.8)]'}`} />
                                 {tyreData.availability === "in_stock" ? 'In Stock'
+                                    : tyreData.availability === "Limited_stock" ? 'Limited Stock'
                                     : tyreData.availability === "backorder" ? 'Available To Order'
                                         : tyreData.availability === "preorder" ? 'Pre Order'
                                             : 'Out of Stock'}

@@ -1,12 +1,13 @@
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { FaCheck, FaArrowRight, FaShieldAlt } from "react-icons/fa";
+import { toStockGroup } from "@/utils/availability";
 
 export default function MatchingTyreItem({ item, parentTyre, isSelected, parentAvailability, isOfferItem, isOfferActive, onSelect, formatPrice, onViewDetails }) {
     const router = useRouter();
     const availability = item.availability;
     const isInStock = availability !== "out_of_stock" && (item.quantity === undefined || item.quantity > 0);
-    const isOrderable = isInStock && (parentAvailability ? availability === parentAvailability : true);
+    const isOrderable = isInStock && (parentAvailability ? toStockGroup(availability) === toStockGroup(parentAvailability) : true);
 
     const discount = item?.discount || 0;
     const price = item?.price || 0;
@@ -15,6 +16,8 @@ export default function MatchingTyreItem({ item, parentTyre, isSelected, parentA
 
     const availBadgeClass = availability === "in_stock"
         ? "bg-green-500/10 border-green-500/20 text-green-400"
+        : availability === "Limited_stock"
+            ? "bg-orange-500/10 border-orange-500/20 text-orange-400"
         : availability === "backorder"
             ? "bg-yellow-500/10 border-yellow-500/20 text-yellow-400"
             : availability === "preorder"
@@ -22,6 +25,7 @@ export default function MatchingTyreItem({ item, parentTyre, isSelected, parentA
                 : "bg-red-500/10 border-red-500/20 text-red-400";
 
     const availLabel = availability === "in_stock" ? "In Stock"
+        : availability === "Limited_stock" ? "Limited Stock"
         : availability === "backorder" ? "Available To Order"
             : availability === "preorder" ? "Pre Order"
                 : "Out of Stock";

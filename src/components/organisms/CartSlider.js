@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import useCartStore from '@/stores/cartStore';
 import useCheckoutStore, { getCouponDiscount } from '@/stores/checkoutStore';
-import { getCartDeliveryCharge, getFreeDeliveryLabel } from '@/utils/deliveryCharge';
+import { getCartDeliveryCharge, getFreeDeliveryLabel, getWaivedDeliveryCharge } from '@/utils/deliveryCharge';
 import { useToast } from '@/context/ToastContext';
 import Slider from './Slider';
 import CartItem from '@/components/molecules/CartItem';
@@ -137,6 +137,7 @@ export default function CartSlider() {
                     couponName={coupon?.name}
                     deliveryCharge={deliveryCharge}
                     freeDeliveryLabel={getFreeDeliveryLabel(cart, coupon)}
+                    waivedDeliveryCharge={getWaivedDeliveryCharge(cart, coupon)}
                 />
 
                 <div>

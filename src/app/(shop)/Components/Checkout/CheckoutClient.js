@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import Script from 'next/script';
 import useCartStore from '@/stores/cartStore';
-import useCheckoutStore, { attachCartImages, getCartTotals, getCouponConditionError } from '@/stores/checkoutStore';
+import useCheckoutStore, { attachCartImages, getCartTotals, getCouponConditionError, getCouponDiscount } from '@/stores/checkoutStore';
 import useAuthStore from '@/stores/authStore';
 import useUiStore from '@/stores/uiStore';
 import useAddressStore from '@/stores/addressStore';
@@ -13,7 +13,7 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import TorqueBlockApi from '@/lib/api';
 import { formatPrice } from '@/utils/formatPrice';
-import { getCartDeliveryCharge, getFreeDeliveryLabel } from '@/utils/deliveryCharge';
+import { getCartDeliveryCharge, getFreeDeliveryLabel, getWaivedDeliveryCharge } from '@/utils/deliveryCharge';
 import couponService from '@/services/couponService';
 import { Input } from '@/components/atoms/input';
 import AddressSkeleton from './AddressSkeleton';
@@ -109,6 +109,7 @@ export default function CheckoutClient() {
 
     const discountAmount = useMemo(() => {
         if (!couponData || couponCondition) return 0;
+        if (couponData.discountType === 'referral' && couponData.referralReward) return getCouponDiscount(cart, couponData);
 
         let totalDiscount = 0;
         let isGlobalDiscount = (!couponData.productIds || couponData.productIds.length === 0) && (!couponData.brand || couponData.brand.length === 0);
@@ -527,6 +528,7 @@ export default function CheckoutClient() {
                         couponName={couponData?.name}
                         couponNote={couponNote}
                         freeDeliveryLabel={getFreeDeliveryLabel(cart, couponData)}
+                        waivedDeliveryCharge={getWaivedDeliveryCharge(cart, couponData)}
                     />
 
 
@@ -602,7 +604,7 @@ export default function CheckoutClient() {
                                     {couponData && discountAmount > 0 && (
                                         <div className="mt-2 text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                                             <IoCheckmarkCircleOutline className="text-lg" />
-                                            Coupon applied! You save {formatPrice(discountAmount)}
+                                            Coupon applied! You save {formatPrice(discountAmount + getWaivedDeliveryCharge(cart, couponData))}
                                         </div>
                                     )}
                                     {couponData && discountAmount === 0 && (

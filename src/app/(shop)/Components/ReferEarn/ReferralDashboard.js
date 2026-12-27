@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { GiCarWheel } from 'react-icons/gi';
 import { IoPeopleOutline, IoReceiptOutline, IoTimeOutline, IoTrendingUpOutline, IoWalletOutline } from 'react-icons/io5';
+import { MdOutlineDonutLarge } from 'react-icons/md';
 import useMyReferral from './useMyReferral';
 import WalletRow from './WalletRow';
 import WithdrawButton from './WithdrawButton';
@@ -47,7 +48,8 @@ function EmptyState({ icon: Icon, title, text }) {
 function ReferralOrderRow({ line }) {
     const status = PURCHASE_STATUS[line.status] || PURCHASE_STATUS.pending;
     const isVoid = line.status === 'cancelled' || line.status === 'reversed';
-    const title = line.product?.hero?.title || line.product?.size || 'Motorcycle tyre';
+    const isTube = line.kind === 'tube';
+    const title = line.product?.hero?.title || line.product?.name || line.product?.size || (isTube ? 'Motorcycle tube' : 'Motorcycle tyre');
     const size = line.product?.size && !title.includes(line.product.size) ? line.product.size : null;
     const friend = line.usedBy?.trim().split(/\s+/)[0];
     const meta = [size, friend && `By ${friend}`, `Qty ${line.quantity}`, formatDate(line.purchaseOn)].filter(Boolean).join(' · ');
@@ -55,7 +57,7 @@ function ReferralOrderRow({ line }) {
     return (
         <li className={ROW}>
             <span aria-hidden="true" className={`${ROW_ICON} border-white/10 bg-white/5 text-zinc-300`}>
-                <GiCarWheel />
+                {isTube ? <MdOutlineDonutLarge /> : <GiCarWheel />}
             </span>
             <div className="min-w-0 flex-1">
                 <p className="line-clamp-2 text-sm font-bold text-white">{title}</p>
@@ -173,7 +175,7 @@ export default function ReferralDashboard() {
                             <EmptyState
                                 icon={IoReceiptOutline}
                                 title="No referral orders yet"
-                                text="When a friend orders tyres with your code, the order and your reward show up here."
+                                text="When a friend orders tyres or tubes with your code, the order and your reward show up here."
                             />
                         ) : (
                             <EmptyState
