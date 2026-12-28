@@ -18,7 +18,7 @@ export default function ProductTrust({ className = "" }) {
                 >
                     <Icon className="shrink-0 text-2xl md:text-[28px] lg:text-2xl text-orange-500" aria-hidden="true" />
                     <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-xs lg:text-[11px] xl:text-xs font-bold leading-tight text-white">{label}</span>
+                        <span className="text-xs lg:text-[11px] xl:text-xs lg:tracking-tight xl:whitespace-nowrap font-bold leading-tight text-white">{label}</span>
                         <span className="text-[10px] md:text-[11px] leading-tight text-zinc-400">{sub}</span>
                     </span>
                 </li>

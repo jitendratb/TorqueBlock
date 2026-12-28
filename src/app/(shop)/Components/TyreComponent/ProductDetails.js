@@ -6,6 +6,7 @@ import PriceCard from "./PriceCard";
 import ProductGallery from "@/components/organisms/ProductGallery";
 import ProductTrust from "@/components/molecules/ProductTrust";
 import ReferEarnPill from "../ReferEarn/ReferEarnPill";
+import GoogleReviewsBadge from "../GoogleReviewsBadge";
 import { withBrand } from "@/utils/productName";
 
 import { FaMotorcycle, FaRoad, FaBolt, FaFlagCheckered, FaShieldAlt, FaChevronDown } from "react-icons/fa";
@@ -99,6 +100,10 @@ const ProductDetails = memo(function ProductDetails({ tyre, reviewsPromise }) {
                                 </span>
                             </span>
                         </h1>
+
+                        <div>
+                            <GoogleReviewsBadge className="mt-2" />
+                        </div>
 
 
                         {/* <Suspense fallback={<div className="mt-2.5 min-h-[20px]" />}>
