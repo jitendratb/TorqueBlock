@@ -9,6 +9,11 @@ import { MdStraighten } from "react-icons/md";
 import { TbDimensions, TbCircleDot } from "react-icons/tb";
 import { GiTyre } from "react-icons/gi";
 import useCartStore from "@/stores/cartStore";
+import usePublicCoupons from "@/hooks/usePublicCoupons";
+import { getBestCouponSaving, toPairCartLine } from "@/utils/couponNudge";
+import useCheckoutStore, { getCartTotals, getCouponConditionError, getCouponDiscount, hasOfferItem } from "@/stores/checkoutStore";
+import couponService from "@/services/couponService";
+import { IoTicketOutline } from "react-icons/io5";
 import { useToast } from "@/context/ToastContext";
 import Carousel from "@/components/organisms/Carousel";
 import useAuthStore from "@/stores/authStore";
@@ -17,6 +22,8 @@ import { notifyService } from "@/services/notifyService";
 import StarRating from "@/components/atoms/StarRating";
 import MatchingTyreItem from "./MatchingTyreItem";
 import PriceCard from "./PriceCard";
+import DeliveryEstimate from "./DeliveryEstimate";
+import GoogleReviewsBadge from "./GoogleReviewsBadge";
 import OfferCountdownTimer from "@/components/atoms/OfferCountdownTimer";
 import { FiMaximize2 } from "react-icons/fi";
 import ProductGallery from "@/components/organisms/ProductGallery";
@@ -194,6 +201,36 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
         };
     }, [tyreData?.price, tyreData?.discount, selectedOpposite?.price, selectedOpposite?.discount]);
 
+    const canNotify = tyreData?.availability === "backorder" || tyreData?.availability === "out_of_stock";
+    const canAddToCart = tyreData?.availability !== "backorder";
+
+    const cart = useCartStore((state) => state.cart);
+    const oppositeSizes = tyreData?.oppositeSizes;
+    const coupons = usePublicCoupons(Boolean(oppositeSizes?.length));
+    const setUnlocks = useMemo(() => {
+        const map = new Map();
+        if (!coupons.length || !parentTyre || !oppositeSizes?.length || !canAddToCart || (isOfferActive && hasExclusiveTag) || hasOfferItem(cart || [])) return map;
+        const tyreLine = toPairCartLine(parentTyre, tyreData, tyreData?.position, 1);
+        const singleBest = getBestCouponSaving([tyreLine], coupons)?.amount || 0;
+        oppositeSizes.forEach((item) => {
+            const setBest = getBestCouponSaving([tyreLine, toPairCartLine(parentTyre, item, item.position, 1)], coupons);
+            if (setBest && setBest.amount > singleBest) map.set(item._id, setBest);
+        });
+        return map;
+    }, [coupons, parentTyre, oppositeSizes, canAddToCart, isOfferActive, hasExclusiveTag, cart, tyreData]);
+
+    const setDeal = selectedOpposite ? setUnlocks.get(selectedOpposite._id) : null;
+    const couponOff = setDeal ? Math.round(setDeal.amount) : 0;
+    const payablePrice = Math.max(0, prices.totalPrice - couponOff);
+    const setCheckoutCoupon = useCheckoutStore((state) => state.setCoupon);
+    const applySetCoupon = useCallback(async (coupon) => {
+        const nextCart = useCartStore.getState().cart;
+        const current = useCheckoutStore.getState().coupon;
+        if (current && getCouponDiscount(nextCart, current) >= getCouponDiscount(nextCart, coupon)) return;
+        const response = await couponService.applyCoupon(coupon.name, getCartTotals(nextCart)).catch(() => null);
+        if (response?.success && !getCouponConditionError(nextCart, response.data)) setCheckoutCoupon(response.data);
+    }, [setCheckoutCoupon]);
+
     const handleAddToCart = useCallback(() => {
         if (!parentTyre) {
             toast.error("Product details not fully loaded");
@@ -228,7 +265,8 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
         }
 
         addToCart(parentTyre, selectedFront, selectedRear, selectedGeneric);
-    }, [parentTyre, tyreData, selectedTubeType, selectedOpposite, isOfferActive, hasExclusiveTag, addToCart, toast]);
+        if (setDeal) applySetCoupon(setDeal.coupon);
+    }, [parentTyre, tyreData, selectedTubeType, selectedOpposite, isOfferActive, hasExclusiveTag, addToCart, toast, setDeal, applySetCoupon]);
 
     const handleNotify = useCallback(async (bypassAuth = false) => {
         setIsRinging(true);
@@ -267,9 +305,6 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
         }
     }, [isAuthenticated]);
 
-    const canNotify = tyreData?.availability === "backorder" || tyreData?.availability === "out_of_stock";
-    const canAddToCart = tyreData?.availability !== "backorder";
-
     const renderCarouselItem = useCallback((item) => {
         const offerProductId = tyreData?.offerProductId || tyreData?.offer?.offerProductId;
         const itemId = String(item._id || item.id || '');
@@ -292,9 +327,10 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
                 isOfferActive={isOfferActive && hasExclusiveTag}
                 onSelect={setSelectedOpposite}
                 formatPrice={formatPrice}
+                unlock={setUnlocks.get(item._id)}
             />
         );
-    }, [selectedOpposite, tyreData, parentTyre, isOfferActive, hasExclusiveTag]);
+    }, [selectedOpposite, tyreData, parentTyre, isOfferActive, hasExclusiveTag, setUnlocks]);
 
     // Share the page as it's set up now, so the customer opens it with the same matching tyre selected
     const getShareUrl = useCallback(() => {
@@ -319,10 +355,9 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
                     </ProductGallery>
                 </div>
 
-                <div className="space-y-4 lg:space-y-3">
+                <div className="space-y-3">
                     <header className="flex flex-col gap-0">
                         <div className="absolute top-4 left-2 right-2 z-20 flex items-center justify-between gap-3 md:static">
-                            {/* Phones: this row sits over the gallery photo, so give it a dark glass backing */}
                             <div className="flex min-w-0 items-center gap-2.5 rounded-full bg-black/40 px-3 py-1.5 backdrop-blur-md md:bg-transparent md:p-0 md:backdrop-blur-none">
                                 <span className="flex shrink-0 items-center gap-1.5">
                                     <RiSparkling2Fill size={14} className="text-orange-400 drop-shadow-[0_0_8px_rgba(249,115,22,0.8)]" aria-hidden="true" />
@@ -350,9 +385,12 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
                             {titleWords.unmatched && <span className="block font-black text-lg md:text-xl lg:text-2xl leading-tight text-orange-400">{titleWords.unmatched}</span>}
                         </h1>
 
+                        <div>
+                            <GoogleReviewsBadge className="mt-2" />
+                        </div>
                     </header>
 
-                    <PriceCard tyreData={tyreData} selectedOpposite={selectedOpposite} prices={prices} formatPrice={formatPrice} />
+                    <PriceCard tyreData={tyreData} selectedOpposite={selectedOpposite} prices={prices} formatPrice={formatPrice} showDelivery={false} />
 
                     {tyreData?.oppositeSizes && tyreData.oppositeSizes.length > 0 && (
                         <section aria-labelledby="matching-tyres-heading" className="bg-white/10 relative border border-white/10 rounded-xl p-4 lg:p-3 space-y-2 md:space-y-4 lg:space-y-2 backdrop-blur-md overflow-hidden">
@@ -393,6 +431,21 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
                         </section>
                     )}
 
+                    {setDeal && (
+                        <p className="flex flex-wrap items-center gap-x-1.5 md:gap-x-2 gap-y-0.5 rounded-xl border border-white/15 bg-white/15 px-3.5 md:px-4 py-3 lg:py-2.5 text-xs min-[380px]:text-[13px] md:text-base font-bold text-emerald-300 backdrop-blur-md">
+                            <IoTicketOutline className="shrink-0 text-base md:text-lg text-emerald-400" aria-hidden="true" />
+                            <span className="whitespace-nowrap">{formatPrice(couponOff)} coupon applied:</span>
+                            <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+                                <span className="text-[15px] min-[380px]:text-base md:text-xl font-black tracking-tight text-white">{formatPrice(payablePrice)}</span>
+                                <span className="text-[11px] md:text-xs font-semibold text-zinc-500 line-through decoration-red-500/60">{formatPrice(prices.totalPrice)}</span>
+                            </span>
+                        </p>
+                    )}
+
+                    {tyreData?.availability !== "backorder" && (
+                        <DeliveryEstimate tyreData={tyreData} selectedOpposite={selectedOpposite} formatPrice={formatPrice} />
+                    )}
+
                     <div ref={buyBarRef} className={`grid gap-2 md:gap-4 ${canAddToCart && canNotify ? 'grid-cols-2' : 'grid-cols-1'}`}>
                         {canAddToCart && (
                             <button
@@ -400,7 +453,7 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
                                 onClick={handleAddToCart}
                                 className={`py-4 lg:py-3 px-1 flex flex-wrap gap-x-1 justify-center items-center rounded-xl font-black uppercase tracking-widest text-xs sm:text-sm text-white transform hover:-translate-y-1 transition-all duration-300 cursor-pointer ${canNotify ? 'bg-white/10 border border-white/10 hover:bg-white/15 backdrop-blur-md shadow-lg' : 'bg-orange-500 hover:bg-orange-600 shadow-[0_0_30px_rgba(249,115,22,0.3)] hover:shadow-[0_0_40px_rgba(249,115,22,0.6)]'}`}
                             >
-                                Add to Cart {selectedOpposite && <span className="inline-block">({formatPrice(prices.totalPrice)})</span>}
+                                Add to Cart {selectedOpposite && <span className="inline-block">({formatPrice(payablePrice)})</span>}
                             </button>
                         )}
 
@@ -418,9 +471,9 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
 
                     <ProductTrust />
                     <div className="lg:hidden">
-                         <HeroReferCard />   
+                        <HeroReferCard />
                     </div>
-                
+
                 </div>
             </div>
             <StickyBuyBar
@@ -429,8 +482,8 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
                 name={titleWords.matched || title}
                 subtitle={titleWords.matched ? titleWords.unmatched : ""}
                 availability={tyreData?.availability}
-                price={formatPrice(prices.totalPrice)}
-                priceNote={selectedOpposite ? "Set of 2 (Incl. all taxes)" : "(Incl. all taxes)"}
+                price={formatPrice(payablePrice)}
+                priceNote={setDeal ? `Set of 2 · ${formatPrice(couponOff)} coupon applied` : selectedOpposite ? "Set of 2 (Incl. all taxes)" : "(Incl. all taxes)"}
                 isRinging={isRinging}
                 onAddToCart={handleAddToCart}
                 onNotify={() => handleNotify(false)}

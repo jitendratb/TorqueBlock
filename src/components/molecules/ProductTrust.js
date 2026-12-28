@@ -14,11 +14,11 @@ export default function ProductTrust({ className = "" }) {
             {TRUST_ITEMS.map(({ label, sub, Icon }) => (
                 <li
                     key={label}
-                    className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 transition-colors duration-300 hover:border-orange-500/40"
+                    className="flex items-center gap-3 lg:gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 lg:px-2.5 transition-colors duration-300 hover:border-orange-500/40"
                 >
-                    <Icon className="shrink-0 text-2xl md:text-[28px] text-orange-500" aria-hidden="true" />
+                    <Icon className="shrink-0 text-2xl md:text-[28px] lg:text-2xl text-orange-500" aria-hidden="true" />
                     <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-xs font-bold leading-tight text-white">{label}</span>
+                        <span className="text-xs lg:text-[11px] xl:text-xs font-bold leading-tight text-white">{label}</span>
                         <span className="text-[10px] md:text-[11px] leading-tight text-zinc-400">{sub}</span>
                     </span>
                 </li>

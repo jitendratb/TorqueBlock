@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { FaBell, FaShieldAlt } from "react-icons/fa";
 import Image from "@/components/molecules/CustomImage";
 
@@ -16,13 +16,24 @@ export default function StickyBuyBar({ isVisible, image, name, subtitle, availab
     const stock = AVAILABILITY[availability] || OUT_OF_STOCK;
     const canNotify = availability === "backorder" || availability === "out_of_stock";
     const canAddToCart = availability !== "backorder";
+    const [footerInView, setFooterInView] = useState(false);
+
+    useEffect(() => {
+        const footer = document.querySelector("[data-site-footer]");
+        if (!footer) return;
+        const observer = new IntersectionObserver(([entry]) => setFooterInView(entry.isIntersecting));
+        observer.observe(footer);
+        return () => observer.disconnect();
+    }, []);
+
+    const shown = isVisible && !footerInView;
 
     return (
         <div
             data-sticky-buy-bar
-            data-visible={isVisible || undefined}
-            inert={!isVisible}
-            className={`fixed inset-x-0 bottom-0 z-40 md:bottom-4 md:px-4 transition-all duration-300 ease-out ${isVisible ? "translate-y-0 opacity-100" : "translate-y-[calc(100%+1rem)] opacity-0 pointer-events-none"}`}
+            data-visible={shown || undefined}
+            inert={!shown}
+            className={`fixed inset-x-0 bottom-0 z-40 md:bottom-4 md:px-4 transition-all duration-300 ease-out ${shown ? "translate-y-0 opacity-100" : "translate-y-[calc(100%+1rem)] opacity-0 pointer-events-none"}`}
         >
             <div className="mx-auto flex max-w-[78rem] flex-col gap-3 rounded-t-2xl border-t border-white/10 bg-black/20 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(0,0,0,0.5)] backdrop-blur-2xl md:flex-row md:items-center md:gap-4 md:rounded-2xl md:border md:py-3">
                 <div className="flex min-w-0 flex-1 items-center gap-3 md:gap-4">

@@ -1,9 +1,10 @@
 import { useRouter } from 'next/navigation';
 import React from 'react';
 import { FaCheck, FaArrowRight, FaShieldAlt } from "react-icons/fa";
+import { IoTicketOutline } from "react-icons/io5";
 import { toStockGroup } from "@/utils/availability";
 
-export default function MatchingTyreItem({ item, parentTyre, isSelected, parentAvailability, isOfferItem, isOfferActive, onSelect, formatPrice, onViewDetails }) {
+export default function MatchingTyreItem({ item, parentTyre, isSelected, parentAvailability, isOfferItem, isOfferActive, onSelect, formatPrice, onViewDetails, unlock }) {
     const router = useRouter();
     const availability = item.availability;
     const isInStock = availability !== "out_of_stock" && (item.quantity === undefined || item.quantity > 0);
@@ -110,6 +111,19 @@ export default function MatchingTyreItem({ item, parentTyre, isSelected, parentA
                     <FaArrowRight className="text-[8px] text-orange-400 group-hover/btn:text-orange-300 transition-all group-hover/btn:translate-x-0.5" />
                 </div>
             </div>
+
+            {unlock && (
+                <p className={`-mx-3 -mb-3 mt-2.5 flex items-center gap-1.5 rounded-b-2xl border-t border-dashed border-emerald-500/30 bg-emerald-500/[0.08] px-3 py-1.5 text-[10px] font-bold leading-tight text-emerald-400 ${dimClass}`}>
+                    {isSelected
+                        ? <FaCheck className="shrink-0 text-[9px]" aria-hidden="true" />
+                        : <IoTicketOutline className="shrink-0 text-xs" aria-hidden="true" />}
+                    {isSelected ? (
+                        <span>Set unlocked: <span className="text-emerald-300">{formatPrice(Math.round(unlock.amount))} off</span></span>
+                    ) : (
+                        <span>Buy as a set, unlock <span className="text-emerald-300">{formatPrice(Math.round(unlock.amount))} off</span></span>
+                    )}
+                </p>
+            )}
         </div>
     );
 }

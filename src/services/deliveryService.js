@@ -135,6 +135,10 @@ class DeliveryService {
     getDateText(isFast) {
         return isFast ? fullDate.format(addDays(1)) : shortDate.formatRange(addDays(3), addDays(4));
     }
+
+    getByDateText(isFast) {
+        return shortDate.format(addDays(isFast ? 1 : 4));
+    }
 }
 
 export const deliveryService = new DeliveryService();

@@ -6,18 +6,19 @@ import DeliveryLocationModal from "./DeliveryLocationModal";
 import { toStockGroup } from "@/utils/availability";
 import { FREE_DELIVERY_FOR_ALL, WAIVED_FEES } from "@/config/fees";
 
-export default function PriceCard({ tyreData, selectedOpposite, prices, formatPrice, baseLabel, oppositeLabel }) {
+export default function PriceCard({ tyreData, selectedOpposite, prices, formatPrice, baseLabel, oppositeLabel, showDelivery = true }) {
     const { basePrice, oppositePrice, baseOriginalPrice, baseDiscountAmount, baseDiscountPercentage } = prices;
     const [delivery, setDelivery] = useState(null);
     const [isLocationOpen, setIsLocationOpen] = useState(false);
 
     useEffect(() => {
+        if (!showDelivery) return;
         let active = true;
         deliveryService.detectLocation((location) => {
             if (active) setDelivery(deliveryService.getEstimate(location));
         });
         return () => { active = false; };
-    }, []);
+    }, [showDelivery]);
 
     const isExpressEligible = useMemo(() => {
         const mainInStock = tyreData?.quantity > 0 || toStockGroup(tyreData?.availability) === "in_stock";
@@ -106,7 +107,7 @@ export default function PriceCard({ tyreData, selectedOpposite, prices, formatPr
                         </div>
                     </div>
 
-                    {tyreData?.availability !== "backorder" && (
+                    {showDelivery && tyreData?.availability !== "backorder" && (
                         <div className="pt-3 lg:pt-2 border-t border-white/10 flex items-center gap-2">
                             <MdLocalShipping className="shrink-0 text-orange-400 text-base drop-shadow-[0_0_6px_rgba(249,115,22,0.6)]" aria-hidden="true" />
                             <p className="min-w-0 flex-1 leading-snug md:truncate text-[11px] md:text-xs font-medium text-zinc-400">
@@ -141,9 +142,9 @@ export default function PriceCard({ tyreData, selectedOpposite, prices, formatPr
                                 <div className="flex justify-between items-center">
                                     <div className="flex items-center gap-1">
                                         <span className="text-[10px] font-medium text-zinc-500">{selectedOpposite.size}</span>
-                                        <span className="text-xs font-bold text-emerald-400 capitalize">{oppositeLabel || `Matching ${selectedOpposite.position}`}</span>
+                                        <span className="text-xs font-bold text-orange-400 capitalize">{oppositeLabel || `Matching ${selectedOpposite.position}`}</span>
                                     </div>
-                                    <span className="text-sm font-black text-emerald-400">{formatPrice(oppositePrice)}</span>
+                                    <span className="text-sm font-black text-orange-400">{formatPrice(oppositePrice)}</span>
                                 </div>
                             </div>
                         </div>

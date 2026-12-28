@@ -30,7 +30,7 @@ function TyreSizeClient({ initialData, opposteProductId }) {
     const categoryName = tyreSize?.availableTyres?.categoryId?.name;
 
     return (
-        <div className="flex flex-col gap-4  py-2 relative">
+        <div className="flex flex-col gap-3  py-2 relative">
             <SubProductDetails tyreData={tyreSize} setProductIds={setProductIds} opposteProductId={opposteProductId} />
             <Description tyreData={tyreSize} />
             <BuyingGuide tyreData={tyreSize} />

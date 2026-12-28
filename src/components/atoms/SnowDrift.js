@@ -275,7 +275,7 @@ export default function SnowDrift() {
   if (!season) return null;
 
   return (
-    <div ref={wrapRef} aria-hidden="true" className="pointer-events-none relative z-[36] h-[72px] w-full md:h-[100px] print:hidden [body:has([data-sticky-buy-bar])_&]:-mb-[calc(128px+env(safe-area-inset-bottom))] [body:has([data-sticky-buy-bar])_&]:h-[calc(200px+env(safe-area-inset-bottom))] md:[body:has([data-sticky-buy-bar])_&]:-mb-[104px] md:[body:has([data-sticky-buy-bar])_&]:h-[204px]">
+    <div ref={wrapRef} aria-hidden="true" className="pointer-events-none relative z-[36] h-[72px] w-full md:h-[100px] print:hidden">
       <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full" />
     </div>
   );
