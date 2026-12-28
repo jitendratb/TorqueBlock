@@ -1,6 +1,7 @@
 import React from "react";
 import JsonLd from "./JsonLd";
 import { siteConfig } from "@/config/site";
+import { returnPolicySchema } from "@/lib/seo/offerPolicies";
 
 const SITE_URL = siteConfig.url;
 
@@ -58,6 +59,7 @@ export default function LocalBusinessSchema() {
       "Tubeless and radial motorcycle tyres",
       "Motorcycle inner tubes",
     ],
+    hasMerchantReturnPolicy: returnPolicySchema(),
     sameAs,
   };
 

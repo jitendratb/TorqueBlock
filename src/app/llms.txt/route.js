@@ -1,6 +1,7 @@
 import { siteConfig } from "@/config/site";
 import { FREE_DELIVERY_FOR_ALL, TUBE_ONLY_DELIVERY_CHARGE, TYRE_DELIVERY_CHARGE, WAIVED_FEES } from "@/config/fees";
 import { REFERRAL_EARN_REWARD, REFERRAL_FRIEND_REWARD } from "@/app/(shop)/Components/ReferEarn/referralUtils";
+import { RETURN_WINDOW_DAYS } from "@/config/policies";
 import brandServiceInstance from "@/services/brandService";
 import categoryServiceInstance from "@/services/categoryService";
 
@@ -44,7 +45,7 @@ export async function GET() {
 - Shipping fee: ${FREE_DELIVERY_FOR_ALL ? "free delivery on every order across India." : `${inr(TYRE_DELIVERY_CHARGE)} for orders with a tyre, ${inr(TUBE_ONLY_DELIVERY_CHARGE)} for orders with only tubes. Free with a friend's referral code or an eligible coupon.`}
 - Waived fees: ${waived}.
 - Dispatch: most orders within 24 to 48 business hours. Delivery: 2 to 4 business days to metro cities, 4 to 7 to Tier 2 and Tier 3 locations, 7 to 10 to remote areas.
-- Returns: request within 24 hours of delivery; the tyre must be unused, unmounted and in its original packaging. Approved refunds take 5 to 7 business days.
+- Returns: ${RETURN_WINDOW_DAYS}-day return window, requested within ${RETURN_WINDOW_DAYS} days of delivery; the tyre must be unused, unmounted and in its original packaging. Approved refunds take 5 to 7 business days.
 - Warranty: manufacturing defects, decided by the manufacturer after inspection. Punctures, road hazards, wrong fitment, accidents and racing use are not covered.
 - Refer & Earn: friends get ${inr(REFERRAL_FRIEND_REWARD.perTyre)} off per tyre and ${inr(REFERRAL_FRIEND_REWARD.perTube)} off per tube (up to ${inr(REFERRAL_FRIEND_REWARD.maxPerOrder)} per order); the referrer earns ${inr(REFERRAL_EARN_REWARD.perTyre)} per tyre and ${inr(REFERRAL_EARN_REWARD.perTube)} per tube.
 - Contact: phone and WhatsApp ${siteConfig.phone}, email ${siteConfig.email}.

@@ -4,6 +4,7 @@ import BreadcrumbSchema from "./BreadcrumbSchema";
 import { siteConfig } from "@/config/site";
 import { absoluteUrl, pickCanonical } from "@/lib/seo/metadata";
 import { withBrand } from "@/utils/productName";
+import { offerPolicies } from "@/lib/seo/offerPolicies";
 
 const SITE_URL = siteConfig.url;
 
@@ -68,6 +69,7 @@ export default function TrendingDetailSchema({ item }) {
           availability,
           itemCondition: "https://schema.org/NewCondition",
           seller: { "@id": `${SITE_URL}/#organization` },
+          ...offerPolicies(),
         }
         : {
           "@type": "AggregateOffer",
@@ -78,6 +80,7 @@ export default function TrendingDetailSchema({ item }) {
           offerCount: prices.length,
           availability,
           seller: { "@id": `${SITE_URL}/#organization` },
+          ...offerPolicies(),
         },
     };
     graph.push(productSchema);

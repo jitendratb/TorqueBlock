@@ -3,7 +3,7 @@
 import React from 'react';
 import WhatsAppButton from "@/components/atoms/WhatsAppButton";
 import { MdVerified } from "react-icons/md";
-import { GiTyre } from "react-icons/gi";
+
 
 export default function PriceCard({ tyre }) {
     const sizeCount = tyre?.sizesIds?.length || 0;

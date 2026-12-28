@@ -7,6 +7,7 @@ import WebPageSchema from '@/components/seo/WebPageSchema';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { FREE_DELIVERY_FOR_ALL, TUBE_ONLY_DELIVERY_CHARGE, TYRE_DELIVERY_CHARGE, WAIVED_FEES } from '@/config/fees';
 import { formatPrice } from '@/utils/formatPrice';
+import { RETURN_WINDOW_DAYS } from '@/config/policies';
 
 const TITLE = 'Frequently Asked Questions';
 const DESCRIPTION = 'Answers about ordering, fees, delivery charges, shipping times, stock status, returns and Refer & Earn at Torque Block.';
@@ -107,7 +108,7 @@ const FAQ_GROUPS = [
         faqs: [
             {
                 question: 'Can I return a tyre?',
-                answer: 'Raise a return request within 24 hours of delivery. The tyre must be unused, unmounted and in its original packaging with all labels intact. Every return is inspected, and reverse shipping or restocking charges may apply.',
+                answer: `Raise a return request within ${RETURN_WINDOW_DAYS} days of delivery. The tyre must be unused, unmounted and in its original packaging with all labels intact. Every return is inspected, and reverse shipping or restocking charges may apply.`,
             },
             {
                 question: 'When will I get my refund?',

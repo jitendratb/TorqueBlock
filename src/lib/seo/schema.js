@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { withBrand } from "@/utils/productName";
+import { offerPolicies } from "@/lib/seo/offerPolicies";
 
 const SITE_URL = siteConfig.url;
 const DEFAULT_IMAGE = `${SITE_URL}${siteConfig.ogImage}`;
@@ -152,6 +153,7 @@ export function generateProductSchema(product, reviewData, { path } = {}) {
     };
 
     if (lowPrice) {
+        const tubeOnly = Boolean(path?.startsWith("/tubes/"));
         schema.offers = lowPrice !== highPrice
             ? {
                 "@type": "AggregateOffer",
@@ -162,6 +164,7 @@ export function generateProductSchema(product, reviewData, { path } = {}) {
                 offerCount: sizePrices.length || 2,
                 availability: isAvailable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
                 seller: SELLER,
+                ...offerPolicies({ tubeOnly }),
             }
             : {
                 "@type": "Offer",
@@ -172,6 +175,7 @@ export function generateProductSchema(product, reviewData, { path } = {}) {
                 itemCondition: "https://schema.org/NewCondition",
                 priceValidUntil: priceValidUntil(),
                 seller: SELLER,
+                ...offerPolicies({ tubeOnly }),
             };
     }
 
@@ -265,6 +269,7 @@ export function generateTyreSizeSchema(sizeData, tyreSlug, sizeSlug) {
             itemCondition: "https://schema.org/NewCondition",
             priceValidUntil: priceValidUntil(),
             seller: SELLER,
+            ...offerPolicies(),
         };
     }
 

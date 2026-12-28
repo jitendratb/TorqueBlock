@@ -106,25 +106,10 @@ export default function PriceCard({ tyreData, selectedOpposite, prices, formatPr
                         </div>
                     </div>
 
-                    <dl className="pt-3 lg:pt-2 border-t border-white/10 flex flex-col gap-1 text-[11px] md:text-xs">
-                        {WAIVED_FEES.map(({ label, amount }) => (
-                            <div key={label} className="flex items-center justify-between gap-2">
-                                <dt className="min-w-0 truncate font-medium text-zinc-400">{label}</dt>
-                                <dd className="shrink-0 flex items-center gap-1.5 tabular-nums">
-                                    <span className="text-zinc-500 line-through decoration-red-500/60">{formatPrice(amount)}</span>
-                                    <span className="font-bold text-emerald-400">{formatPrice(0)}</span>
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
-
                     {tyreData?.availability !== "backorder" && (
                         <div className="pt-3 lg:pt-2 border-t border-white/10 flex items-center gap-2">
                             <MdLocalShipping className="shrink-0 text-orange-400 text-base drop-shadow-[0_0_6px_rgba(249,115,22,0.6)]" aria-hidden="true" />
                             <p className="min-w-0 flex-1 leading-snug md:truncate text-[11px] md:text-xs font-medium text-zinc-400">
-                                <span className="font-black uppercase tracking-wider text-orange-400">
-                                    {FREE_DELIVERY_FOR_ALL ? "Free Delivery" : "Delivery"}
-                                </span>
                                 {" "}
                                 {!delivery
                                     ? "checking delivery date…"

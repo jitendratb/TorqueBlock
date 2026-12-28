@@ -1,10 +1,11 @@
 import React from 'react';
 import WebPageSchema from '@/components/seo/WebPageSchema';
 import { buildMetadata } from '@/lib/seo/metadata';
+import { RETURN_WINDOW_DAYS } from '@/config/policies';
 
 export const metadata = buildMetadata({
   title: 'Returns & Refund Policy',
-  description: 'Torque Block returns, replacements, cancellations and refunds for motorcycle tyres and tubes: return within 24 hours of delivery, unused and unmounted.',
+  description: `Torque Block returns, replacements, cancellations and refunds for motorcycle tyres and tubes: ${RETURN_WINDOW_DAYS}-day returns on unused, unmounted products.`,
   path: '/return-policy',
   keywords: [
     'motorcycle tyre return policy',
@@ -70,9 +71,7 @@ export default function ReturnPolicyPage() {
 
                 <li>
                   <strong>Return Window:</strong> Return requests must be initiated
-                  within 24 hours from the time of delivery.
-                  In exceptional situations, some requests may be reviewed up to 48 hours
-                  after delivery at the sole discretion of Torque Block.
+                  within {RETURN_WINDOW_DAYS} days from the time of delivery.
                 </li>
 
                 <li>
