@@ -10,7 +10,7 @@ import { TbDimensions, TbCircleDot } from "react-icons/tb";
 import { GiTyre } from "react-icons/gi";
 import useCartStore from "@/stores/cartStore";
 import usePublicCoupons from "@/hooks/usePublicCoupons";
-import { getBestCouponSaving, toPairCartLine } from "@/utils/couponNudge";
+import { getBestUnlock, toPairCartLine } from "@/utils/couponNudge";
 import useCheckoutStore, { getCartTotals, getCouponConditionError, getCouponDiscount, hasOfferItem } from "@/stores/checkoutStore";
 import couponService from "@/services/couponService";
 import { IoTicketOutline } from "react-icons/io5";
@@ -211,10 +211,9 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
         const map = new Map();
         if (!coupons.length || !parentTyre || !oppositeSizes?.length || !canAddToCart || (isOfferActive && hasExclusiveTag) || hasOfferItem(cart || [])) return map;
         const tyreLine = toPairCartLine(parentTyre, tyreData, tyreData?.position, 1);
-        const singleBest = getBestCouponSaving([tyreLine], coupons)?.amount || 0;
         oppositeSizes.forEach((item) => {
-            const setBest = getBestCouponSaving([tyreLine, toPairCartLine(parentTyre, item, item.position, 1)], coupons);
-            if (setBest && setBest.amount > singleBest) map.set(item._id, setBest);
+            const unlock = getBestUnlock([tyreLine], [tyreLine, toPairCartLine(parentTyre, item, item.position, 1)], coupons);
+            if (unlock) map.set(item._id, unlock);
         });
         return map;
     }, [coupons, parentTyre, oppositeSizes, canAddToCart, isOfferActive, hasExclusiveTag, cart, tyreData]);

@@ -40,16 +40,6 @@ export const toPairCartLine = (product, size, target, quantity) => {
     };
 };
 
-export const getBestCouponSaving = (cart, coupons) => {
-    let best = null;
-    for (const coupon of coupons || []) {
-        if (!canEstimate(coupon)) continue;
-        const amount = getCouponDiscount(cart, coupon);
-        if (amount > 0 && (!best || amount > best.amount)) best = { coupon, amount };
-    }
-    return best;
-};
-
 export const getBestUnlock = (cart, nextCart, coupons) => {
     let best = null;
     for (const coupon of coupons || []) {
