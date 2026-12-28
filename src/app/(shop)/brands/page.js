@@ -5,6 +5,7 @@ import brandServiceInstance from '@/services/brandService';
 import WebPageSchema from "@/components/seo/WebPageSchema";
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 import { cache } from 'react';
+import { buildMetadata } from '@/lib/seo/metadata';
 
 const getBrand = cache(async () => {
   try {
@@ -15,50 +16,29 @@ const getBrand = cache(async () => {
   }
 });
 
-export async function generateMetadata() {
-  const title = "Premium Motorcycle Tyre Brands | Torque Block";
-  const description = "Explore premium motorcycle tyre brands including Pirelli, Michelin, Metzeler, and more. Authorized partners for superior performance and safety.";
-  const url = "https://www.torqueblock.com/brands";
-
-  return {
-    title,
-    description,
-    keywords: [
-      'motorcycle tyre brands',
-      'Pirelli India',
-      'Metzeler India',
-      'Michelin India',
-      'Pirelli tyres Bangalore',
-      'Metzeler tyres Bangalore',
-      'Michelin tyres near me',
-    ],
-    alternates: {
-      canonical: url,
-    },
-    openGraph: {
-      title,
-      description,
-      url,
-      siteName: "Torque Block",
-      images: [
-        {
-          url: "/favicon.ico",
-          width: 1200,
-          height: 630,
-          alt: "Torque Block - Premium Motorcycle Tyre Brands",
-        },
-      ],
-      locale: "en_IN",
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: ["/favicon.ico"],
-    },
-  };
-}
+export const metadata = buildMetadata({
+  title: "Motorcycle Tyre Brands: Pirelli, Michelin, Metzeler & More",
+  description: "Shop motorcycle tyres by brand: Pirelli, Michelin, Metzeler, Bridgestone, Apollo, CEAT, MRF, Maxxis, Vredestein, Eurogrip, Reise, Avon and Ralco.",
+  path: "/brands",
+  keywords: [
+    "motorcycle tyre brands India",
+    "best bike tyre brands",
+    "Pirelli motorcycle tyres India",
+    "Michelin motorcycle tyres India",
+    "Metzeler tyres India",
+    "Bridgestone motorcycle tyres India",
+    "Apollo bike tyres",
+    "CEAT bike tyres",
+    "MRF bike tyres",
+    "Maxxis motorcycle tyres",
+    "Vredestein motorcycle tyres",
+    "Eurogrip bike tyres",
+    "Reise motorcycle tyres",
+    "Avon motorcycle tyres",
+    "Ralco tyres",
+  ],
+  imageAlt: "Motorcycle tyre brands at Torque Block",
+});
 
 async function Brands() {
   const brands = await getBrand();
@@ -69,21 +49,22 @@ async function Brands() {
   ];
 
   const schemaItems = (brands || []).map((brand) => ({
-    name: brand.name || "Brand",
-    url: `/brands/${brand.slug || brand.name?.toLowerCase().replace(/ /g, '-') || ''}`
+    name: brand.name ? `${brand.name} motorcycle tyres` : "",
+    url: `/brands/${brand.identifier || brand.name?.toLowerCase().replace(/ /g, '-') || ''}`
   }));
 
   return (
     <>
       <BreadcrumbSchema items={breadcrumbItems} />
-      <WebPageSchema 
+      <WebPageSchema
         type="CollectionPage"
-        title="Premium Motorcycle Tyre Brands"
-        description="Explore premium motorcycle tyre brands including Pirelli, Michelin, Metzeler, and more."
+        title="Motorcycle Tyre Brands"
+        description="Motorcycle tyre brands available at Torque Block, including Pirelli, Michelin, Metzeler, Bridgestone, Apollo, CEAT and MRF."
         url="/brands"
         items={schemaItems}
       />
       <main className="">
+        <h1 className="sr-only">Motorcycle Tyre Brands</h1>
         <div className="">
           <Breadcrumb items={[{ label: 'Brands', isLast: true }]} />
             <BrandsClient brands={brands || []} />

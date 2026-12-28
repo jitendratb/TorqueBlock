@@ -3,32 +3,24 @@ import Link from 'next/link'
 import { FaShieldAlt, FaTruck, FaMapPin, FaUserCheck, FaCheckCircle, FaChevronDown } from 'react-icons/fa'
 import WhatsAppButton from '@/components/atoms/WhatsAppButton'
 import WebPageSchema from '@/components/seo/WebPageSchema'
+import { buildMetadata } from '@/lib/seo/metadata'
 
-export async function generateMetadata() {
-  return {
-    title: 'About Torque Block | India’s Premium Motorcycle Tyre Specialists',
-    description: 'Torque Block is India’s trusted destination for premium motorcycle tyres including Pirelli, Michelin, Metzeler, and Bridgestone. Genuine inventory, pan-India delivery, expert superbike tyre consultation, and rider-first support.',
-    keywords: [
-      'premium motorcycle tyres India',
-      'superbike tyres India',
-      'Pirelli tyres India',
-      'Metzeler tyres India',
-      'Michelin motorcycle tyres',
-      'performance motorcycle tyres',
-      'motorcycle tyre experts India',
-      'Torque Block'
-    ],
-    alternates: { canonical: 'https://www.torqueblock.com/about' },
-    openGraph: {
-      title: 'About Torque Block | India’s Premium Motorcycle Tyre Specialists',
-      description: 'Torque Block is India’s trusted destination for premium motorcycle tyres including Pirelli, Michelin, Metzeler, and Bridgestone.',
-      url: 'https://www.torqueblock.com/about',
-      siteName: 'Torque Block',
-      images: [{ url: '/favicon.ico', width: 1200, height: 630 }],
-      type: 'website',
-    },
-  };
-}
+export const metadata = buildMetadata({
+  title: 'About Torque Block – Motorcycle Tyre Specialists in India',
+  description: 'Torque Block sells genuine motorcycle and superbike tyres online across India, with hubs in Bengaluru and New Delhi and tyre fitment help by bike model.',
+  path: '/about',
+  keywords: [
+    'about Torque Block',
+    'Torque Block Bangalore',
+    'online motorcycle tyre store India',
+    'motorcycle tyre shop Bangalore',
+    'motorcycle tyre shop Delhi',
+    'genuine motorcycle tyres India',
+    'superbike tyre specialists India',
+    'Pirelli Michelin Metzeler dealer India',
+  ],
+  imageAlt: 'About Torque Block',
+});
 
 export default function AboutPage() {
   const values = [

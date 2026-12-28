@@ -56,7 +56,7 @@ export default function SearchCard({ product, tyre, className, onClick }) {
 
             <div className="relative w-full h-30  flex items-center justify-center p-4">
                 <Image
-                    src={product?.productImages?.[0] || product?.image || tyre?.productImages?.[0] || "/newLogo.webp"}
+                    src={product?.productImages?.[0] || product?.image || tyre?.productImages?.[0] || "/newlogo.webp"}
                     alt={title}
                     fill
                     imageClassName="object-contain group-hover:scale-105 transition-transform duration-500 ease-out drop-shadow-lg"

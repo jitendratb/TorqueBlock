@@ -23,7 +23,7 @@ export default function PriceBreakdown({
     const productSavings = mrpTotal - subtotal;
     const shippingSavings = deliveryCharge > 0 ? 0 : waivedDeliveryCharge;
     const total = Math.max(0, subtotal - couponDiscount) + deliveryCharge;
-    const totalSavings = productSavings + couponDiscount + shippingSavings;
+    const totalSavings = couponDiscount;
 
     return (
         <div className={`rounded-xl border transition-colors duration-300 ${isOpen ? 'border-white/10 bg-white/[0.04]' : 'border-white/[0.06] bg-white/[0.02]'} ${className}`}>

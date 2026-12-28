@@ -1,19 +1,18 @@
 import React from 'react'
 import WebPageSchema from '@/components/seo/WebPageSchema'
+import { buildMetadata } from '@/lib/seo/metadata'
 
-export async function generateMetadata() {
-  return {
-    title: 'Privacy Policy | Torque Block',
-    description: 'Torque Block privacy policy. Learn how we collect, store, and protect your personal information, transaction data, and cookie preferences.',
-    keywords: [
-      'Torque Block privacy policy',
-      'customer privacy',
-      'data protection policy',
-      'payment security policy'
-    ],
-    alternates: { canonical: 'https://www.torqueblock.com/privacy-policy' },
-  };
-}
+export const metadata = buildMetadata({
+  title: 'Privacy Policy',
+  description: 'Torque Block privacy policy. Learn how we collect, store, and protect your personal information, transaction data, and cookie preferences.',
+  path: '/privacy-policy',
+  keywords: [
+    'Torque Block privacy policy',
+    'customer data protection',
+    'payment security',
+    'cookie policy',
+  ],
+});
 
 export default function PrivacyPolicyPage() {
   return (

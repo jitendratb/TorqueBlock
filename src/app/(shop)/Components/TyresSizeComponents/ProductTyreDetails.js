@@ -20,15 +20,15 @@ function ProductTyreDetails({ tyreData }) {
         return typeof image === 'string' ? image : image?.imageUrl || image?.src || '';
     };
 
-    const initialImage = getImageSrc(images[0]) || getImageSrc(tyreData?.hero?.heroImage) || '/newLogo.webp';
+    const initialImage = getImageSrc(images[0]) || getImageSrc(tyreData?.hero?.heroImage) || '/newlogo.webp';
     const [activeImage, setActiveImage] = useState(initialImage);
 
     useEffect(() => {
-        const firstImg = getImageSrc(images[0]) || getImageSrc(tyreData?.hero?.heroImage) || '/newLogo.webp';
+        const firstImg = getImageSrc(images[0]) || getImageSrc(tyreData?.hero?.heroImage) || '/newlogo.webp';
         setActiveImage(firstImg);
     }, [images, tyreData?.hero?.heroImage]);
 
-    const currentImage = activeImage || getImageSrc(images[0]) || getImageSrc(tyreData?.hero?.heroImage) || '/newLogo.webp';
+    const currentImage = activeImage || getImageSrc(images[0]) || getImageSrc(tyreData?.hero?.heroImage) || '/newlogo.webp';
 
     const getImageAlt = (image) => {
         return (

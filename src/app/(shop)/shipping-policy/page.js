@@ -1,19 +1,18 @@
 import React from 'react';
 import WebPageSchema from '@/components/seo/WebPageSchema';
+import { buildMetadata } from '@/lib/seo/metadata';
 
-export async function generateMetadata() {
-  return {
-    title: 'Shipping & Delivery Policy | Torque Block',
-    description: 'Torque Block shipping and delivery timelines, courier partners, packaging standards, and support for premium motorcycle tyres.',
-    keywords: [
-      'motorcycle tyre shipping India',
-      'Torque Block delivery times',
-      'courier partners Blue Dart',
-      'safe tyre packaging'
-    ],
-    alternates: { canonical: 'https://www.torqueblock.com/shipping-policy' },
-  };
-}
+export const metadata = buildMetadata({
+  title: 'Shipping & Delivery Policy',
+  description: 'Torque Block shipping and delivery timelines, courier partners, packaging standards and support for motorcycle tyres delivered across India.',
+  path: '/shipping-policy',
+  keywords: [
+    'motorcycle tyre delivery India',
+    'Torque Block delivery time',
+    'tyre shipping charges',
+    'tyre courier tracking',
+  ],
+});
 
 export default function ShippingPolicyPage() {
   return (
@@ -172,13 +171,13 @@ export default function ShippingPolicyPage() {
             </h2>
 
             <p>
-              Shipping charges are calculated based on order value,
-              destination location, tyre dimensions, and courier serviceability.
+              Delivery is free on every order shipped within India.
+              There is no shipping fee at checkout.
             </p>
 
             <p>
-              Promotional free shipping offers, if applicable,
-              will be displayed during checkout.
+              If shipping charges are introduced in the future,
+              they will be shown at checkout before you pay.
             </p>
 
           </section>

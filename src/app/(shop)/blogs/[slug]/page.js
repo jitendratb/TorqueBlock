@@ -1,6 +1,5 @@
 import Breadcrumb from '@/components/atoms/BreadCrumb';
 import blogService from '@/services/blogService';
-import Link from 'next/link';
 import React from 'react';
 import dynamic from 'next/dynamic';
 const BlogDetailsClient = dynamic(() => import('../Components/BlogDetailsClient'), { ssr: true, loading: () => <div className="min-h-[500px] w-full animate-pulse bg-zinc-900 rounded-xl mt-4" /> });
@@ -8,60 +7,60 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import ArticleSchema from "@/components/seo/ArticleSchema";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
-import FAQSchema from "@/components/seo/FAQSchema";
-import { getBlogFAQs } from "@/lib/seo/faqs";
+import { buildMetadata } from "@/lib/seo/metadata";
+import { blogSlug } from "@/lib/seo/urls";
 
+const findBlogIdBySlug = cache(async (slug) => {
+    for (let page = 1; page <= 10; page += 1) {
+        const { blogs = [], pagination = {} } = await blogService.getAllBlogs({ page, limit: 100 });
+        const match = blogs.find((item) => blogSlug(item) === slug);
+        if (match?._id) return match._id;
+        if (blogs.length === 0 || page >= (pagination.totalPages || 1)) break;
+    }
+    return null;
+});
 
 const getBlog = cache(async (slug) => {
-    const data = await blogService.getBlogById(slug);
-    return data?.blogData;
+    const direct = await blogService.getBlogById(slug);
+    if (direct?.blogData) return direct.blogData;
+
+    const id = await findBlogIdBySlug(slug);
+    if (!id) return null;
+    const byId = await blogService.getBlogById(id);
+    return byId?.blogData || null;
 });
+
+const titleCase = (value) => String(value || '')
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+    .trim();
 
 export async function generateMetadata({ params }) {
     const { slug } = await params;
     const blog = await getBlog(slug);
+    if (!blog) notFound();
 
-    if (!blog) return {};
+    const title = blog?.metaTitle || blog?.header || "Motorcycle Tyre Guide";
+    const bikes = (blog?.vehicleModels || []).map((model) => model?.modelName).filter(Boolean);
+    const published = blog?.timeofCreation || blog?.createdAt;
 
-    const displayTitle = blog?.metaTitle || blog?.header || "Blog Post";
-    const displayDescription = blog?.metaDescription || blog?.subHeader || "Read this high-performance motorcycle tyre and Motorcycle review on Torque Block.";
-    const mainImage = blog?.image || "/newLogo.webp";
-    const keywords = [
-      displayTitle,
-      'motorcycle tyre blog',
-      'riding guide',
-      'superbike review',
-      'tyre review article'
-    ];
-
-    return {
-        title: displayTitle,
-        description: displayDescription,
-        keywords,
-        alternates: { canonical: `https://www.torqueblock.com/blogs/${slug}`, },
-        robots: { index: true, follow: true, },
-        openGraph: {
-            type: "article",
-            url: `https://www.torqueblock.com/blogs/${slug}`,
-            title: displayTitle,
-            description: displayDescription,
-            images: [
-                {
-                    url: mainImage,
-                    width: 1200,
-                    height: 630,
-                    alt: blog?.header || "Blog Post",
-                },
-            ],
-        },
-
-        twitter: {
-            card: "summary_large_image",
-            title: displayTitle,
-            description: displayDescription,
-            images: [mainImage],
-        },
-    };
+    return buildMetadata({
+        title,
+        description: blog?.metaDescription || blog?.subHeader || `${title} – motorcycle tyre advice from Torque Block.`,
+        path: `/blogs/${blogSlug(blog) || slug}`,
+        keywords: [
+            blog?.metaKeyWords,
+            blog?.tags,
+            bikes.map((bike) => `${bike} tyres`),
+        ],
+        images: [blog?.image, ...(blog?.images || [])],
+        imageAlt: blog?.header || title,
+        type: "article",
+        publishedTime: published,
+        modifiedTime: blog?.updatedAt || published,
+        authors: blog?.editor ? [titleCase(blog.editor)] : undefined,
+        tags: blog?.tags,
+    });
 }
 
 async function Blog({ params }) {
@@ -72,9 +71,12 @@ async function Blog({ params }) {
         notFound();
     }
 
+    const canonicalSlug = blogSlug(blog) || slug;
     const displayName = blog?.header || slug.replace(/-/g, ' ');
-    const breadcrumbItems = [{ label: 'Blogs', href: '/blogs' }, { label: displayName, isLast: true },];
-    const faqs = getBlogFAQs(blog);
+    const breadcrumbItems = [
+        { label: 'Blogs', href: '/blogs' },
+        { label: displayName, href: `/blogs/${canonicalSlug}`, isLast: true },
+    ];
 
     return (
         <main className="min-h-screen pb-4 font-[Inter,sans-serif] overflow-x-hidden">
@@ -82,12 +84,7 @@ async function Blog({ params }) {
                 <Breadcrumb items={breadcrumbItems} />
             </div>
             <BlogDetailsClient blog={blog} />
-
-            {/* Silent FAQ JSON-LD Schema */}
-            <FAQSchema faqs={faqs} />
-
-            {/* Structured JSON-LD Schema */}
-            <ArticleSchema article={blog} />
+            <ArticleSchema article={blog} slug={canonicalSlug} />
             <BreadcrumbSchema items={breadcrumbItems} />
         </main>
     );

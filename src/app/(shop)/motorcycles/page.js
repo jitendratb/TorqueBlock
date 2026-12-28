@@ -4,32 +4,33 @@ import dynamic from 'next/dynamic';
 const BikesClient = dynamic(() => import('../Components/TyreComponent/BikesClient'), { ssr: true, loading: () => <div className="min-h-[500px] w-full animate-pulse bg-zinc-900 rounded-xl mt-4" /> });
 import vehicleService from '@/services/vehicleService';
 import WebPageSchema from '@/components/seo/WebPageSchema';
+import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
+import { buildMetadata } from '@/lib/seo/metadata';
+import { bikeDisplayName } from '@/lib/seo/bike';
 
-export async function generateMetadata() {
-  return {
-    title: 'Motorcycles | Torque Block',
-    description: 'Find the best performance tyres for your motorcycle brand and model. Premium tyre selection for superbikes and track riding.',
-    keywords: [
-      'superbike tyres by model',
-      'motorcycle tyre fitment chart',
-      'Kawasaki tyres',
-      'Honda tyres',
-      'BMW motorcycle tyres',
-      'KTM tyres'
-    ],
-    alternates: {
-      canonical: 'https://www.torqueblock.com/motorcycles',
-    },
-    openGraph: {
-      title: 'Motorcycles | Torque Block',
-      description: 'Find the best performance tyres for your motorcycle brand and model. Premium tyre selection for superbikes and track riding.',
-      url: 'https://www.torqueblock.com/motorcycles',
-      siteName: 'Torque Block',
-      images: [{ url: '/favicon.ico', width: 1200, height: 630 }],
-      type: 'website',
-    },
-  };
-}
+export const metadata = buildMetadata({
+  title: 'Motorcycle Tyre Sizes by Bike Model',
+  description: 'Find front and rear tyre sizes and compatible tyres for KTM, Triumph, Kawasaki, Harley-Davidson, BMW, Ducati, Royal Enfield, Honda and more.',
+  path: '/motorcycles',
+  keywords: [
+    'motorcycle tyre size chart',
+    'bike tyre size by model',
+    'front and rear tyre size',
+    'tyres for my bike',
+    'superbike tyres by model',
+    'KTM tyres',
+    'Triumph motorcycle tyres',
+    'Kawasaki tyres',
+    'Harley Davidson tyres',
+    'BMW motorcycle tyres',
+    'Ducati tyres',
+    'Royal Enfield tyres',
+    'Honda bike tyres',
+    'Suzuki bike tyres',
+    'Yamaha bike tyres',
+  ],
+  imageAlt: 'Motorcycle tyre sizes by bike model at Torque Block',
+});
 
 export const revalidate = 300;
 
@@ -46,20 +47,23 @@ export default async function BikesPage() {
   ];
 
   const brandsArray = Array.isArray(initialBrands) ? initialBrands : initialBrands?.vehicleBrandsData || [];
-  const schemaItems = brandsArray.map((brand) => ({
-    name: brand.bikeModel ? `${brand.bikeBrand} ${brand.bikeModel}` : brand.name || "Bike Brand",
-    url: `/motorcycles/${brand.identifier || brand.slug || brand.name?.toLowerCase().replace(/ /g, '-') || ''}`
-  }));
+  const schemaItems = brandsArray
+    .filter((bike) => bike?.identifier)
+    .map((bike) => ({
+      name: `${bikeDisplayName(bike)} tyres`,
+      url: `/motorcycles/${bike.identifier}`,
+    }));
 
   return (
     <>
-      <WebPageSchema 
+      <WebPageSchema
         type="CollectionPage"
-        title="Motorcycles"
-        description="Find the best performance tyres for your motorcycle brand and model."
+        title="Motorcycle Tyre Sizes by Bike Model"
+        description="Front and rear tyre sizes and compatible tyres for popular motorcycles sold in India."
         url="/motorcycles"
         items={schemaItems}
       />
+      <BreadcrumbSchema items={[{ label: 'Motorcycles', href: '/motorcycles' }]} />
       <div className="space-y-4">
         <Breadcrumb items={breadcrumbItems} />      
         <BikesClient initialBrands={initialBrands || []} />

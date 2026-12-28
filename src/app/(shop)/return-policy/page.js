@@ -1,19 +1,18 @@
 import React from 'react';
 import WebPageSchema from '@/components/seo/WebPageSchema';
+import { buildMetadata } from '@/lib/seo/metadata';
 
-export async function generateMetadata() {
-  return {
-    title: 'Returns & Refund Policy | Torque Block',
-    description: 'Torque Block returns, replacements, cancellations, and refund policy for premium motorcycle tyres.',
-    keywords: [
-      'motorcycle tyre returns',
-      'Torque Block refund policy',
-      'cancellation policy',
-      'warranty claims'
-    ],
-    alternates: { canonical: 'https://www.torqueblock.com/return-policy' },
-  };
-}
+export const metadata = buildMetadata({
+  title: 'Returns & Refund Policy',
+  description: 'Torque Block returns, replacements, cancellations and refunds for motorcycle tyres and tubes: return within 24 hours of delivery, unused and unmounted.',
+  path: '/return-policy',
+  keywords: [
+    'motorcycle tyre return policy',
+    'Torque Block refund policy',
+    'tyre order cancellation',
+    'tyre warranty claim India',
+  ],
+});
 
 export default function ReturnPolicyPage() {
   return (

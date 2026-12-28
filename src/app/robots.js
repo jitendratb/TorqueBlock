@@ -1,8 +1,44 @@
-const SITE_URL = "https://www.torqueblock.com";
+import { siteConfig } from "@/config/site";
+
 const isProduction = true;
 
-export default function robots() {
+const PRIVATE_PATHS = [
+  "/api/",
+  "/checkout",
+  "/orders",
+  "/walk-in/",
+  "/search",
+  "/admin/",
+  "/dashboard/",
+  "/login/",
+  "/account/",
+  "/profile/",
+];
 
+const AI_AND_SEARCH_BOTS = [
+  "Googlebot",
+  "Google-Extended",
+  "Bingbot",
+  "GPTBot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "ClaudeBot",
+  "Claude-SearchBot",
+  "Claude-User",
+  "anthropic-ai",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Applebot",
+  "Applebot-Extended",
+  "Amazonbot",
+  "meta-externalagent",
+  "DuckAssistBot",
+  "MistralAI-User",
+  "cohere-ai",
+  "CCBot",
+];
+
+export default function robots() {
   if (!isProduction) {
     return {
       rules: {
@@ -14,33 +50,9 @@ export default function robots() {
 
   return {
     rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: [
-          "/api/",
-          "/admin/",
-          "/dashboard/",
-          "/login/",
-          "/account/",
-          "/profile/",
-          "/checkout/",
-          "/search/",
-        ],
-      },
-      { userAgent: "GPTBot", allow: "/" },
-      { userAgent: "OAI-SearchBot", allow: "/" },
-      { userAgent: "ChatGPT-User", allow: "/" },
-      { userAgent: "Googlebot", allow: "/" },
-      { userAgent: "Google-Extended", allow: "/" },
-      { userAgent: "ClaudeBot", allow: "/" },
-      { userAgent: "Claude-User", allow: "/" },
-      { userAgent: "anthropic-ai", allow: "/" },
-      { userAgent: "PerplexityBot", allow: "/" },
-      { userAgent: "Perplexity-User", allow: "/" },
-      { userAgent: "CCBot", allow: "/" },
-      { userAgent: "Omgilibot", allow: "/" },
+      { userAgent: "*", allow: "/", disallow: PRIVATE_PATHS },
+      { userAgent: AI_AND_SEARCH_BOTS, allow: "/", disallow: PRIVATE_PATHS },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: `${siteConfig.url}/sitemap.xml`,
   };
 }

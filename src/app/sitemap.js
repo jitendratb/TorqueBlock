@@ -1,179 +1,141 @@
-import vehicleService from '@/services/vehicleService';
-import TorqueBlockApi from '@/lib/api';
-import brandServiceInstance from '@/services/brandService';
-import blogService from '@/services/blogService';
-import compareServiceInstance from '@/services/compareService';
-import trendingService from '@/services/trending.service';
+import { siteConfig } from '@/config/site';
+import { blogSlug, sizeSlugFromIdentifier } from '@/lib/seo/urls';
+import { isInternalProduct, loadCatalog } from '@/lib/seo/catalog';
+
+export const revalidate = 3600;
+
+const baseUrl = siteConfig.url;
+
+const STATIC_ROUTES = [
+  { path: '', changeFrequency: 'daily', priority: 1.0 },
+  { path: '/tyres', changeFrequency: 'daily', priority: 0.9 },
+  { path: '/motorcycles', changeFrequency: 'weekly', priority: 0.9 },
+  { path: '/brands', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/category', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/tubes', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/compare', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/trending', changeFrequency: 'weekly', priority: 0.8 },
+  { path: '/blogs', changeFrequency: 'weekly', priority: 0.7 },
+  { path: '/faq', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/refer-and-earn', changeFrequency: 'monthly', priority: 0.6 },
+  { path: '/tbrn', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/about', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/contact', changeFrequency: 'monthly', priority: 0.5 },
+  { path: '/shipping-policy', changeFrequency: 'yearly', priority: 0.3 },
+  { path: '/return-policy', changeFrequency: 'yearly', priority: 0.3 },
+  { path: '/privacy-policy', changeFrequency: 'yearly', priority: 0.2 },
+  { path: '/terms', changeFrequency: 'yearly', priority: 0.2 },
+];
+
+const toDate = (value) => {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+};
+
+const toImages = (...candidates) => {
+  const urls = candidates
+    .flat(Infinity)
+    .map((img) => (typeof img === 'string' ? img : img?.url))
+    .filter((url) => typeof url === 'string' && /^https:\/\/[^\s&<>"']+$/.test(url.trim()))
+    .map((url) => url.trim());
+  return [...new Set(urls)].slice(0, 5);
+};
+
+const entry = (path, { lastModified, changeFrequency = 'weekly', priority = 0.7, images } = {}) => ({
+  url: `${baseUrl}${path}`,
+  ...(lastModified ? { lastModified } : {}),
+  changeFrequency,
+  priority,
+  ...(images?.length ? { images } : {}),
+});
 
 export default async function sitemap() {
-  const baseUrl = 'https://www.torqueblock.com';
+  const { bikes, tyres, sizes, brands, blogs, compares, trendings, tubes, categories } = await loadCatalog();
 
-  const staticRoutes = [
-    '',
-    '/motorcycles',
-    '/tyres',
-    '/compare',
-    '/blogs',
-    '/brands',
-    '/about',
-    '/contact',
-    '/faq',
-    '/trending',
-    '/tbrn',
-    '/refer-and-earn',
-    '/privacy-policy',
-    '/return-policy',
-    '/shipping-policy',
-    '/terms',
-    '/llms.txt',
-  ].map((route) => {
-    const isPolicy = ['/privacy-policy', '/return-policy', '/shipping-policy', '/terms', '/llms.txt'].includes(route);
-    return {
-      url: `${baseUrl}${route}`,
-      lastModified: new Date().toISOString(),
-      changeFrequency: route === '/blogs' || route === '/trending' ? 'weekly' : 'monthly',
-      priority: route === '' ? 1.0 : isPolicy ? 0.5 : 0.8,
-    };
-  });
+  const staticEntries = STATIC_ROUTES.map(({ path, changeFrequency, priority }) =>
+    entry(path, { changeFrequency, priority })
+  );
 
-  let bikeRoutes = [];
-  try {
-    const brandsRes = await vehicleService.getVehicleBrands({ limit: 1000 });
-    const bikes = brandsRes?.vehicleBrandsData || brandsRes?.data || brandsRes || [];
-    if (Array.isArray(bikes)) {
-      bikeRoutes = bikes.map((bike) => {
-        const slug = bike?.identifier || bike?.slug || bike?.brandName?.toLowerCase().replace(/\s+/g, '-') || bike?.name?.toLowerCase().replace(/\s+/g, '') || '';
-        return {
-          url: `${baseUrl}/motorcycles/${slug}`,
-          lastModified: new Date().toISOString(),
-          changeFrequency: 'monthly',
-          priority: 0.7,
-        };
-      }).filter(r => r.url !== `${baseUrl}/motorcycles/`);
-    }
-  } catch (err) {
-    console.error("Error fetching bikes for sitemap", err);
-  }
+  const tyreEntries = tyres.map((tyre) => entry(`/tyres/${tyre.identifier}`, {
+    lastModified: toDate(tyre.updatedAt),
+    priority: 0.9,
+    images: toImages(tyre?.hero?.heroImage),
+  }));
 
-  let tyreRoutes = [];
-  try {
-    const tyresRes = await TorqueBlockApi.get("intent", { params: { limit: 1000 } });
-    const tyres = tyresRes?.data || tyresRes || [];
-    if (Array.isArray(tyres)) {
-      tyreRoutes = tyres.map((tyre) => {
-        const slug = tyre?.identifier || tyre?.slug || '';
-        return {
-          url: `${baseUrl}/tyres/${slug}`,
-          lastModified: new Date().toISOString(),
-          changeFrequency: 'weekly',
-          priority: 0.9,
-        };
-      }).filter(r => r.url !== `${baseUrl}/tyres/`);
-    }
-  } catch (err) {
-    console.error("Error fetching tyres for sitemap", err);
-  }
+  const sizeEntries = sizes
+    .map((size) => {
+      const tyreSlug = size?.availableTyres?.identifier;
+      const sizeSlug = sizeSlugFromIdentifier(size?.identifier, tyreSlug);
+      const isRealSize = /^\d/.test(String(size?.size || '').trim());
+      if (isInternalProduct(tyreSlug) || !sizeSlug || !isRealSize) return null;
+      return entry(`/tyres/${tyreSlug}/${sizeSlug}`, {
+        lastModified: toDate(size.updatedAt),
+        priority: 0.8,
+      });
+    })
+    .filter(Boolean);
 
-  let tyreSizeRoutes = [];
-  try {
-    const sizesRes = await TorqueBlockApi.get("size/id-list");
-    const sizes = sizesRes?.data || sizesRes || [];
-    if (Array.isArray(sizes)) {
-      tyreSizeRoutes = sizes.map((size) => {
-        const tyreIdentifier = size?.availableTyres?.identifier || size?.availableTyres?.slug || '';
-        const sizeSlug = size?.size ? size.size.toLowerCase().replace(/[\s/]/g, '-') : '';
+  const bikeEntries = bikes.map((bike) => entry(`/motorcycles/${bike.identifier}`, {
+    lastModified: toDate(bike.updatedAt),
+    priority: 0.8,
+    images: toImages(bike?.hero?.banner, bike?.gallery),
+  }));
 
-        if (tyreIdentifier && sizeSlug) {
-          return {
-            url: `${baseUrl}/tyres/${tyreIdentifier}/${sizeSlug}`,
-            lastModified: size?.updatedAt ? new Date(size.updatedAt).toISOString() : new Date().toISOString(),
-            changeFrequency: 'weekly',
-            priority: 0.8,
-          };
-        }
-        return null;
-      }).filter(Boolean);
-    }
-  } catch (err) {
-    console.error("Error fetching tyre sizes for sitemap", err);
-  }
+  const brandEntries = brands
+    .map((brand) => ({ brand, slug: brand?.identifier || brand?.name?.toLowerCase().replace(/\s+/g, '-') }))
+    .filter(({ slug }) => slug)
+    .map(({ brand, slug }) => entry(`/brands/${slug}`, {
+      lastModified: toDate(brand.updatedAt),
+      priority: 0.8,
+      images: toImages(brand?.brandBanner, brand?.brandLogo),
+    }));
 
-  let brandRoutes = [];
-  try {
-    const brandsRes = await brandServiceInstance.getBrands({ isActive: true });
-    const brands = brandsRes || [];
-    if (Array.isArray(brands)) {
-      brandRoutes = brands.map((brand) => {
-        const slug = brand?.slug || brand?.name?.toLowerCase().replace(/\s+/g, '-') || '';
-        return {
-          url: `${baseUrl}/brands/${slug}`,
-          lastModified: new Date().toISOString(),
-          changeFrequency: 'weekly',
-          priority: 0.8,
-        };
-      }).filter(r => r.url !== `${baseUrl}/brands/`);
-    }
-  } catch (err) {
-    console.error("Error fetching brands for sitemap", err);
-  }
+  const categoryEntries = categories.map((cat) => entry(`/category/${cat.slug}`, {
+    lastModified: toDate(cat.updatedAt),
+    priority: 0.8,
+    images: toImages(cat?.bannerImage, cat?.image),
+  }));
 
-  let blogRoutes = [];
-  try {
-    const blogsRes = await blogService.getAllBlogs({ limit: 1000 });
-    const blogs = blogsRes?.blogs || blogsRes?.data?.blogs || blogsRes || [];
-    if (Array.isArray(blogs)) {
-      blogRoutes = blogs.map((blog) => {
-        let rawSlug = blog?.blogid || blog?.slug || blog?.title || '';
-        const slug = rawSlug.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-        return {
-          url: `${baseUrl}/blogs/${slug}`,
-          lastModified: new Date().toISOString(),
-          changeFrequency: 'weekly',
-          priority: 0.6,
-        };
-      }).filter(r => r.url !== `${baseUrl}/blogs/`);
-    }
-  } catch (err) {
-    console.error("Error fetching blogs for sitemap", err);
-  }
+  const tubeEntries = tubes.map((tube) => entry(`/tubes/${tube.identifier}`, {
+    lastModified: toDate(tube.updatedAt),
+    priority: 0.6,
+    images: toImages(tube?.images),
+  }));
 
-  let compareRoutes = [];
-  try {
-    const compareRes = await compareServiceInstance.getAllCompare({ limit: 1000 });
-    const compares = compareRes?.data || compareRes || [];
-    if (Array.isArray(compares)) {
-      compareRoutes = compares.map((comp) => {
-        const slug = comp?.identifier || comp?.slug || '';
-        return {
-          url: `${baseUrl}/compare/${slug}`,
-          lastModified: new Date().toISOString(),
-          changeFrequency: 'weekly',
-          priority: 0.8,
-        };
-      }).filter(r => r.url !== `${baseUrl}/compare/`);
-    }
-  } catch (err) {
-    console.error("Error fetching compares for sitemap", err);
-  }
+  const compareEntries = compares.map((comp) => entry(`/compare/${comp.identifier}`, {
+    lastModified: toDate(comp.updatedAt),
+    priority: 0.7,
+  }));
 
-  let trendingRoutes = [];
-  try {
-    const trendingRes = await trendingService.fetchAllTrending({ limit: 1000 });
-    const trendings = trendingRes?.data || trendingRes || [];
-    if (Array.isArray(trendings)) {
-      trendingRoutes = trendings.map((trend) => {
-        const slug = trend?.slug || '';
-        return {
-          url: `${baseUrl}/trending/${slug}`,
-          lastModified: new Date().toISOString(),
-          changeFrequency: 'weekly',
-          priority: 0.8,
-        };
-      }).filter(r => r.url !== `${baseUrl}/trending/`);
-    }
-  } catch (err) {
-    console.error("Error fetching trending items for sitemap", err);
-  }
+  const trendingEntries = trendings.map((trend) => entry(`/trending/${trend.slug}`, {
+    lastModified: toDate(trend.updatedAt),
+    priority: 0.7,
+    images: toImages(trend?.bannerImage, trend?.image),
+  }));
 
-  return [...staticRoutes, ...bikeRoutes, ...tyreRoutes, ...tyreSizeRoutes, ...brandRoutes, ...blogRoutes, ...compareRoutes, ...trendingRoutes];
+  const blogEntries = blogs
+    .map((blog) => ({ blog, slug: blogSlug(blog) }))
+    .filter(({ slug }) => slug)
+    .map(({ blog, slug }) => entry(`/blogs/${slug}`, {
+      lastModified: toDate(blog.updatedAt || blog.timeofCreation),
+      priority: 0.6,
+      images: toImages(blog?.image),
+    }));
+
+  const all = [
+    ...staticEntries,
+    ...tyreEntries,
+    ...sizeEntries,
+    ...bikeEntries,
+    ...brandEntries,
+    ...categoryEntries,
+    ...tubeEntries,
+    ...compareEntries,
+    ...trendingEntries,
+    ...blogEntries,
+  ];
+
+  const seen = new Set();
+  return all.filter((item) => (seen.has(item.url) ? false : (seen.add(item.url), true)));
 }

@@ -1,7 +1,7 @@
 {
   "name": "Torque Block",
   "short_name": "Torque Block",
-  "description": "India's premium performance motorcycle tyre platform for superbikes, track riding, sport touring, and ADV motorcycles.",
+  "description": "Buy bike and motorcycle tyres online in India. Find the right size for your motorcycle, delivered pan-India.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
@@ -11,6 +11,11 @@
       "src": "/favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",
       "type": "image/x-icon"
+    },
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
     }
   ]
 }

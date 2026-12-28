@@ -67,7 +67,7 @@ export default function TubeCard({ tube, className = '', addToCartStatus = false
 
             <div className="relative w-full h-[180px] flex items-center justify-center p-4">
                 <Image
-                    src={tube?.images?.[0]?.url || '/newLogo.webp'}
+                    src={tube?.images?.[0]?.url || '/newlogo.webp'}
                     alt={title}
                     fill
                     imageClassName="object-contain group-hover:scale-105 transition-transform duration-500 ease-out drop-shadow-lg"

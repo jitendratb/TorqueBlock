@@ -1,11 +1,14 @@
 import React from 'react';
 import CheckoutClient from '@/app/(shop)/Components/Checkout/CheckoutClient';
 import Breadcrumb from '@/components/atoms/BreadCrumb';
+import { buildMetadata } from '@/lib/seo/metadata';
 
-export const metadata = {
-    title: 'Checkout | TorqueBlock',
-    description: 'Complete your purchase of premium, high-performance motorcycle tyres on TorqueBlock with encrypted 256-bit security.',
-};
+export const metadata = buildMetadata({
+    title: 'Checkout',
+    description: 'Complete your purchase of premium, high-performance motorcycle tyres on Torque Block with encrypted 256-bit security.',
+    path: '/checkout',
+    noIndex: true,
+});
 
 export default function CheckoutPage() {
     return (

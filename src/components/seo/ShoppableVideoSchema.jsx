@@ -91,11 +91,7 @@ const toVideoObject = (video) => {
         uploadDate: video.createdAt,
         contentUrl: video.previewUrl || video.videoUrl || undefined,
         duration: toIsoDuration(video.duration),
-        publisher: {
-            '@type': 'Organization',
-            name: SITE_NAME,
-            logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.ico` },
-        },
+        publisher: { '@id': `${SITE_URL}/#organization` },
         mentions: products.length ? products : undefined,
     };
 };

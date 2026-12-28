@@ -1,19 +1,17 @@
 import React from 'react';
 import WebPageSchema from '@/components/seo/WebPageSchema';
+import { buildMetadata } from '@/lib/seo/metadata';
 
-export async function generateMetadata() {
-  return {
-    title: 'Terms & Conditions | Torque Block',
-    description: 'Torque Block terms and conditions governing website usage, product purchases, fitment responsibilities, and warranties.',
-    keywords: [
-      'Torque Block terms and conditions',
-      'fitment responsibility',
-      'tyre warranty',
-      'legal jurisdiction Bengaluru'
-    ],
-    alternates: { canonical: 'https://www.torqueblock.com/terms' },
-  };
-}
+export const metadata = buildMetadata({
+  title: 'Terms & Conditions',
+  description: 'Torque Block terms and conditions governing website usage, product purchases, fitment responsibilities, and warranties.',
+  path: '/terms',
+  keywords: [
+    'Torque Block terms and conditions',
+    'tyre fitment responsibility',
+    'tyre warranty terms',
+  ],
+});
 
 export default function TermsPage() {
   return (

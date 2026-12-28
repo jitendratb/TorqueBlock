@@ -9,7 +9,6 @@ import HeroTrustBar from './component/HeroTrustBar'
 import BrandsSection from './component/BrandsSection'
 import { BrandCardSkeletonGroup } from './component/BrandCardSkeleton'
 import { PageShell } from '@/components/layout/page-shell'
-import WebPageSchema from '@/components/seo/WebPageSchema'
 import TrendingSection from './component/TrendingSection'
 import TrendCardSkelton from '@/components/atoms/TrendCardSkelton'
 import dynamic from 'next/dynamic'
@@ -29,13 +28,24 @@ const Category = dynamic(() => import('./component/Category'))
 const ValuePerformanceBrands = dynamic(() => import('./component/ValuePerformanceBrands'))
 const ReviewsSection = dynamic(() => import('./component/ReviewSection'))
 const B2BEnterpriseSection = dynamic(() => import('./component/B2BEnterpriseSection'))
-import FAQSchema from '@/components/seo/FAQSchema'
-import LocalBusinessSchema from '@/components/seo/LocalBusinessSchema'
 import TrustindexValue from './component/TrustindexValue'
 import { RATING, REVIEWS } from './component/socialProof'
 import SantaSleigh from '@/components/atoms/SantaSleigh'
+import { buildMetadata } from '@/lib/seo/metadata'
+import { siteConfig } from '@/config/site'
 
 export const revalidate = 0;
+
+export const metadata = {
+  ...buildMetadata({
+    title: siteConfig.title,
+    description: siteConfig.description,
+    path: '/',
+    keywords: siteConfig.keywords,
+    imageAlt: 'Torque Block – buy bike and motorcycle tyres online in India',
+  }),
+  title: { absolute: siteConfig.title },
+};
 
 
 const POPULAR_SEARCHES = [
@@ -137,29 +147,6 @@ function page() {
 
   return (
     <main className='overflow-hidden relative'>
-      <WebPageSchema
-        type="WebSite"
-        title="Torque Block | Premium Motorcycle Tyres India"
-        description="India's premium performance motorcycle tyre platform for superbikes, track riding, sport touring, and ADV motorcycles."
-        url="/"
-      />
-      <LocalBusinessSchema />
-      <FAQSchema
-        faqs={[
-          {
-            question: "What is Torque Block?",
-            answer: "Torque Block is India's premium performance motorcycle tyre platform, catering specifically to superbikes, track riding, sport touring, and ADV motorcycles."
-          },
-          {
-            question: "Which tyre brands are available on Torque Block?",
-            answer: "We offer top international premium motorcycle tyre brands including Pirelli, Michelin, Metzeler, Vredestein, Apollo, and CEAT."
-          },
-          {
-            question: "Do you ship motorcycle tyres across India?",
-            answer: "Yes, Torque Block provides fast and secure shipping for all premium motorcycle tyres across India."
-          }
-        ]}
-      />
       <HeroBanner
         banner={banner}
         topContent={(

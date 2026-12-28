@@ -4,30 +4,31 @@ import compareServiceInstance from '@/services/compareService';
 import dynamic from 'next/dynamic';
 const CompareClient = dynamic(() => import('./components/CompareClient'), { ssr: true, loading: () => <div className="min-h-[500px] w-full animate-pulse bg-zinc-900 rounded-xl mt-4" /> });
 import WebPageSchema from '@/components/seo/WebPageSchema';
+import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
+import { buildMetadata } from '@/lib/seo/metadata';
 
-export async function generateMetadata() {
-  return {
-    title: 'Compare Performance Motorcycle Tyres | Torque Block',
-    description: 'Compare premium motorcycle tyres side-by-side. Analyze specifications, grip, longevity, and ratings for Pirelli, Metzeler, Michelin, and more to find the best tyre for your superbike.',
+export async function generateMetadata({ searchParams }) {
+  const page = Math.max(1, parseInt((await searchParams)?.page || '1', 10) || 1);
+  const title = 'Compare Motorcycle Tyres Side by Side';
+
+  return buildMetadata({
+    title: page > 1 ? `${title} – Page ${page}` : title,
+    description: 'Compare motorcycle tyres head to head: dry and wet grip, mileage, handling, sizes and prices for Pirelli, Michelin, Metzeler, Bridgestone and more.',
+    path: page > 1 ? `/compare?page=${page}` : '/compare',
     keywords: [
       'compare motorcycle tyres',
-      'tyre comparison India',
+      'motorcycle tyre comparison India',
+      'which motorcycle tyre is better',
+      'Pirelli vs Michelin',
+      'Michelin vs Metzeler',
       'Pirelli vs Metzeler',
-      'Michelin vs Pirelli',
-      'best superbike tyre comparison'
+      'Michelin Road 6 vs Pirelli Angel GT II',
+      'best sport touring tyre',
+      'best superbike tyre',
+      'tyre comparison by grip and mileage',
     ],
-    alternates: {
-      canonical: 'https://www.torqueblock.com/compare',
-    },
-    openGraph: {
-      title: 'Compare Performance Motorcycle Tyres | Torque Block',
-      description: 'Compare premium motorcycle tyres side-by-side. Analyze specifications, grip, longevity, and ratings for Pirelli, Metzeler, and Michelin.',
-      url: 'https://www.torqueblock.com/compare',
-      siteName: 'Torque Block',
-      images: [{ url: '/favicon.ico', width: 1200, height: 630 }],
-      type: 'website',
-    },
-  };
+    imageAlt: 'Compare motorcycle tyres at Torque Block',
+  });
 }
 
 export default async function ComparePage({ searchParams }) {
@@ -53,25 +54,27 @@ export default async function ComparePage({ searchParams }) {
         { label: 'Compare', isLast: true },
     ];
 
-    const schemaItems = initialComparisons.map((comp) => {
-        const tyre1Name = comp.tyre1?.name || "";
-        const tyre2Name = comp.tyre2?.name || "";
-        const title = tyre1Name && tyre2Name ? `${tyre1Name} vs ${tyre2Name} - Tyre Comparison` : "Tyre Comparison";
-        return {
-            name: title,
-            url: `/compare/${comp.identifier || ''}`
-        };
-    });
+    const schemaItems = initialComparisons
+        .filter((comp) => comp?.identifier)
+        .map((comp) => {
+            const tyre1Name = comp.tyre1?.productName || comp.tyre1?.name || "";
+            const tyre2Name = comp.tyre2?.productName || comp.tyre2?.name || "";
+            return {
+                name: tyre1Name && tyre2Name ? `${tyre1Name} vs ${tyre2Name}` : comp.identifier.replace(/-/g, ' '),
+                url: `/compare/${comp.identifier}`
+            };
+        });
 
     return (
         <>
-            <WebPageSchema 
+            <WebPageSchema
                 type="CollectionPage"
-                title="Tyre Battles - Compare Premium Motorcycle Tyres"
-                description="Compare premium motorcycle tyres and find the ultimate performance weapon. Side-by-side spec comparison."
-                url="/compare"
+                title="Compare Motorcycle Tyres Side by Side"
+                description="Head-to-head motorcycle tyre comparisons covering grip, mileage, handling, sizes and price."
+                url={page > 1 ? `/compare?page=${page}` : '/compare'}
                 items={schemaItems}
             />
+            <BreadcrumbSchema items={[{ label: 'Compare', href: '/compare' }]} />
             <div className="space-y-4 mb-4">
                 <Breadcrumb items={breadcrumbItems} />
                 <CompareClient

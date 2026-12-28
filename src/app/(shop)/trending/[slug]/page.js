@@ -3,71 +3,57 @@ import TrendingDetailsClient from '@/app/(shop)/Components/Trending/TrendingDeta
 import trendingService from '@/services/trending.service';
 import TrendingDetailSchema from '@/components/seo/TrendingDetailSchema';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
+import { buildMetadata, pickCanonical } from '@/lib/seo/metadata';
+import { withBrand } from '@/utils/productName';
+
+const getTrendingItem = cache(async (slug) => {
+  try {
+    const res = await trendingService.fetchBySlug(slug);
+    return res?.data || null;
+  } catch (error) {
+    if (error?.response?.status === 404) return null;
+    throw error;
+  }
+});
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  try {
-    const res = await trendingService.fetchBySlug(slug);
-    const item = res?.data;
-    if (!item) return { title: 'Not Found | Torque Block' };
-        let keywords = "";
-    if (Array.isArray(item.seo?.metaKeywords)) {
-      keywords = item.seo.metaKeywords.join(', ');
-    } else if (typeof item.seo?.metaKeywords === 'string') {
-      keywords = item.seo.metaKeywords;
-    } else {
-      keywords = `${item.bike?.bikeBrand?.brandName || ''} ${item.bike?.bikeModel || ''} tyres, ${item.productId?.productName || ''} fitment, ${item.name || ''}`;
-    }
+  const item = await getTrendingItem(slug);
+  if (!item) notFound();
 
-    const title = item.seo?.metaTitle || `${item.name} | Torque Block`;
-    const description = item.seo?.metaDescription || item.shortDescription;
-    const ogImage = item.openGraph?.image || item.bannerImage || item.image || "https://www.torqueblock.com/newLogo.webp";
-    const canonical = item.seo?.canonicalUrl || `https://www.torqueblock.com/trending/${item.slug}`;
+  const product = item.productId || {};
+  const brandName = product?.brand?.name || '';
+  const productName = withBrand(brandName, product?.productName);
+  const bikeBrand = item.bike?.bikeId?.brandId?.brandName || '';
+  const bikeName = withBrand(bikeBrand, item.bike?.bikeModel || item.bike?.bikeId?.modelName);
+  const sizes = (item.tyreSizeId || []).map((size) => String(size?.size || '').trim()).filter(Boolean);
 
-    return {
-      title,
-      description,
-      keywords,
-      robots: item.seo?.robots || 'index,follow',
-      alternates: {
-        canonical,
-      },
-      openGraph: {
-        title: item.openGraph?.title || title,
-        description: item.openGraph?.description || description,
-        url: canonical,
-        images: [
-          {
-            url: ogImage,
-            width: 1200,
-            height: 630,
-            alt: item.name || "Trending Tyre Fitment",
-          }
-        ],
-        type: 'article',
-      },
-      twitter: {
-        card: "summary_large_image",
-        title: item.openGraph?.title || title,
-        description: item.openGraph?.description || description,
-        images: [ogImage],
-      }
-    };
-  } catch {
-    return { title: 'Trending | Torque Block' };
-  }
+  return buildMetadata({
+    title: item.seo?.metaTitle || item.name,
+    description: item.seo?.metaDescription || item.shortDescription || item.openGraph?.description,
+    path: pickCanonical(item.seo?.canonicalUrl, `/trending/${item.slug || slug}`),
+    keywords: [
+      item.seo?.metaKeywords,
+      item.seo?.focusKeyword,
+      bikeName && `${bikeName} tyres`,
+      bikeName && `best tyres for ${bikeName}`,
+      productName && bikeName && `${productName} for ${bikeName}`,
+      productName && `${productName} price in India`,
+      sizes.map((size) => `${size} tyre`),
+    ],
+    images: [item.openGraph?.image, item.bannerImage, item.image],
+    imageAlt: item.name,
+    type: 'article',
+    publishedTime: item.createdAt,
+    modifiedTime: item.updatedAt,
+    robots: item.seo?.robots,
+  });
 }
 
 export default async function TrendingDetailsPage({ params }) {
   const { slug } = await params;
-  let trendingItem = null;
-
-  try {
-    const res = await trendingService.fetchBySlug(slug);
-    trendingItem = res?.data;
-  } catch (error) {
-    console.error("Failed to fetch trending item details:", error);
-  }
+  const trendingItem = await getTrendingItem(slug);
 
   if (!trendingItem) notFound();
 

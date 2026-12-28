@@ -1,203 +1,193 @@
-const SITE_URL = "https://www.torqueblock.com";
-const DEFAULT_IMAGE = "/newLogo.webp";
+import { siteConfig } from "@/config/site";
+import { withBrand } from "@/utils/productName";
+
+const SITE_URL = siteConfig.url;
+const DEFAULT_IMAGE = `${SITE_URL}${siteConfig.ogImage}`;
 
 const getImageStr = (img) => typeof img === 'string' ? img : (img?.url || '');
 const getImageArr = (imgs) => {
     if (!imgs) return [];
     const arr = Array.isArray(imgs) ? imgs : [imgs];
-    return arr.map(getImageStr).filter(Boolean);
+    return [...new Set(arr.map(getImageStr).filter((url) => /^https?:\/\//.test(url)))];
 };
 
-export function generateProductSchema(product, reviewData) {
+const toPrice = (value) => {
+    const num = Number(value);
+    return Number.isFinite(num) && num > 0 ? num : null;
+};
+
+const SELLER = { "@id": `${SITE_URL}/#organization` };
+
+const availabilityUrl = (value) => {
+    switch (value) {
+        case "in_stock":
+            return "https://schema.org/InStock";
+        case "Limited_stock":
+            return "https://schema.org/LimitedAvailability";
+        case "backorder":
+            return "https://schema.org/BackOrder";
+        case "preorder":
+            return "https://schema.org/PreOrder";
+        default:
+            return "https://schema.org/OutOfStock";
+    }
+};
+
+function priceValidUntil() {
+    const date = new Date();
+    date.setFullYear(date.getFullYear() + 1);
+    return date.toISOString().split('T')[0];
+}
+
+function reviewSchema(reviewData) {
+    const items = Array.isArray(reviewData?.data) ? reviewData.data : [];
+    return items
+        .map((r) => {
+            const rating = Number(r?.rating || r?.overallRating);
+            const body = r?.comment || r?.review || r?.text;
+            if (!rating || !body) return null;
+            return {
+                "@type": "Review",
+                reviewRating: { "@type": "Rating", ratingValue: rating, bestRating: 5, worstRating: 1 },
+                author: { "@type": "Person", name: r?.user?.name || r?.userName || r?.author || "Verified buyer" },
+                reviewBody: body,
+                ...(r?.createdAt ? { datePublished: new Date(r.createdAt).toISOString().split('T')[0] } : {}),
+            };
+        })
+        .filter(Boolean)
+        .slice(0, 5);
+}
+
+export function generateProductSchema(product, reviewData, { path } = {}) {
     if (!product) return null;
 
-    const displayName = product?.productName || product?.hero?.title || product?.name;
+    const brandName = product?.brand?.name || (typeof product?.brand === 'string' && !/^[0-9a-f]{24}$/i.test(product.brand) ? product.brand : '');
+    const baseName = product?.productName || product?.hero?.title || product?.name;
+    const displayName = withBrand(brandName, baseName);
 
-    const displayDescription = product?.hero?.subtitle
+    const displayDescription = product?.aiSearch?.summary
+        || product?.hero?.subtitle
         || product?.shortDescription
+        || product?.seo?.metaDescription
         || product?.seo?.description
         || product?.description;
 
-    const productImages = product?.productImages || [];
-    const gallery = product?.gallery || [];
-    const productImage = product?.productImage || [];
-    const heroImg = product?.hero?.heroImage;
-    const singleImg = product?.image;
-
-    const mainImage = getImageStr(productImages[0]) || getImageStr(gallery[0]) || getImageStr(productImage[0]) || getImageStr(heroImg) || getImageStr(singleImg) || DEFAULT_IMAGE;
-
-    const brandName = product?.brand?.name || product?.brand || "Torque Block";
     const slug = product?.identifier || product?.slug;
+    const url = `${SITE_URL}${path || `/tyres/${slug}`}`;
 
     const additionalProperty = [];
-
-    if (product?.aiSearch?.summary) {
-        additionalProperty.push({
-            "@type": "PropertyValue",
-            name: "AI Summary",
-            value: product.aiSearch.summary
-        });
-    }
-
-    if (product?.bestSuitedFor && Array.isArray(product.bestSuitedFor) && product.bestSuitedFor.length > 0) {
-        additionalProperty.push({
-            "@type": "PropertyValue",
-            name: "Best For",
-            value: product.bestSuitedFor.join(", ")
-        });
-    }
-
-    if (product?.notIdealIf && Array.isArray(product.notIdealIf) && product.notIdealIf.length > 0) {
-        additionalProperty.push({
-            "@type": "PropertyValue",
-            name: "Not Ideal If",
-            value: product.notIdealIf.join(", ")
-        });
-    }
-
-    if (product?.aiSearch?.quickFacts) {
-        Object.entries(product.aiSearch.quickFacts).forEach(([key, value]) => {
-            additionalProperty.push({
-                "@type": "PropertyValue",
-                name: key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1').trim(), // Convert camelCase to Capitalized Words
-                value: value
-            });
-        });
-    }
-
-    if (product?.specifications && Array.isArray(product.specifications)) {
-        product.specifications.forEach(spec => {
-            if (spec.label && spec.value) {
-                additionalProperty.push({
-                    "@type": "PropertyValue",
-                    name: spec.label,
-                    value: spec.value
-                });
-            }
-        });
-    }
-
-    if (product?.compatibleVehicles && Array.isArray(product.compatibleVehicles)) {
-        product.compatibleVehicles.forEach(vehicle => {
-            const bikeName = vehicle?.brand && vehicle?.model
-                ? `${vehicle.brand} ${vehicle.model}`
-                : (vehicle?.brand || vehicle?.model || vehicle);
-
-            if (bikeName) {
-                additionalProperty.push({
-                    "@type": "PropertyValue",
-                    name: "Compatible Vehicle",
-                    value: bikeName
-                });
-            }
-        });
-    }
-
-    const allProductImgs = [...productImages, ...gallery, ...productImage];
-    const imagesList = allProductImgs.length > 0 ? getImageArr(allProductImgs) : [mainImage];
-
-    const seller = {
-        "@type": "Organization",
-        "name": "Torque Block",
-        "url": SITE_URL
+    const addProperty = (name, value) => {
+        if (value === undefined || value === null || value === '') return;
+        additionalProperty.push({ "@type": "PropertyValue", name, value: String(value) });
     };
 
-    const priceValidUntil = new Date();
-    priceValidUntil.setFullYear(priceValidUntil.getFullYear() + 1);
-    const priceValidUntilStr = priceValidUntil.toISOString().split('T')[0];
+    if (Array.isArray(product?.frontSizes) && product.frontSizes.length > 0) addProperty("Front sizes", product.frontSizes.join(", "));
+    if (Array.isArray(product?.rearSizes) && product.rearSizes.length > 0) addProperty("Rear sizes", product.rearSizes.join(", "));
+    if (product?.size) addProperty("Size", product.size);
+    if (Array.isArray(product?.bestSuitedFor) && product.bestSuitedFor.length > 0) addProperty("Best for", product.bestSuitedFor.join(", "));
+    if (Array.isArray(product?.notIdealIf) && product.notIdealIf.length > 0) addProperty("Not ideal if", product.notIdealIf.join(", "));
 
-    const prices = product?.sizesIds && Array.isArray(product.sizesIds)
-        ? product.sizesIds.map(s => s.price).filter(p => typeof p === 'number' && p > 0)
+    if (product?.aiSearch?.quickFacts && typeof product.aiSearch.quickFacts === 'object') {
+        Object.entries(product.aiSearch.quickFacts).forEach(([key, value]) => {
+            if (typeof value === 'object') return;
+            addProperty(key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1').trim(), value);
+        });
+    }
+
+    if (Array.isArray(product?.specifications)) {
+        product.specifications.forEach((spec) => addProperty(spec?.label, spec?.value));
+    } else if (product?.specifications && typeof product.specifications === 'object') {
+        Object.entries(product.specifications).forEach(([key, value]) => {
+            if (typeof value !== 'object') addProperty(key.charAt(0).toUpperCase() + key.slice(1), value);
+        });
+    }
+
+    if (Array.isArray(product?.compatibleVehicles)) {
+        const bikes = product.compatibleVehicles
+            .map((vehicle) => vehicle?.bikeModel || (vehicle?.brand && vehicle?.model ? `${vehicle.brand} ${vehicle.model}` : vehicle?.model || vehicle?.name))
+            .filter((name) => typeof name === 'string' && name);
+        if (bikes.length > 0) addProperty("Compatible motorcycles", [...new Set(bikes)].join(", "));
+    }
+
+    const images = getImageArr([
+        ...(product?.productImages || []),
+        ...(product?.gallery || []),
+        ...(product?.productImage || []),
+        ...(product?.images || []),
+        product?.hero?.heroImage,
+        product?.image,
+    ]);
+
+    const sizePrices = Array.isArray(product?.sizesIds)
+        ? product.sizesIds.map((s) => toPrice(s?.price)).filter(Boolean)
         : [];
 
-    const lowPrice = product?.schemaMarkup?.offersPrice
-        || product?.startingPrice
-        || (prices.length > 0 ? Math.min(...prices) : null)
-        || product?.pricing?.frontTyrePrice
-        || product?.pricing?.comboPrice;
+    const lowPrice = toPrice(product?.startingPrice)
+        || (sizePrices.length > 0 ? Math.min(...sizePrices) : null)
+        || toPrice(product?.pricing?.frontTyrePrice)
+        || toPrice(product?.pricing?.sellingPrice)
+        || toPrice(product?.schemaMarkup?.offersPrice);
 
-    const highPrice = product?.endingPrice
-        || (prices.length > 0 ? Math.max(...prices) : null)
-        || product?.pricing?.rearTyrePrice
-        || product?.pricing?.comboPrice;
-
-    const hasPriceRange = lowPrice && highPrice && lowPrice !== highPrice;
+    const highPrice = toPrice(product?.endingPrice)
+        || (sizePrices.length > 0 ? Math.max(...sizePrices) : null)
+        || lowPrice;
 
     const isAvailable = product?.availability?.inStock !== undefined
         ? product.availability.inStock
-        : (product?.inStock !== false);
-
-    const offers = hasPriceRange ? {
-        "@type": "AggregateOffer",
-        url: `${SITE_URL}/tyres/${slug}`,
-        priceCurrency: product?.schemaMarkup?.currency || "INR",
-        lowPrice: lowPrice,
-        highPrice: highPrice,
-        offerCount: (product?.frontSizes?.length || 0) + (product?.rearSizes?.length || 0) || product?.sizesIds?.length || 1,
-        availability: isAvailable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-        seller: seller,
-    } : {
-        "@type": "Offer",
-        url: `${SITE_URL}/tyres/${slug}`,
-        priceCurrency: product?.schemaMarkup?.currency || "INR",
-        price: lowPrice || 0,
-        availability: isAvailable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-        itemCondition: "https://schema.org/NewCondition",
-        priceValidUntil: priceValidUntilStr,
-        seller: seller,
-    };
-
-    const ratingValue = reviewData?.avgRating?.overall
-        || product?.schemaMarkup?.aggregateRating
-        || product?.rating
-        || product?.avgRating;
-
-    const reviewCount = reviewData?.pagination?.total
-        || product?.schemaMarkup?.reviewCount
-        || product?.ratingCount
-        || product?.reviewsCount;
+        : typeof product?.availability === 'string'
+            ? product.availability !== 'out_of_stock'
+            : product?.inStock !== false;
 
     const schema = {
         "@context": "https://schema.org",
         "@type": "Product",
+        "@id": `${url}#product`,
         name: displayName,
         description: displayDescription,
-        image: imagesList,
+        image: images.length > 0 ? images.slice(0, 10) : [DEFAULT_IMAGE],
         sku: product?.sku || `TB-${(slug || 'SKU').substring(0, 40)}`,
-        mpn: product?.mpn || product?.sku || `TB-${(slug || 'MPN').substring(0, 40)}`,
-        category: product?.categoryId?.name || product?.category || "Motorcycle Parts",
-        url: `${SITE_URL}/tyres/${slug}`,
-        brand: { "@type": "Brand", name: brandName },
-        offers: offers,
+        category: product?.categoryId?.name || product?.category || "Motorcycle Tyres",
+        url,
+        ...(brandName ? { brand: { "@type": "Brand", name: brandName } } : {}),
     };
 
-    if (ratingValue && reviewCount && Number(reviewCount) > 0) {
-        schema.aggregateRating = {
-            "@type": "AggregateRating",
-            ratingValue: Number(ratingValue),
-            bestRating: "5",
-            worstRating: "1",
-            reviewCount: Number(reviewCount),
-        };
+    if (lowPrice) {
+        schema.offers = lowPrice !== highPrice
+            ? {
+                "@type": "AggregateOffer",
+                url,
+                priceCurrency: product?.schemaMarkup?.currency || product?.pricing?.currency || "INR",
+                lowPrice,
+                highPrice,
+                offerCount: sizePrices.length || 2,
+                availability: isAvailable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                seller: SELLER,
+            }
+            : {
+                "@type": "Offer",
+                url,
+                priceCurrency: product?.schemaMarkup?.currency || product?.pricing?.currency || "INR",
+                price: lowPrice,
+                availability: isAvailable ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                itemCondition: "https://schema.org/NewCondition",
+                priceValidUntil: priceValidUntil(),
+                seller: SELLER,
+            };
     }
 
-    const reviewItems = (reviewData?.data?.length > 0 ? reviewData.data : product?.reviews) || [];
-    if (reviewItems.length > 0) {
-        schema.review = reviewItems.slice(0, 5).map(r => ({
-            "@type": "Review",
-            reviewRating: {
-                "@type": "Rating",
-                ratingValue: r?.rating || r?.overallRating || 5,
-                bestRating: "5",
-            },
-            author: {
-                "@type": "Person",
-                name: r?.user?.name || r?.userName || r?.author || "Verified Rider",
-            },
-            reviewBody: r?.comment || r?.review || r?.text || `Excellent grip and performance on ${displayName}.`,
-            datePublished: r?.createdAt ? new Date(r.createdAt).toISOString().split('T')[0] : undefined,
-        }));
+    const reviews = reviewSchema(reviewData);
+    const ratingValue = Number(reviewData?.avgRating?.overall);
+    const reviewCount = Number(reviewData?.pagination?.total);
+    if (ratingValue && reviewCount > 0) {
+        schema.aggregateRating = {
+            "@type": "AggregateRating",
+            ratingValue,
+            bestRating: 5,
+            worstRating: 1,
+            reviewCount,
+        };
     }
+    if (reviews.length > 0) schema.review = reviews;
 
     if (additionalProperty.length > 0) {
         schema.additionalProperty = additionalProperty;
@@ -209,95 +199,72 @@ export function generateProductSchema(product, reviewData) {
 export function generateTyreSizeSchema(sizeData, tyreSlug, sizeSlug) {
     if (!sizeData) return null;
 
-    const displayName = sizeData?.hero?.title || `${sizeData?.availableTyres?.brand?.name || ''} ${sizeData?.availableTyres?.productName || ''} ${sizeData?.size || ''}`.trim() || 'Motorcycle Tyre';
+    const brandName = sizeData?.availableTyres?.brand?.name || '';
+    const productName = sizeData?.availableTyres?.productName || '';
+    const displayName = sizeData?.hero?.title
+        || `${withBrand(brandName, productName)} ${sizeData?.size || ''}`.trim()
+        || 'Motorcycle Tyre';
 
-    const displayDescription = sizeData?.seo?.metaDescription || sizeData?.hero?.subtitle || sizeData?.description;
-
-    const heroImg = getImageStr(sizeData?.hero?.heroImage) || getImageStr(sizeData?.availableTyres?.hero?.heroImage);
-    const mainImage = heroImg || getImageArr(sizeData?.availableTyres?.productImages)[0] || DEFAULT_IMAGE;
-
-    const brandName = sizeData?.availableTyres?.brand?.name || "Torque Block";
+    const displayDescription = sizeData?.aiSearch?.summary || sizeData?.seo?.metaDescription || sizeData?.hero?.subtitle || sizeData?.description;
+    const url = `${SITE_URL}/tyres/${tyreSlug}/${sizeSlug}`;
     const sku = sizeData?.identifier || `TB-${(tyreSlug || 'SKU')}-${(sizeSlug || 'SIZE')}`;
 
     const additionalProperty = [];
-
-    if (sizeData?.width) {
-        additionalProperty.push({ "@type": "PropertyValue", name: "Section Width", value: sizeData.width.toString(), unitText: "mm" });
-    }
-    if (sizeData?.aspectRatio) {
-        additionalProperty.push({ "@type": "PropertyValue", name: "Aspect Ratio", value: sizeData.aspectRatio.toString() });
-    }
-    if (sizeData?.rimDiameter) {
-        additionalProperty.push({ "@type": "PropertyValue", name: "Rim Diameter", value: sizeData.rimDiameter.toString(), unitText: "inches" });
-    }
-    if (sizeData?.position) {
-        additionalProperty.push({ "@type": "PropertyValue", name: "Position", value: sizeData.position });
-    }
-
-    if (sizeData?.aiSearch?.summary) {
-        additionalProperty.push({ "@type": "PropertyValue", name: "AI Summary", value: sizeData.aiSearch.summary });
-    }
-
-    if (sizeData?.compatibleVehicles && Array.isArray(sizeData.compatibleVehicles)) {
-        sizeData.compatibleVehicles.forEach(vehicle => {
-            const bikeName = vehicle?.brand && vehicle?.model ? `${vehicle.brand} ${vehicle.model}` : vehicle?.name || vehicle;
-            if (typeof bikeName === 'string' && bikeName) {
-                additionalProperty.push({ "@type": "PropertyValue", name: "Compatible Vehicle", value: bikeName });
-            }
-        });
-    }
-
-    const seller = {
-        "@type": "Organization",
-        "name": "Torque Block",
-        "url": SITE_URL
+    const addProperty = (name, value, unitText) => {
+        if (value === undefined || value === null || value === '') return;
+        additionalProperty.push({ "@type": "PropertyValue", name, value: String(value), ...(unitText ? { unitText } : {}) });
     };
 
-    const priceValidUntil = new Date();
-    priceValidUntil.setFullYear(priceValidUntil.getFullYear() + 1);
+    addProperty("Tyre size", sizeData?.size?.trim());
+    addProperty("Section width", sizeData?.width, "mm");
+    addProperty("Aspect ratio", sizeData?.aspectRatio);
+    addProperty("Rim diameter", sizeData?.rimDiameter, "inches");
+    addProperty("Position", sizeData?.position);
+    addProperty("Load index", sizeData?.loadIndex);
+    addProperty("Speed rating", sizeData?.speedIndex);
+    if (Array.isArray(sizeData?.tubeType) && sizeData.tubeType.length > 0) {
+        addProperty("Tube type", sizeData.tubeType.map((t) => (t === 'TL' ? 'Tubeless' : t === 'TT' ? 'Tube type' : t)).join(", "));
+    }
 
-    const offers = {
-        "@type": "Offer",
-        url: `${SITE_URL}/tyres/${tyreSlug}/${sizeSlug}`,
-        priceCurrency: sizeData?.currency || "INR",
-        price: sizeData?.price || sizeData?.pricing?.minPrice || 0,
-        availability: sizeData?.availability === "in_stock" ? "https://schema.org/InStock"
-            : sizeData?.availability === "Limited_stock" ? "https://schema.org/LimitedAvailability"
-            : sizeData?.availability === "backorder" ? "https://schema.org/BackOrder"
-                : sizeData?.availability === "preorder" ? "https://schema.org/PreOrder"
-                    : "https://schema.org/OutOfStock",
-        itemCondition: "https://schema.org/NewCondition",
-        priceValidUntil: priceValidUntil.toISOString().split('T')[0],
-        seller: seller,
-    };
+    if (Array.isArray(sizeData?.compatibleVehicles)) {
+        const bikes = sizeData.compatibleVehicles
+            .map((vehicle) => vehicle?.bikeModel || (vehicle?.brand && vehicle?.model ? `${vehicle.brand} ${vehicle.model}` : vehicle?.name))
+            .filter((name) => typeof name === 'string' && name);
+        if (bikes.length > 0) addProperty("Compatible motorcycles", [...new Set(bikes)].join(", "));
+    }
 
-    const availableImgs = getImageArr(sizeData?.availableTyres?.productImages);
-    const sizeImgs = getImageArr(sizeData?.sizeSpecificImages);
-    const allSizeImgs = [...sizeImgs, ...availableImgs];
-    const imagesList = allSizeImgs.length > 0 ? allSizeImgs : [mainImage];
+    const images = getImageArr([
+        ...(sizeData?.sizeSpecificImages || []),
+        sizeData?.hero?.heroImage,
+        ...(sizeData?.availableTyres?.productImages || []),
+        sizeData?.availableTyres?.hero?.heroImage,
+    ]);
 
-    const sizeRating = sizeData?.schemaMarkup?.aggregateRating || sizeData?.rating;
-    const sizeReviewCount = sizeData?.schemaMarkup?.reviewCount || sizeData?.reviewCount;
+    const price = toPrice(sizeData?.price) || toPrice(sizeData?.pricing?.minPrice);
 
     const schema = {
         "@context": "https://schema.org",
         "@type": "Product",
+        "@id": `${url}#product`,
         name: displayName,
         description: displayDescription,
-        image: imagesList,
-        sku: sku,
-        mpn: sku,
-        category: sizeData?.availableTyres?.categoryId?.name || "Motorcycle Parts",
-        url: `${SITE_URL}/tyres/${tyreSlug}/${sizeSlug}`,
-        brand: { "@type": "Brand", name: brandName },
-        offers: offers,
+        image: images.length > 0 ? images.slice(0, 10) : [DEFAULT_IMAGE],
+        sku,
+        category: sizeData?.availableTyres?.categoryId?.name || "Motorcycle Tyres",
+        url,
+        ...(brandName ? { brand: { "@type": "Brand", name: brandName } } : {}),
     };
 
-    if (sizeRating && sizeReviewCount && Number(sizeReviewCount) > 0) {
-        schema.aggregateRating = {
-            "@type": "AggregateRating",
-            ratingValue: Number(sizeRating),
-            reviewCount: Number(sizeReviewCount),
+    if (price) {
+        schema.offers = {
+            "@type": "Offer",
+            url,
+            priceCurrency: sizeData?.currency || "INR",
+            price,
+            availability: availabilityUrl(sizeData?.availability),
+            itemCondition: "https://schema.org/NewCondition",
+            priceValidUntil: priceValidUntil(),
+            seller: SELLER,
         };
     }
 

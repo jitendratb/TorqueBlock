@@ -1,57 +1,52 @@
-import React from 'react';
+import React, { cache } from 'react';
 import { notFound } from 'next/navigation';
 import categoryServiceInstance from '@/services/categoryService';
 import Breadcrumb from '@/components/atoms/BreadCrumb';
 import WebPageSchema from "@/components/seo/WebPageSchema";
 import CategoryDetailsClient from '../../Components/CategoryComponents/CategoryDetailsClient';
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
+import { buildMetadata } from '@/lib/seo/metadata';
+
+const getCategory = cache(async (slug) => {
+    try {
+        return await categoryServiceInstance.getCategoryBySlug(slug);
+    } catch (error) {
+        if (error?.response?.status === 404) return null;
+        throw error;
+    }
+});
 
 export async function generateMetadata({ params }) {
     const { slug } = await params;
-    const category = await categoryServiceInstance.getCategoryBySlug(slug);
+    const category = await getCategory(slug);
+    if (!category) notFound();
 
-    if (!category) {
-        return {
-            title: "Category Not Found | Torque Block",
-            description: "The requested category could not be found.",
-            robots: "noindex,nofollow"
-        };
-    }
+    const name = category.name || slug;
 
-    const title = category.seo?.metaTitle || category.openGraph?.title || `${category.name} Motorcycle Tyres | Torque Block`;
-    const description = category.seo?.metaDescription || category.openGraph?.description || category.shortDescription || `Shop the best ${category.name} motorcycle tyres at Torque Block.`;
-    const keywords = category.seo?.metaKeywords || category.seo?.focusKeyword || [`${category.name} tyres`, 'motorcycle tyres', 'Torque Block'];
-    const canonical = `https://www.torqueblock.com/category/${slug}`;
-    const ogImage = category.openGraph?.image || category.bannerImage || category.image;
-
-    return {
-        title,
-        description,
-        keywords,
-        alternates: { canonical },
-        robots: category.seo?.robots || 'index,follow',
-        openGraph: {
-            title: category.openGraph?.title || title,
-            description: category.openGraph?.description || description,
-            url: canonical,
-            siteName: 'Torque Block',
-            images: [
-                {
-                    url: ogImage,
-                    width: 1200,
-                    height: 630,
-                    alt: title
-                }
-            ],
-            locale: 'en_IN',
-            type: 'website',
-        }
-    };
+    return buildMetadata({
+        title: category.seo?.metaTitle || category.openGraph?.title || `${name} Motorcycle Tyres`,
+        description: category.seo?.metaDescription
+            || category.openGraph?.description
+            || category.shortDescription
+            || `Shop ${name.toLowerCase()} motorcycle tyres online in India. Compare sizes, brands and prices.`,
+        path: `/category/${category.slug || slug}`,
+        keywords: [
+            category.seo?.metaKeywords,
+            category.seo?.focusKeyword,
+            `${name} tyres`,
+            `${name} motorcycle tyres`,
+            `best ${name.toLowerCase()} tyres India`,
+            `${name} tyre price`,
+        ],
+        images: [category.openGraph?.image, category.bannerImage, category.image],
+        imageAlt: `${name} motorcycle tyres`,
+        robots: category.seo?.robots,
+    });
 }
 
 async function CategoryDetails({ params }) {
     const { slug } = await params;
-    const category = await categoryServiceInstance.getCategoryBySlug(slug);
+    const category = await getCategory(slug);
 
     if (!category) {
         notFound();
@@ -59,7 +54,7 @@ async function CategoryDetails({ params }) {
 
     const breadcrumbItems = [
         { label: 'Category', href: '/category' },
-        { label: category.name, isLast: true }
+        { label: category.name, href: `/category/${category.slug || slug}`, isLast: true }
     ];
 
     const title = category.seo?.metaTitle || category.openGraph?.title || category.name;
@@ -71,7 +66,7 @@ async function CategoryDetails({ params }) {
                 type="CollectionPage"
                 title={title}
                 description={description}
-                url={`https://www.torqueblock.com/category/${slug}`}
+                url={`/category/${category.slug || slug}`}
             />
             <BreadcrumbSchema items={breadcrumbItems} />
             <Breadcrumb items={breadcrumbItems} />

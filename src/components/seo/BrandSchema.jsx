@@ -1,25 +1,28 @@
 import React from "react";
 import JsonLd from "./JsonLd";
+import { siteConfig } from "@/config/site";
 
-const SITE_URL = "https://www.torqueblock.com";
+const SITE_URL = siteConfig.url;
+
+const httpUrl = (value) => (typeof value === "string" && /^https?:\/\//.test(value) ? value : null);
 
 export default function BrandSchema({ brand, slug }) {
   if (!brand) return null;
 
   const name = brand.name || "Tyre Brand";
-  const logo = brand.brandLogo || "/newLogo.webp";
-  const image = brand.brandBanner || brand.featuredData?.featureImg || "/newLogo.webp";
-  const description = brand.metaDescription || `Premium authorized tyre collections from ${name} at Torque Block.`;
-
   const schema = {
     "@context": "https://schema.org",
     "@type": "Brand",
-    name: name,
-    logo: logo,
-    image: image,
+    "@id": `${SITE_URL}/brands/${slug}#brand`,
+    name,
     url: `${SITE_URL}/brands/${slug}`,
-    description: description,
+    description: brand.aiSummary || brand.metaDescription || brand.shortDescription || `${name} motorcycle tyres available at ${siteConfig.name}.`,
   };
+
+  const logo = httpUrl(brand.brandLogo);
+  const image = httpUrl(brand.brandBanner) || httpUrl(brand.featuredData?.featureImg);
+  if (logo) schema.logo = logo;
+  if (image) schema.image = image;
 
   return <JsonLd data={schema} id={`brand-schema-${slug || "detail"}`} />;
 }

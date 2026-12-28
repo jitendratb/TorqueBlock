@@ -1,5 +1,6 @@
 import { Inter, Space_Grotesk } from "next/font/google";
 import { siteConfig } from "@/config/site";
+import { DEFAULT_OG_IMAGE, resolveRobots } from "@/lib/seo/metadata";
 import "./globals.css";
 
 const inter = Inter({
@@ -15,66 +16,58 @@ const spaceGrotesk = Space_Grotesk({
   preload: false,
 });
 
-export async function generateMetadata() {
-  return {
-    metadataBase: new URL(siteConfig.url),
-    title: {
-      default: siteConfig.title || siteConfig.seo.defaultTitle,
-      template: siteConfig.seo.titleTemplate,
-    },
+export const metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: siteConfig.title,
+    template: siteConfig.seo.titleTemplate,
+  },
+  description: siteConfig.description,
+  keywords: siteConfig.keywords,
+  applicationName: siteConfig.name,
+  authors: [{ name: siteConfig.name, url: siteConfig.url }],
+  creator: siteConfig.name,
+  publisher: siteConfig.name,
+  category: "Automotive",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  robots: resolveRobots(),
+  openGraph: {
+    type: siteConfig.openGraph.type,
+    locale: siteConfig.openGraph.locale,
+    siteName: siteConfig.openGraph.siteName,
+    title: siteConfig.title,
     description: siteConfig.description,
-    keywords: siteConfig.keywords,
-    authors: [
-      {
-        name: siteConfig.name,
-        url: siteConfig.url,
-      },
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: siteConfig.twitter.card,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [DEFAULT_OG_IMAGE.url],
+    creator: siteConfig.twitter.creator,
+  },
+  icons: {
+    icon: [
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" }
     ],
-    creator: siteConfig.name,
-    openGraph: {
-      type: siteConfig.openGraph.type,
-      locale: siteConfig.openGraph.locale,
-      url: siteConfig.url,
-      title: siteConfig.title,
-      description: siteConfig.description,
-      siteName: siteConfig.openGraph.siteName,
-      images: [
-        {
-          url: siteConfig.ogImage,
-          width: 1200,
-          height: 630,
-          alt: siteConfig.name,
-        },
-      ],
-    },
-    twitter: {
-      card: siteConfig.twitter.card,
-      title: siteConfig.title,
-      description: siteConfig.description,
-      images: [siteConfig.ogImage],
-      creator: siteConfig.twitter.creator,
-    },
-    icons: {
-      icon: [
-        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-        { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
-        { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
-        { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" }
-      ],
-      shortcut: "/favicon.ico",
-      apple: [
-        { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" }
-      ]
-    },
-    alternates: {
-      canonical: siteConfig.seo.canonical,
-      languages: {
-        'en-IN': siteConfig.seo.canonical || siteConfig.url,
-        'x-default': siteConfig.seo.canonical || siteConfig.url,
-      },
-    },
-  };
-}
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/favicon-192x192.png", sizes: "192x192", type: "image/png" }
+    ]
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: siteConfig.name,
+  },
+};
 
 import Script from 'next/script';
 
@@ -88,7 +81,7 @@ import FestiveTheme from "@/components/organisms/FestiveTheme";
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

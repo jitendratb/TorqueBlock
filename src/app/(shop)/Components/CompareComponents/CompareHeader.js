@@ -29,8 +29,8 @@ export default function CompareHeader({
                     </span>
                 </div>
                 <h1 className="w-full flex items-center justify-center text-xl md:text-3xl lg:text-4xl font-black uppercase tracking-tighter leading-none mt-1">
-                    <span className="flex-1 text-right text-orange-500">{tyre1Name}</span>
-                    <span className="text-zinc-600 mx-4 md:mx-6 italic text-xl md:text-4xl shrink-0">vs</span>
+                    <span className="flex-1 text-right text-orange-500">{tyre1Name}</span>{" "}
+                    <span className="text-zinc-600 mx-4 md:mx-6 italic text-xl md:text-4xl shrink-0">vs</span>{" "}
                     <span className="flex-1 text-left text-white">{tyre2Name}</span>
                 </h1>
                 {seo?.description && (

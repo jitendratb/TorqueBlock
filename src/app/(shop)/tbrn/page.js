@@ -7,6 +7,7 @@ import { MdGroups, MdTwoWheeler } from 'react-icons/md';
 import Breadcrumb from '@/components/atoms/BreadCrumb';
 import TyresPageBanner from '../Components/TyresPageBanner';
 import WebPageSchema from '@/components/seo/WebPageSchema';
+import { buildMetadata } from '@/lib/seo/metadata';
 import PartnersCarouselClient from '../Components/PartnersCarouselClient';
 import JoinTbrnButton from '@/components/molecules/JoinTbrnButton';
 import affiliateTestimonialService from '@/services/affiliateTestimonialService';
@@ -72,19 +73,22 @@ export async function generateMetadata({ searchParams }) {
     const title = page > 1 ? `${TITLE} – Page ${page}` : TITLE;
 
     return {
-        title,
-        description: DESCRIPTION,
-        alternates: {
-            canonical: pageHref(page),
-        },
-        openGraph: {
-            title: `${title} | Torque Block`,
+        ...buildMetadata({
+            title,
             description: DESCRIPTION,
-            url: pageHref(page),
-            siteName: 'Torque Block',
-            images: [{ url: '/main.jpg', width: 1200, height: 630 }],
-            type: 'website',
-        },
+            path: pageHref(page),
+            keywords: [
+                'Torque Block Riders Network',
+                'TBRN',
+                'motorcycle affiliate program India',
+                'motorcycle creator collaboration',
+                'motorcycle influencer partnership',
+                'riding community partnership',
+                'bike club sponsorship India',
+            ],
+            imageAlt: TITLE,
+        }),
+        title: { absolute: title },
     };
 }
 

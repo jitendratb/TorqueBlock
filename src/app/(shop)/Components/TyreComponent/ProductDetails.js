@@ -6,6 +6,7 @@ import PriceCard from "./PriceCard";
 import ProductGallery from "@/components/organisms/ProductGallery";
 import ProductTrust from "@/components/molecules/ProductTrust";
 import ReferEarnPill from "../ReferEarn/ReferEarnPill";
+import { withBrand } from "@/utils/productName";
 
 import { FaMotorcycle, FaRoad, FaBolt, FaFlagCheckered, FaShieldAlt, FaChevronDown } from "react-icons/fa";
 import { HiFire } from "react-icons/hi";
@@ -79,7 +80,7 @@ const ProductDetails = memo(function ProductDetails({ tyre, reviewsPromise }) {
                     <div className="">
                         <h1 className="text-3xl md:text-5xl lg:text-3xl font-black leading-[1.05] tracking-tighter text-white">
                             <span className="sr-only">
-                                {tyre?.brand?.name ? `${tyre.brand.name} ${tyre?.productName}` : tyre?.productName} Motorcycle Tyre
+                                {withBrand(tyre?.brand?.name, tyre?.productName)} Motorcycle Tyre{" "}
                             </span>
                             <span aria-hidden="true">
                                 Is {" "}
@@ -92,6 +93,7 @@ const ProductDetails = memo(function ProductDetails({ tyre, reviewsPromise }) {
                                         </>
                                     )}
                                 </span>
+                                {" "}
                                 <span className="block text-zinc-400 text-xl md:text-2xl lg:text-3xl font-medium tracking-tight">
                                     right for your motorcycle?
                                 </span>

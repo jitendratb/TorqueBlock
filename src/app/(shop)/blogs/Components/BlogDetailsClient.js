@@ -100,7 +100,7 @@ function BlogDetailsClient({ blog }) {
                         </div>
                     )}
 
-                    <FAQSection FaqData={blog?.faq} />
+                    <FAQSection faqs={blog?.faqs || blog?.faq} />
                 </article>
 
                 <aside className="space-y-6 lg:sticky lg:top-8">

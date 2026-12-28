@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { HiArrowRight, HiSparkles } from 'react-icons/hi2';
 import Carousel from '@/components/organisms/Carousel';
+import { blogSlug } from '@/lib/seo/urls';
 
 export default function HeroCarousel({ slides = [] }) {
   if (!slides || slides.length === 0) return null;
@@ -22,7 +23,7 @@ export default function HeroCarousel({ slides = [] }) {
         className="rounded-xl"
    
         renderItem={(blog, i) => {
-          const slug = blog.blogid ?? blog.header?.toLowerCase().replace(/\s+/g, '-');
+          const slug = blogSlug(blog);
           return (
             <div className="relative w-full h-[280px] sm:h-[360px] md:h-[420px] select-none flex items-end overflow-hidden group">
               {blog?.image && (

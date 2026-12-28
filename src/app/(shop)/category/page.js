@@ -4,29 +4,26 @@ import CategoryClient from '../Components/CategoryComponents/CategoryClient';
 import WebPageSchema from "@/components/seo/WebPageSchema";
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 import categoryServiceInstance from "@/services/categoryService";
+import { buildMetadata } from '@/lib/seo/metadata';
 
-export const metadata = {
-    title: 'Shop Motorcycle Tyres by Riding Category | Torque Block',
-    description: 'Explore our premium selection of motorcycle tyres categorized by riding style. Find the perfect rubber for dual-sport, street, touring, adventure, and track racing.',
-    keywords: ['motorcycle tyres', 'bike tires', 'riding category', 'dual sport tyres', 'street bike tyres', 'track day tyres', 'touring tyres', 'Torque Block'],
-    alternates: { canonical: 'https://www.torqueblock.com/category' },
-    openGraph: {
-        title: 'Shop Motorcycle Tyres by Riding Category | Torque Block',
-        description: 'Explore our premium selection of motorcycle tyres categorized by riding style. Find the perfect rubber for dual-sport, street, touring, adventure, and track racing.',
-        url: 'https://www.torqueblock.com/category',
-        siteName: 'Torque Block',
-        images: [
-            {
-                url: 'https://cdn.torqueblock.com/default-category-og.webp',
-                width: 1200,
-                height: 630,
-                alt: 'Shop Motorcycle Tyres by Riding Category'
-            }
-        ],
-        locale: 'en_IN',
-        type: 'website',
-    }
-};
+export const metadata = buildMetadata({
+    title: 'Motorcycle Tyres by Riding Style',
+    description: 'Shop motorcycle tyres by riding style: super sport, sport touring, dual sport, off-road, cruiser and racing slicks. Compare sizes, brands and prices.',
+    path: '/category',
+    keywords: [
+        'motorcycle tyres by riding style',
+        'super sport tyres',
+        'sport touring tyres',
+        'dual sport tyres',
+        'adventure motorcycle tyres',
+        'off-road motorcycle tyres',
+        'cruiser motorcycle tyres',
+        'racing slick tyres',
+        'track day tyres India',
+        'street motorcycle tyres',
+    ],
+    imageAlt: 'Motorcycle tyres by riding style at Torque Block',
+});
 
 async function Category() {
     const breadcrumbItems = [{ label: 'Category', isLast: true }];
@@ -42,9 +39,12 @@ async function Category() {
         <div>
             <WebPageSchema
                 type="CollectionPage"
-                title="Shop Motorcycle Tyres by Riding Category | Torque Block"
-                description="Explore our premium selection of motorcycle tyres categorized by riding style. Find the perfect rubber for dual-sport, street, touring, adventure, and track racing."
-                url="https://www.torqueblock.com/category"
+                title="Motorcycle Tyres by Riding Style"
+                description="Motorcycle tyres grouped by riding style: super sport, sport touring, dual sport, off-road, cruiser and racing slicks."
+                url="/category"
+                items={(Array.isArray(categories) ? categories : [])
+                    .filter((cat) => cat?.slug && cat?.name)
+                    .map((cat) => ({ name: `${cat.name} tyres`, url: `/category/${cat.slug}` }))}
             />
             <BreadcrumbSchema items={breadcrumbItems} />
             <Breadcrumb items={breadcrumbItems} />

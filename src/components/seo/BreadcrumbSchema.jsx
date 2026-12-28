@@ -1,27 +1,32 @@
 import React from "react";
 import JsonLd from "./JsonLd";
+import { siteConfig } from "@/config/site";
 
-const SITE_URL = "https://www.torqueblock.com";
+const SITE_URL = siteConfig.url;
+
+const toAbsolute = (path) => {
+  if (path.startsWith("http")) return path;
+  if (path === "/") return SITE_URL;
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+};
 
 export default function BreadcrumbSchema({ items = [] }) {
   if (!items || items.length === 0) return null;
 
+  const first = items[0];
+  const startsAtHome = (first?.href || first?.url) === "/" || /^home$/i.test(first?.label || first?.name || "");
+  const trail = startsAtHome ? items : [{ label: "Home", href: "/" }, ...items];
+
   const schema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => {
-      const name = item.label || item.name || `Step ${index + 1}`;
-      const relativePath = item.href || item.url || "/";
-
-      const absoluteUrl = relativePath.startsWith("http")
-        ? relativePath
-        : `${SITE_URL}${relativePath.startsWith("/") ? relativePath : `/${relativePath}`}`;
-
+    itemListElement: trail.map((item, index) => {
+      const path = item.href || item.url;
       return {
         "@type": "ListItem",
         position: index + 1,
-        name: name,
-        item: absoluteUrl,
+        name: item.label || item.name || `Step ${index + 1}`,
+        ...(path && path !== "#" ? { item: toAbsolute(path) } : {}),
       };
     }),
   };

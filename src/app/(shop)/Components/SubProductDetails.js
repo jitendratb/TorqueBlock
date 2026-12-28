@@ -346,6 +346,7 @@ const TyreDataDetails = React.memo(({ tyreData, setProductIds, opposteProductId 
 
                         <h1 id="product-details-heading" className="space-y-1  tracking-tighter drop-shadow-2xl">
                             {titleWords.matched && <span className="block font-black text-2xl md:text-3xl leading-tight text-white">{titleWords.matched}</span>}
+                            {titleWords.matched && titleWords.unmatched && " "}
                             {titleWords.unmatched && <span className="block font-black text-lg md:text-xl lg:text-2xl leading-tight text-orange-400">{titleWords.unmatched}</span>}
                         </h1>
 

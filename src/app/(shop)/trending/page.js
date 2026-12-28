@@ -2,59 +2,39 @@ import React from 'react'
 import TrendingClient from '../Components/Trending/TrendingClient'
 import trendingService from '@/services/trending.service'
 import TrendingSchema from '@/components/seo/TrendingSchema'
+import { buildMetadata } from '@/lib/seo/metadata'
 
 export async function generateMetadata() {
-  let ogImage = "https://www.torqueblock.com/newLogo.webp";
+  let ogImage;
   try {
     const res = await trendingService.fetchFirstTrending();
-    if (res?.data?.bannerImage) {
-      ogImage = res.data.bannerImage;
-    }
+    ogImage = res?.data?.bannerImage || res?.data?.image;
   } catch (err) {
-    console.error("Failed to fetch first trending item for metadata:", err);
+    console.error("Failed to fetch first trending item for metadata:", err?.message || err);
   }
 
-  return {
-    title: "Trending Performance Motorcycle Tyres & Fitments | Torque Block",
-    description: "Explore the most popular and trending performance motorcycle tyres in India. Real-time fitment verification, views, and ratings for Pirelli, Metzeler, and Michelin tyres.",
+  return buildMetadata({
+    title: "Trending Motorcycle Tyres & Bike Fitments",
+    description: "See the motorcycle tyres Indian riders are choosing right now, with recommended tyre and size picks for popular bikes from BMW, Triumph, KTM, Ducati and more.",
+    path: "/trending",
     keywords: [
       "trending motorcycle tyres",
-      "popular superbike tyres",
-      "motorcycle tyre trends",
+      "popular motorcycle tyres India",
+      "best tyres for my bike",
+      "best motorcycle tyres India",
+      "best adventure tyres India",
+      "best sport touring tyres India",
       "best superbike tyres India",
-      "Pirelli trending tyres",
-      "Metzeler popular tyres",
-      "Michelin superbike tyres"
+      "tyre upgrade for motorcycle",
+      "motorcycle tyre recommendations",
     ],
-    alternates: {
-      canonical: "https://www.torqueblock.com/trending",
-    },
-    openGraph: {
-      title: "Trending Performance Motorcycle Tyres & Fitments | Torque Block",
-      description: "Explore the most popular and trending performance motorcycle tyres in India. Real-time fitment verification, views, and ratings for Pirelli, Metzeler, and Michelin tyres.",
-      url: "https://www.torqueblock.com/trending",
-      siteName: "Torque Block",
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: "Trending Performance Motorcycle Tyres | Torque Block"
-        }
-      ],
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: "Trending Performance Motorcycle Tyres & Fitments | Torque Block",
-      description: "Explore the most popular and trending performance motorcycle tyres in India.",
-      images: [ogImage],
-    }
-  };
+    images: ogImage,
+    imageAlt: "Trending motorcycle tyres at Torque Block",
+  });
 }
 
 export default async function Trending({ searchParams }) {
-  const page = searchParams?.page ? parseInt(searchParams.page) : 1;
+  const page = parseInt((await searchParams)?.page, 10) || 1;
   const limit = 16;
 
   let trendingAll = null;
@@ -66,7 +46,7 @@ export default async function Trending({ searchParams }) {
       trendingService.fetchAllTrending({ limit, page, trendFirst: false }),
       trendingService.fetchFirstTrending()
     ]);
-    
+
     if (allRes.status === 'fulfilled') {
       trendingAll = allRes.value?.data;
     } else {

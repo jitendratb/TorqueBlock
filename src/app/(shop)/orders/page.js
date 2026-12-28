@@ -4,11 +4,14 @@ import Breadcrumb from "@/components/atoms/BreadCrumb";
 import orderService from "@/services/orderService";
 import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
+import { buildMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
+export const metadata = buildMetadata({
     title: "My Orders",
     description: "Track and manage your tyre orders, check shipping status, and view past invoices.",
-};
+    path: "/orders",
+    noIndex: true,
+});
 
 export default async function MyOrdersPage() {
     let initialOrders = [];

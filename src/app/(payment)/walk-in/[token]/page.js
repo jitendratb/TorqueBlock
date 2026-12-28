@@ -1,7 +1,7 @@
 import WalkInCheckoutClient from './WalkInCheckoutClient';
 
 export const metadata = {
-    title: 'Complete Your Payment | TorqueBlock',
+    title: 'Complete Your Payment',
     robots: { index: false, follow: false },
 };
 

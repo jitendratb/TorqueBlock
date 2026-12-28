@@ -2,13 +2,14 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { blogSlug } from '@/lib/seo/urls';
 
 export default function BlogCard({ blog, size = 'standard', index = 0 }) {
   if (!blog) return null;
 
-  const { image, header, subHeader, category, blogid, createdAt, date } = blog;
+  const { image, header, subHeader, category, createdAt, date } = blog;
   const categoryName = category?.category ?? 'Guide';
-  const slug = blogid?.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+  const slug = blogSlug(blog);
   const isFeatured = size === 'featured';
 
   const formattedDate = date || (createdAt ? new Date(createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : categoryName);

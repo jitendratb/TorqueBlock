@@ -6,8 +6,7 @@ import dynamic from 'next/dynamic';
 const CompareClient = dynamic(() => import('../../Components/CompareComponents/CompareClient'), { ssr: true, loading: () => <div className="min-h-[500px] w-full animate-pulse bg-zinc-900 rounded-xl mt-4" /> });
 import BreadcrumbSchema from '@/components/seo/BreadcrumbSchema';
 import CompareSchema from '@/components/seo/CompareSchema';
-import FAQSchema from "@/components/seo/FAQSchema";
-import { getCompareFAQs } from "@/lib/seo/faqs";
+import { buildMetadata } from '@/lib/seo/metadata';
 
 const getCompareDetails = cache(async (slug) => {
   const res = await compareServiceInstance.getByIdCompare(slug);
@@ -31,72 +30,53 @@ const parseImageUrl = (img) => {
   return '';
 };
 
+const tyreNames = (compare, slug) => {
+  const parts = (slug || '').split('-vs-');
+  return [
+    compare?.tyre1?.productName || parts[0]?.replace(/-/g, ' ') || 'Tyre 1',
+    compare?.tyre2?.productName || parts[1]?.replace(/-/g, ' ') || 'Tyre 2',
+  ];
+};
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const compare = await getCompareDetails(slug);
-  if (!compare) return {};
+  if (!compare) notFound();
 
   const tyre1 = compare?.tyre1;
   const tyre2 = compare?.tyre2;
+  const [tyre1Name, tyre2Name] = tyreNames(compare, slug);
+  const category = compare?.category;
 
-  const parts = (slug || '').split('-vs-');
-  const tyre1Name = tyre1?.productName || parts[0]?.replace(/-/g, ' ') || 'Tyre 1';
-  const tyre2Name = tyre2?.productName || parts[1]?.replace(/-/g, ' ') || 'Tyre 2';
+  const images = [
+    tyre1?.productImages?.[0], tyre1?.gallery?.[0], tyre1?.image, tyre1?.hero?.heroImage,
+    tyre2?.productImages?.[0], tyre2?.gallery?.[0], tyre2?.image, tyre2?.hero?.heroImage,
+  ].map(parseImageUrl).filter(Boolean);
 
-  const displayTitle = `${tyre1Name} vs ${tyre2Name} - Tyre Comparison | Torque Block`;
-  const displayDescription = `Full head-to-head comparison: ${tyre1Name} vs ${tyre2Name}. Compare dry grip, wet grip, mileage, sport handling and comfort.`;
-  
-  const rawImage =
-    parseImageUrl(tyre1?.productImages?.[0]) ||
-    parseImageUrl(tyre1?.gallery?.[0]) ||
-    parseImageUrl(tyre1?.image) ||
-    parseImageUrl(tyre1?.hero?.heroImage) ||
-    parseImageUrl(tyre2?.productImages?.[0]) ||
-    parseImageUrl(tyre2?.gallery?.[0]) ||
-    parseImageUrl(tyre2?.image) ||
-    parseImageUrl(tyre2?.hero?.heroImage) ||
-    '/newLogo.webp';
-
-  const mainImage = rawImage.startsWith('http')
-    ? rawImage
-    : `https://www.torqueblock.com${rawImage.startsWith('/') ? rawImage : `/${rawImage}`}`;
-
-  const keywords = [
-    `${tyre1Name} vs ${tyre2Name}`,
-    `compare ${tyre1Name} and ${tyre2Name}`,
-    `difference between ${tyre1Name} and ${tyre2Name}`,
-    'motorcycle tyre battle',
-    'tyre battle'
-  ];
-
-  return {
-    title: compare?.seo?.title || displayTitle,
-    description: compare?.seo?.description || displayDescription,
-    keywords,
-    alternates: { canonical: `https://www.torqueblock.com/compare/${slug}`, },
-    robots: { index: true, follow: true, },
-    openGraph: {
-      type: "website",
-      url: `https://www.torqueblock.com/compare/${slug}`,
-      title: compare?.seo?.title || displayTitle,
-      description: compare?.seo?.description || displayDescription,
-      images: [
-        {
-          url: mainImage,
-          width: 1200,
-          height: 630,
-          alt: displayTitle,
-        },
-      ],
-    },
-
-    twitter: {
-      card: "summary_large_image",
-      title: compare?.seo?.title || displayTitle,
-      description: compare?.seo?.description || displayDescription,
-      images: [mainImage],
-    },
-  };
+  return buildMetadata({
+    title: compare?.seo?.title || `${tyre1Name} vs ${tyre2Name}: Which Tyre Is Better?`,
+    description: compare?.seo?.description
+      || `Compare ${tyre1Name} vs ${tyre2Name} on dry grip, wet grip, mileage, handling, sizes and price to pick the right tyre for your motorcycle.`,
+    path: `/compare/${compare?.identifier || slug}`,
+    keywords: [
+      `${tyre1Name} vs ${tyre2Name}`,
+      `${tyre2Name} vs ${tyre1Name}`,
+      `${tyre1Name} or ${tyre2Name}`,
+      `${tyre1Name} vs ${tyre2Name} comparison`,
+      `${tyre1Name} review`,
+      `${tyre2Name} review`,
+      `${tyre1Name} price in India`,
+      `${tyre2Name} price in India`,
+      category && `best ${category.toLowerCase()}`,
+      (compare?.compatibleBikes || [])
+        .map((bike) => bike?.bikeModel || bike?.modelName)
+        .filter(Boolean)
+        .slice(0, 4)
+        .map((bike) => `best tyres for ${bike}`),
+    ],
+    images,
+    imageAlt: `${tyre1Name} vs ${tyre2Name}`,
+  });
 }
 
 export default async function CompareDetails({ params }) {
@@ -107,24 +87,18 @@ export default async function CompareDetails({ params }) {
     notFound();
   }
 
-  const parts = (slug || '').split('-vs-');
-  const tyre1 = data?.tyre1 || {};
-  const tyre2 = data?.tyre2 || {};
-  const tyre1Name = tyre1?.productName || parts[0]?.replace(/-/g, ' ') || 'Tyre 1';
-  const tyre2Name = tyre2?.productName || parts[1]?.replace(/-/g, ' ') || 'Tyre 2';
+  const [tyre1Name, tyre2Name] = tyreNames(data, slug);
 
   const breadcrumbItems = [
     { label: 'Compare', href: '/compare' },
-    { label: `${tyre1Name} vs ${tyre2Name}`, isLast: true },
+    { label: `${tyre1Name} vs ${tyre2Name}`, href: `/compare/${data?.identifier || slug}`, isLast: true },
   ];
-  const faqs = getCompareFAQs(data);
 
   return (
     <div className="space-y-4 mb-4">
       <Breadcrumb items={breadcrumbItems} />
       <CompareClient data={data} slug={slug} />
 
-      <FAQSchema faqs={faqs} />
       <CompareSchema compare={data} />
       <BreadcrumbSchema items={breadcrumbItems} />
     </div>

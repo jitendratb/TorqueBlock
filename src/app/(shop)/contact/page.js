@@ -2,22 +2,23 @@ import React from 'react'
 import { FaPhoneAlt, FaMapMarkerAlt, FaClock, FaCheckCircle } from 'react-icons/fa'
 import WhatsAppButton from '@/components/atoms/WhatsAppButton'
 import WebPageSchema from '@/components/seo/WebPageSchema'
+import { buildMetadata } from '@/lib/seo/metadata'
 
-export async function generateMetadata() {
-  return {
-    title: 'Contact Torque Block | Get Expert Tyre Selection Support',
-    description: 'Need help choosing tyres for your superbike? Get in touch with our performance motorcycle tyre specialists via WhatsApp, phone, or email.',
-    alternates: { canonical: 'https://www.torqueblock.com/contact' },
-    openGraph: {
-      title: 'Contact Torque Block | Get Expert Tyre Selection Support',
-      description: 'Need help choosing tyres for your superbike? Get in touch with our performance motorcycle tyre specialists.',
-      url: 'https://www.torqueblock.com/contact',
-      siteName: 'Torque Block',
-      images: [{ url: '/favicon.ico', width: 1200, height: 630 }],
-      type: 'website',
-    },
-  };
-}
+export const metadata = buildMetadata({
+  title: 'Contact Us – WhatsApp, Call or Email',
+  description: 'Talk to a Torque Block tyre specialist on WhatsApp or call +91 6366 625 625, or email ops@torqueblock.com. Hubs in Bengaluru and New Delhi.',
+  path: '/contact',
+  keywords: [
+    'Torque Block contact',
+    'Torque Block phone number',
+    'Torque Block WhatsApp',
+    'motorcycle tyre shop Bangalore',
+    'motorcycle tyre shop Delhi',
+    'motorcycle tyre fitment help',
+    'tyre size help for my bike',
+  ],
+  imageAlt: 'Contact Torque Block',
+});
 
 const helpTopics = [
   'Tyre fitment & sizing',

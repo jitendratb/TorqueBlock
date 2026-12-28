@@ -26,7 +26,7 @@ function HeroReferMiniCard() {
           </span>
           <span className='mt-1.5 flex w-fit items-start gap-1 rounded-md border border-dashed border-orange-400/60 bg-orange-500/15 px-1.5 py-1 text-[10px] font-medium leading-tight text-white/80'>
             <IoPricetagOutline aria-hidden="true" className='mt-px shrink-0 text-[11px] text-orange-300' />
-            <span>Friend gets up to <span className='whitespace-nowrap font-bold text-orange-300'>{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off</span> <span className='whitespace-nowrap'>+ free delivery</span></span>
+            <span>Friend gets up to <span className='whitespace-nowrap font-bold text-orange-300'>{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off</span></span>
           </span>
         </span>
 

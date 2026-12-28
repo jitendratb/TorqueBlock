@@ -4,7 +4,8 @@ import { FiArrowRight, FiPlus } from 'react-icons/fi';
 import Breadcrumb from '@/components/atoms/BreadCrumb';
 import FAQSchema from '@/components/seo/FAQSchema';
 import WebPageSchema from '@/components/seo/WebPageSchema';
-import { TUBE_ONLY_DELIVERY_CHARGE, TYRE_DELIVERY_CHARGE, WAIVED_FEES } from '@/config/fees';
+import { buildMetadata } from '@/lib/seo/metadata';
+import { FREE_DELIVERY_FOR_ALL, TUBE_ONLY_DELIVERY_CHARGE, TYRE_DELIVERY_CHARGE, WAIVED_FEES } from '@/config/fees';
 import { formatPrice } from '@/utils/formatPrice';
 
 const TITLE = 'Frequently Asked Questions';
@@ -44,11 +45,13 @@ const FAQ_GROUPS = [
         faqs: [
             {
                 question: 'Do you charge any extra fees?',
-                answer: `No. We waive the ${waivedFeeList}, so you pay ${formatPrice(0)} for ${WAIVED_FEES.length > 1 ? 'them' : 'it'}. The only extra charge is the shipping fee.`,
+                answer: `No. We waive the ${waivedFeeList}, so you pay ${formatPrice(0)} for ${WAIVED_FEES.length > 1 ? 'them' : 'it'}. ${FREE_DELIVERY_FOR_ALL ? 'Delivery is free too.' : 'The only extra charge is the shipping fee.'}`,
             },
             {
                 question: 'How much is the shipping fee?',
-                answer: `The shipping fee is ${formatPrice(TYRE_DELIVERY_CHARGE)} for orders with a tyre and ${formatPrice(TUBE_ONLY_DELIVERY_CHARGE)} for orders with only tubes. It is free when you apply a friend's referral code or an eligible coupon at checkout.`,
+                answer: FREE_DELIVERY_FOR_ALL
+                    ? 'Nothing. Delivery is free on every order, anywhere in India.'
+                    : `The shipping fee is ${formatPrice(TYRE_DELIVERY_CHARGE)} for orders with a tyre and ${formatPrice(TUBE_ONLY_DELIVERY_CHARGE)} for orders with only tubes. It is free when you apply a friend's referral code or an eligible coupon at checkout.`,
             },
         ],
     },
@@ -123,7 +126,7 @@ const FAQ_GROUPS = [
         faqs: [
             {
                 question: 'How does Refer & Earn work?',
-                answer: 'Log in to get your own referral code and share it with friends. They get a discount and free delivery on their order, and you earn a reward for every tyre and tube they buy.',
+                answer: 'Log in to get your own referral code and share it with friends. They get a discount on their order, and you earn a reward for every tyre and tube they buy.',
             },
         ],
     },
@@ -135,21 +138,22 @@ const CONTACTS = [
     { icon: FaEnvelope, label: 'Email', value: 'ops@torqueblock.com', href: 'mailto:ops@torqueblock.com', tone: 'text-orange-400' },
 ];
 
-export const metadata = {
-    title: TITLE,
+export const metadata = buildMetadata({
+    title: 'FAQs: Orders, Delivery Charges & Returns',
     description: DESCRIPTION,
-    alternates: {
-        canonical: FAQ_HREF,
-    },
-    openGraph: {
-        title: `${TITLE} | Torque Block`,
-        description: DESCRIPTION,
-        url: FAQ_HREF,
-        siteName: 'Torque Block',
-        images: [{ url: '/main.jpg', width: 1200, height: 630 }],
-        type: 'website',
-    },
-};
+    path: FAQ_HREF,
+    keywords: [
+        'Torque Block FAQ',
+        'motorcycle tyre delivery charges',
+        'motorcycle tyre delivery time India',
+        'motorcycle tyre return policy',
+        'how to find my bike tyre size',
+        'are tyre prices inclusive of GST',
+        'tyre warranty India',
+        'Torque Block Refer and Earn',
+    ],
+    imageAlt: 'Torque Block frequently asked questions',
+});
 
 export default function FAQPage() {
     return (

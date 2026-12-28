@@ -59,7 +59,7 @@ export const REFERRAL_STEPS = [
     {
         icon: IoTicketOutline,
         title: 'They save at checkout',
-        text: 'Friends enter your code in their cart, then save on tyres and get free delivery.',
+        text: 'Friends enter your code in their cart and save on tyres and tubes.',
     },
     {
         icon: IoWalletOutline,
@@ -79,7 +79,7 @@ export const REFERRAL_FAQS = [
     },
     {
         question: 'How much do my friends save?',
-        answer: `${FRIEND_TYRE_OFF} off every tyre and ${FRIEND_TUBE_OFF} off every tube, up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off an order, plus free delivery.`,
+        answer: `${FRIEND_TYRE_OFF} off every tyre and ${FRIEND_TUBE_OFF} off every tube, up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off an order.`,
     },
     {
         question: 'How much do I earn?',
@@ -143,4 +143,4 @@ export const isReferralActive = (referral) =>
     referral?.status === 'active' && referral?.codeStatus === 'active';
 
 export const buildInviteMessage = (referral) =>
-    `Use my Torque Block referral code ${referral?.code} at checkout to get ${FRIEND_TYRE_OFF} off every tyre and ${FRIEND_TUBE_OFF} off every tube (up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}), plus free delivery.`;
+    `Use my Torque Block referral code ${referral?.code} at checkout to get ${FRIEND_TYRE_OFF} off every tyre and ${FRIEND_TUBE_OFF} off every tube (up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}).`;

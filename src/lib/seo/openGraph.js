@@ -1,5 +1,5 @@
 const SITE_NAME = "Torque Block";
-const DEFAULT_OG_IMAGE = "/newLogo.webp";
+const DEFAULT_OG_IMAGE = "/newlogo.webp";
 
 export function generateOpenGraph({ title, description, image, canonical, }) {
     const safeTitle = title || SITE_NAME;

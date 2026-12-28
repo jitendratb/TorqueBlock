@@ -3,11 +3,13 @@ import React, { useState } from "react";
 import { FiPlus, FiMinus } from "react-icons/fi";
 import { FaQuestionCircle } from "react-icons/fa";
 import FAQSchema from "@/components/seo/FAQSchema";
+import { normalizeFaqs } from "@/utils/faqs";
 
-export default function FAQSection({ faqs = [] }) {
+export default function FAQSection({ faqs: rawFaqs = [] }) {
   const [activeIndex, setActiveIndex] = useState(null);
+  const faqs = normalizeFaqs(rawFaqs);
 
-  if (!faqs || faqs.length === 0) return null;
+  if (faqs.length === 0) return null;
 
   const toggleAccordion = (index) => {
     setActiveIndex(activeIndex === index ? null : index);

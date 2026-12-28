@@ -3,26 +3,25 @@ import FAQSection from '@/components/atoms/FAQSection';
 import WebPageSchema from '@/components/seo/WebPageSchema';
 import ReferEarnBanner from '../Components/ReferEarn/ReferEarnBanner';
 import ReferralDashboard from '../Components/ReferEarn/ReferralDashboard';
-import { REFERRAL_FAQS, REFER_EARN_HREF } from '../Components/ReferEarn/referralUtils';
+import { REFERRAL_FAQS, REFER_EARN_HREF, REFERRAL_MAX_FRIEND_DISCOUNT, formatMoney } from '../Components/ReferEarn/referralUtils';
+import { buildMetadata } from '@/lib/seo/metadata';
 
 const TITLE = 'Refer & Earn';
-const DESCRIPTION = 'Share your Torque Block referral code. Friends get up to ₹700 off tyres and tubes with free delivery, and you earn ₹250 per tyre and ₹80 per tube.';
+const DESCRIPTION = 'Share your Torque Block referral code. Friends get up to ₹700 off tyres and tubes, and you earn ₹250 per tyre and ₹80 per tube.';
 
-export const metadata = {
-    title: TITLE,
+export const metadata = buildMetadata({
+    title: `${TITLE} – Friends Get Up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} Off`,
     description: DESCRIPTION,
-    alternates: {
-        canonical: REFER_EARN_HREF,
-    },
-    openGraph: {
-        title: `${TITLE} | Torque Block`,
-        description: DESCRIPTION,
-        url: REFER_EARN_HREF,
-        siteName: 'Torque Block',
-        images: [{ url: '/main.jpg', width: 1200, height: 630 }],
-        type: 'website',
-    },
-};
+    path: REFER_EARN_HREF,
+    keywords: [
+        'Torque Block referral code',
+        'refer and earn tyres',
+        'motorcycle tyre discount code',
+        'bike tyre coupon code India',
+        'motorcycle tyre offers India',
+    ],
+    imageAlt: 'Torque Block Refer & Earn',
+});
 
 export default function ReferAndEarnPage() {
     return (

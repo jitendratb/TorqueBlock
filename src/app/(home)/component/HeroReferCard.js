@@ -32,7 +32,7 @@ function HeroReferCard({ showSteps = false }) {
 
             <span className='flex items-start gap-1.5 rounded-lg border border-dashed border-orange-400/60 bg-orange-500/15 px-2 py-1.5 text-[10px] font-medium leading-tight text-white/80'>
               <IoPricetagOutline aria-hidden="true" className='mt-px shrink-0 text-xs text-orange-300' />
-              <span>Friend gets up to <span className='whitespace-nowrap font-bold text-orange-300'>{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off</span> <span className='whitespace-nowrap'>+ free delivery</span></span>
+              <span>Friend gets up to <span className='whitespace-nowrap font-bold text-orange-300'>{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off</span></span>
             </span>
           </span>
         </span>

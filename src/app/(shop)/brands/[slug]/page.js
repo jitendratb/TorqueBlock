@@ -6,56 +6,44 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import BreadcrumbSchema from "@/components/seo/BreadcrumbSchema";
 import BrandSchema from "@/components/seo/BrandSchema";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 
 const getBrandDetails = cache(async (slug) => {
-  return await brandServiceInstance.getBrandBySlug(slug);
+  try {
+    return await brandServiceInstance.getBrandBySlug(slug);
+  } catch (error) {
+    if (error?.response?.status === 404) return null;
+    throw error;
+  }
 });
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const brand = await getBrandDetails(slug);
+  if (!brand) notFound();
 
-  if (!brand) return {};
+  const name = brand?.name || slug;
+  const categories = (brand?.categories || []).map((cat) => cat?.name).filter(Boolean);
 
-  const displayName = brand?.name
-    ? brand.name.charAt(0).toUpperCase() + brand.name.slice(1).toLowerCase()
-    : "";
-
-  const displayTitle = brand?.metaTitle
-    || (displayName ? `Premium ${displayName} Tyres & Performance Compounds` : "Premium Tyre Brands");
-
-  const displayDescription = brand?.metaDescription
-    || (displayName ? `Shop high-performance ${displayName} tyres and compounds. Sourced directly from authorized pipelines with expert fitment assistance.` : "Shop premium motorcycle tyre brands.");
-
-  const mainImage = brand?.brandBanner || brand?.featuredData?.featureImg || brand?.brandLogo || "/newLogo.webp";
-  return {
-    title: displayTitle,
-    description: displayDescription,
-    alternates: { canonical: `https://www.torqueblock.com/brands/${slug}`, },
-    robots: { index: true, follow: true, },
-    openGraph: {
-      type: "website",
-      url: `https://www.torqueblock.com/brands/${slug}`,
-      title: displayTitle,
-      description: displayDescription,
-      images: [
-        {
-          url: mainImage,
-          width: 1200,
-          height: 630,
-          alt: displayName || "Tyre Brand",
-        },
-      ],
-    },
-
-    twitter: {
-      card: "summary_large_image",
-      title: displayTitle,
-      description: displayDescription,
-      images: [mainImage],
-    },
-  };
+  return buildMetadata({
+    title: brand?.metaTitle || `${name} Motorcycle Tyres Price in India`,
+    description: brand?.metaDescription
+      || brand?.shortDescription
+      || `Buy ${name} motorcycle tyres online in India. Compare sizes and prices, with delivery across India.`,
+    path: `/brands/${brand?.identifier || slug}`,
+    keywords: [
+      brand?.metaKeywords,
+      `${name} tyres`,
+      `${name} motorcycle tyres`,
+      `${name} bike tyres price`,
+      `${name} tyres India`,
+      (brand?.popularSeries || []).slice(0, 5).map((series) => `${name} ${series}`),
+      categories.map((category) => `${name} ${category} tyres`),
+    ],
+    images: [brand?.brandBanner, brand?.featuredData?.featureImg, brand?.brandLogo],
+    imageAlt: `${name} motorcycle tyres`,
+  });
 }
 
 async function BrandDetailPage({ params }) {
@@ -66,13 +54,16 @@ async function BrandDetailPage({ params }) {
     notFound();
   }
 
-  const breadcrumbItems = [{ label: 'Brands', href: '/brands' }, { label: brand?.name, isLast: true }];
+  const breadcrumbItems = [
+    { label: 'Brands', href: '/brands' },
+    { label: brand?.name, href: `/brands/${brand?.identifier || slug}`, isLast: true },
+  ];
 
   return (
     <div className='pb-4 space-y-4'>
       <Breadcrumb items={breadcrumbItems} />
       <BrandsDetailsClient brand={brand} />
-      <BrandSchema brand={brand} slug={slug} />
+      <BrandSchema brand={brand} slug={brand?.identifier || slug} />
       <BreadcrumbSchema items={breadcrumbItems} />
     </div>
   )

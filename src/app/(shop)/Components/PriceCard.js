@@ -4,7 +4,7 @@ import { MdLocalShipping } from "react-icons/md";
 import { deliveryService } from "@/services/deliveryService";
 import DeliveryLocationModal from "./DeliveryLocationModal";
 import { toStockGroup } from "@/utils/availability";
-import { WAIVED_FEES } from "@/config/fees";
+import { FREE_DELIVERY_FOR_ALL, WAIVED_FEES } from "@/config/fees";
 
 export default function PriceCard({ tyreData, selectedOpposite, prices, formatPrice, baseLabel, oppositeLabel }) {
     const { basePrice, oppositePrice, baseOriginalPrice, baseDiscountAmount, baseDiscountPercentage } = prices;
@@ -123,7 +123,7 @@ export default function PriceCard({ tyreData, selectedOpposite, prices, formatPr
                             <MdLocalShipping className="shrink-0 text-orange-400 text-base drop-shadow-[0_0_6px_rgba(249,115,22,0.6)]" aria-hidden="true" />
                             <p className="min-w-0 flex-1 leading-snug md:truncate text-[11px] md:text-xs font-medium text-zinc-400">
                                 <span className="font-black uppercase tracking-wider text-orange-400">
-                                    Delivery
+                                    {FREE_DELIVERY_FOR_ALL ? "Free Delivery" : "Delivery"}
                                 </span>
                                 {" "}
                                 {!delivery
