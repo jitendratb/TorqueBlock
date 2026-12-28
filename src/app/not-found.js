@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import WhatsAppButton from '@/components/atoms/WhatsAppButton';
@@ -8,21 +8,10 @@ import { PageShellMain } from './(shop)/Components/PageShell';
 
 export default function NotFound() {
   const router = useRouter();
-  const [countdown, setCountdown] = useState(10);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCountdown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (countdown <= 0) {
-      router.push('/');
-    }
-  }, [countdown, router]);
+    router.replace('/');
+  }, [router]);
 
   return (
     <PageShellMain>
@@ -41,7 +30,7 @@ export default function NotFound() {
           <p className="text-gray-400 text-sm md:text-base leading-relaxed max-w-md mx-auto">
             The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
             <span className="block mt-4 text-orange-400 font-medium animate-pulse">
-              Redirecting to home in {countdown} seconds...
+              Redirecting to home...
             </span>
           </p>
 

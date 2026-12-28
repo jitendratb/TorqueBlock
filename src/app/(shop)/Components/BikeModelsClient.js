@@ -133,46 +133,9 @@ function BikeModelsClient({ data }) {
                         </p>
                     </div>
                 </div>
-            </section>
+            </section> 
 
-            <div className="space-y-4">
-                {data?.description && (
-                    <ExpandableCard
-                        icon={FaFileAlt}
-                        title="Overview"
-                        subtitle={`About ${data.bikeBrand} ${data.bikeModel}`}
-                        content={data.description}
-                    />
-                )}
-
-                {specsArray.length > 0 && (
-                    <ExpandableCard
-                        icon={FiInfo}
-                        title="Vehicle Specifications"
-                        subtitle="Key mechanical details & tyre sizes"
-                        expandable={false}
-                    >
-                        <div className="grid grid-cols-2 md:grid-cols-7 gap-3 md:gap-4 mt-2">
-                            {specsArray.map((spec, index) => (
-                                <div key={index} className="flex flex-col bg-white/5 border border-white/5 rounded-xl p-3 hover:bg-white/10 transition-colors duration-300 group cursor-default">
-                                    <div className="flex items-center gap-2 mb-1.5">
-                                        <div className="w-6 h-6 flex items-center justify-center rounded-md  group-hover:bg-or transition-colors duration-300 shadow-inner">
-                                            {getIconForKey(spec.iconId)}
-                                        </div>
-                                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold transition-colors duration-300 group-hover:text-orange-500/80">
-                                            {spec.key}
-                                        </span>
-                                    </div>
-                                    <span className="text-zinc-200 text-xs md:text-[13px] font-medium transition-colors duration-300 group-hover:text-white pl-1">
-                                        {spec.value}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </ExpandableCard>
-                )}
-
-                {data?.products && data.products.length > 0 && (
+                   {data?.products && data.products.length > 0 && (
                     <ExpandableCard
                         icon={GiCartwheel}
                         title={`Recommended Tyres for ${data?.bikeBrand || ''} ${data?.bikeModel || ''}`}
@@ -225,6 +188,52 @@ function BikeModelsClient({ data }) {
                 )}
 
                 <HeroReferCard showSteps />
+
+                         <FitmentSection tyre={data} />
+
+              
+
+            <div className="space-y-4">
+                {data?.description && (
+                    <ExpandableCard
+                        icon={FaFileAlt}
+                        title="Overview"
+                        subtitle={`About ${data.bikeBrand} ${data.bikeModel}`}
+                        content={data.description}
+                    />
+                )}
+
+              
+
+
+                {specsArray.length > 0 && (
+                    <ExpandableCard
+                        icon={FiInfo}
+                        title="Vehicle Specifications"
+                        subtitle="Key mechanical details & tyre sizes"
+                        expandable={false}
+                    >
+                        <div className="grid grid-cols-2 md:grid-cols-7 gap-3 md:gap-4 mt-2">
+                            {specsArray.map((spec, index) => (
+                                <div key={index} className="flex flex-col bg-white/5 border border-white/5 rounded-xl p-3 hover:bg-white/10 transition-colors duration-300 group cursor-default">
+                                    <div className="flex items-center gap-2 mb-1.5">
+                                        <div className="w-6 h-6 flex items-center justify-center rounded-md  group-hover:bg-or transition-colors duration-300 shadow-inner">
+                                            {getIconForKey(spec.iconId)}
+                                        </div>
+                                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 font-bold transition-colors duration-300 group-hover:text-orange-500/80">
+                                            {spec.key}
+                                        </span>
+                                    </div>
+                                    <span className="text-zinc-200 text-xs md:text-[13px] font-medium transition-colors duration-300 group-hover:text-white pl-1">
+                                        {spec.value}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </ExpandableCard>
+                )}
+
+         
 
                 {(data?.highlights?.length > 0 || data?.whyTyreChoiceMatters?.length > 0 || data?.maintenanceTips?.length > 0) && (
                     <ExpandableCard
@@ -314,8 +323,6 @@ function BikeModelsClient({ data }) {
                 </ExpandableCard>
 
 
-
-                <FitmentSection tyre={data} />
                 <FAQSection faqs={data?.faq} />
             </div>
         </div>
