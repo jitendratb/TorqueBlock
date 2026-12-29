@@ -75,6 +75,7 @@ import ScrollToTop from "@/components/atoms/ScrollToTop";
 import { ToastProvider } from "@/context/ToastContext";
 import LocalBusinessSchema from "@/components/seo/LocalBusinessSchema";
 import CartSlider from "@/components/organisms/CartSlider";
+import CartLinkHandler from "@/components/organisms/CartLinkHandler";
 import CheckoutStatus from "@/app/(shop)/Components/Checkout/CheckoutStatus";
 import FestiveTheme from "@/components/organisms/FestiveTheme";
 
@@ -91,6 +92,7 @@ export default function RootLayout({ children }) {
         <ToastProvider>
           {children}
           <CartSlider />
+          <CartLinkHandler />
           <CheckoutStatus />
         </ToastProvider>
         <FestiveTheme />
