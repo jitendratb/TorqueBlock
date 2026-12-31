@@ -2,7 +2,7 @@ import { useRouter } from 'next/navigation';
 import React from 'react';
 import { FaCheck, FaArrowRight, FaShieldAlt } from "react-icons/fa";
 import { IoTicketOutline } from "react-icons/io5";
-import { toStockGroup } from "@/utils/availability";
+import { toStockGroup, availabilityLabel } from "@/utils/availability";
 
 export default function MatchingTyreItem({ item, parentTyre, isSelected, parentAvailability, isOfferItem, isOfferActive, onSelect, formatPrice, onViewDetails, unlock }) {
     const router = useRouter();
@@ -25,11 +25,7 @@ export default function MatchingTyreItem({ item, parentTyre, isSelected, parentA
                 ? "bg-blue-500/10 border-blue-500/20 text-blue-400"
                 : "bg-red-500/10 border-red-500/20 text-red-400";
 
-    const availLabel = availability === "in_stock" ? "In Stock"
-        : availability === "Limited_stock" ? "Limited Stock"
-        : availability === "backorder" ? "Available To Order"
-            : availability === "preorder" ? "Pre Order"
-                : "Out of Stock";
+    const availLabel = availabilityLabel(availability);
 
     const dimClass = !isOrderable ? "opacity-50" : "";
 

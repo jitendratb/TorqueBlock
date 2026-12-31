@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaArrowRight, FaArrowLeft } from 'react-icons/fa6';
+import { FaArrowRight, FaArrowLeft, FaMobileScreenButton, FaShieldHalved } from 'react-icons/fa6';
 import { IoShieldCheckmarkOutline } from 'react-icons/io5';
 import { CgSpinner } from 'react-icons/cg';
 import Model from './CustomModel';
@@ -263,6 +263,13 @@ function Login({ isOpen, onClose }) {
             subtitle={
                 step === 'phone' ? 'Enter your mobile number to receive an OTP' : step === 'otp' ? `Enter the ${OTP_LENGTH}-digit code sent to +91 ${phoneNumber.slice(0, 3)}-${phoneNumber.slice(3, 6)}-${phoneNumber.slice(6)}` : ''
             }
+            icon={step === 'phone' ? <FaMobileScreenButton /> : step === 'otp' ? <FaShieldHalved /> : null}
+            footer={step === 'success' ? null : (
+                <p className="flex items-center justify-center gap-1 text-[10px] font-medium tracking-wide text-zinc-300">
+                    <IoShieldCheckmarkOutline className="text-xs text-emerald-400" />
+                    Powered by <span className="font-bold text-white">GoKwik</span>
+                </p>
+            )}
             themeGlow={step === 'success' ? 'green' : 'orange'}
             size="sm"
             closeOnBackdropClick={!isLoading && step !== 'success'}
@@ -270,7 +277,7 @@ function Login({ isOpen, onClose }) {
         >
             <div className="w-full  flex flex-col justify-center">
                 {step === 'phone' && (
-                    <form onSubmit={handleSendOtp} className="space-y-4">
+                    <form onSubmit={handleSendOtp} className="flex flex-col gap-4">
                         <Input
                             type="tel"
                             id="phoneNumber"
@@ -308,14 +315,14 @@ function Login({ isOpen, onClose }) {
                             )}
                         </button>
                         {isOpen && (
-                            <div id="kwikpass-sso-container" logo="https://pdp.gokwik.co/kwikpass/assets/icons/kwik_pass_logo.svg"></div>
+                            <div id="kwikpass-sso-container" className="empty:hidden" logo="https://pdp.gokwik.co/kwikpass/assets/icons/kwik_pass_logo.svg"></div>
                         )}
                     </form>
                 )}
 
                 {step === 'otp' && (
                     <form onSubmit={handleVerifyOtp} className="space-y-4">
-                        <div className="space-y-4 ">
+                        <div className="space-y-4">
                             <div className="flex items-center justify-between">
                                 <label className="text-xs font-bold uppercase text-white">
                                     Verification Code
@@ -379,7 +386,7 @@ function Login({ isOpen, onClose }) {
                             </button>
 
                             <div className="text-center">
-                                <p className="text-[11px] text-zinc-500 font-medium">
+                                <p className="text-[11px] text-white font-medium">
                                     {isTimerActive ? (
                                         <>
                                             Resend code in{' '}

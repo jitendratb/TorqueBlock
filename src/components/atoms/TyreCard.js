@@ -11,6 +11,7 @@ import useAuthStore from '@/stores/authStore';
 import useUiStore from '@/stores/uiStore';
 import { useToast } from '@/context/ToastContext';
 import { notifyService } from '@/services/notifyService';
+import { availabilityLabel } from "@/utils/availability";
 
 const subscribeNothing = () => () => {};
 
@@ -99,11 +100,7 @@ export default function ProductCard({ product, tyre, className, opposteProductId
     const displayPrice = formatPrice(product?.price)
 
     const labelText = "Price"
-    const sizeCountText = product?.availability === "in_stock" ? "In Stock"
-        : product?.availability === "Limited_stock" ? "Limited Stock"
-        : product?.availability === "backorder" ? "Available To Order"
-            : product?.availability === "preorder" ? "Pre Order"
-                : "Out of Stock";
+    const sizeCountText = availabilityLabel(product?.availability);
 
     const handleCardClick = () => {
         const tyreIdentifier = product?.availableTyres?.identifier || tyre?.identifier || "unknown";

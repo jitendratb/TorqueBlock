@@ -10,6 +10,7 @@ import searchServiceInstance from '@/services/searchService';
 import brandServiceInstance from '@/services/brandService';
 import categoryServiceInstance from '@/services/categoryService';
 import { FiTarget, FiCloudRain, FiMap, FiSettings, FiArrowRight, FiStar, FiCalendar, FiTrendingUp, FiTag, FiEye, FiCompass } from 'react-icons/fi';
+import { availabilityLabel } from '@/utils/availability';
 
 const getDeterministicRating = (id = '') => {
     let hash = 0;
@@ -78,7 +79,7 @@ const Card = ({ item }) => {
                                     Size: {item.size}
                                 </span>
                                 <span className={`border px-2.5 py-0.5 rounded-full font-medium ${item.availability === "in_stock" ? 'border-green-500/20 bg-green-500/10 text-green-400' : item.availability === "Limited_stock" ? 'border-orange-500/20 bg-orange-500/10 text-orange-400' : item.availability === "backorder" ? 'border-yellow-500/20 bg-yellow-500/10 text-yellow-400' : item.availability === "preorder" ? 'border-blue-500/20 bg-blue-500/10 text-blue-400' : 'border-red-500/20 bg-red-500/10 text-red-400'}`}>
-                                    {item.availability === "in_stock" ? 'In Stock' : item.availability === "Limited_stock" ? 'Limited Stock' : item.availability === "backorder" ? 'Available To Order' : item.availability === "preorder" ? 'Pre Order' : 'Out of Stock'}
+                                    {availabilityLabel(item.availability)}
                                 </span>
                             </div>
                             <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed font-normal">
@@ -444,7 +445,7 @@ const Card = ({ item }) => {
                                     </span>
                                 )}
                                 <span className={`border px-2.5 py-0.5 rounded-full font-medium ${item.availability === "in_stock" || !item.availability ? 'border-green-500/20 bg-green-500/10 text-green-400' : item.availability === "Limited_stock" ? 'border-orange-500/20 bg-orange-500/10 text-orange-400' : item.availability === "backorder" ? 'border-yellow-500/20 bg-yellow-500/10 text-yellow-400' : item.availability === "preorder" ? 'border-blue-500/20 bg-blue-500/10 text-blue-400' : 'border-red-500/20 bg-red-500/10 text-red-400'}`}>
-                                    {item.availability === "in_stock" || !item.availability ? 'In Stock' : item.availability === "Limited_stock" ? 'Limited Stock' : item.availability === "backorder" ? 'Available To Order' : item.availability === "preorder" ? 'Pre Order' : 'Out of Stock'}
+                                    {availabilityLabel(item.availability || "in_stock")}
                                 </span>
                             </div>
                             <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed font-normal">

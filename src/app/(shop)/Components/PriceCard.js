@@ -3,7 +3,7 @@ import { FaShieldAlt } from "react-icons/fa";
 import { MdLocalShipping } from "react-icons/md";
 import { deliveryService } from "@/services/deliveryService";
 import DeliveryLocationModal from "./DeliveryLocationModal";
-import { toStockGroup } from "@/utils/availability";
+import { toStockGroup, availabilityLabel } from "@/utils/availability";
 import { FREE_DELIVERY_FOR_ALL, WAIVED_FEES } from "@/config/fees";
 
 export default function PriceCard({ tyreData, selectedOpposite, prices, formatPrice, baseLabel, oppositeLabel, showDelivery = true }) {
@@ -98,11 +98,7 @@ export default function PriceCard({ tyreData, selectedOpposite, prices, formatPr
                                     : tyreData?.availability === "preorder" ? 'text-blue-100'
                                         : 'text-red-100'
                                 }`}>
-                                {tyreData?.availability === "in_stock" ? 'In Stock'
-                                    : tyreData?.availability === "Limited_stock" ? 'Limited Stock'
-                                    : tyreData?.availability === "backorder" ? 'Available To Order'
-                                        : tyreData?.availability === "preorder" ? 'Pre Order'
-                                            : 'Out of Stock'}
+                                {availabilityLabel(tyreData?.availability)}
                             </p>
                         </div>
                     </div>

@@ -88,11 +88,11 @@ const FAQ_GROUPS = [
                 answer: 'Only a few units of that size are left. You can order it like any in-stock tyre and it ships on the normal timeline, but it may sell out soon.',
             },
             {
-                question: 'What does "Available To Order" mean?',
+                question: 'What does "Restocking Soon" mean?',
                 answer: 'That size is not in stock right now. Tap Notify Me and we will let you know when it is back.',
             },
             {
-                question: 'What does "Pre Order" mean?',
+                question: 'What does "Pre-order" mean?',
                 answer: 'You can order now and we ship when the stock arrives. Imported tyres, racing compounds and rare sizes can take longer, and we tell you the expected timeline before confirming your order.',
             },
             {

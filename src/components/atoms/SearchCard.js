@@ -4,6 +4,7 @@ import React from 'react';
 import Image from "@/components/molecules/CustomImage";
 import { useRouter } from "next/navigation";
 import { FiArrowRight, FiCheckCircle, FiClock, FiXCircle } from "react-icons/fi";
+import { availabilityLabel } from "@/utils/availability";
 
 export default function SearchCard({ product, tyre, className, onClick }) {
     const router = useRouter();
@@ -31,11 +32,7 @@ export default function SearchCard({ product, tyre, className, onClick }) {
             : "Request Price";
 
     const labelText = "Price"
-    const sizeCountText = product?.availability === "in_stock" ? "In Stock"
-        : product?.availability === "Limited_stock" ? "Limited Stock"
-        : product?.availability === "backorder" ? "Available To Order"
-            : product?.availability === "preorder" ? "Pre Order"
-                : "Out of Stock";
+    const sizeCountText = availabilityLabel(product?.availability);
 
 
     const handleCardClick = (e) => {

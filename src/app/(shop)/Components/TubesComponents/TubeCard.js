@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { FiArrowRight, FiCheckCircle, FiClock, FiXCircle, FiShoppingCart } from "react-icons/fi";
 import useCartStore from '@/stores/cartStore';
 import { useToast } from '@/context/ToastContext';
+import { availabilityLabel } from "@/utils/availability";
 
 export default function TubeCard({ tube, className = '', addToCartStatus = false }) {
     const router = useRouter();
@@ -28,13 +29,9 @@ export default function TubeCard({ tube, className = '', addToCartStatus = false
     const displayPrice = rawPrice ? formatPrice(rawPrice) : "On Request";
     const labelText = "Price";
 
-    // Default to in_stock if not provided
     const availability = tube?.availability || "in_stock";
 
-    const sizeCountText = availability === "in_stock" ? "In Stock"
-        : availability === "backorder" ? "Available To Order"
-            : availability === "preorder" ? "Pre Order"
-                : "Out of Stock";
+    const sizeCountText = availabilityLabel(availability);
 
     const handleCardClick = () => {
         const identifier = tube?.identifier || tube?._id || "unknown";

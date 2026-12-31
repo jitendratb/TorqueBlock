@@ -6,6 +6,7 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { FaShieldAlt, FaTag, FaTools, FaTruck, FaUserTie, FaMotorcycle, FaCheckCircle, FaCircle } from 'react-icons/fa';
 import { HiFire } from 'react-icons/hi';
 import { FiInfo } from 'react-icons/fi';
+import { availabilityLabel } from "@/utils/availability";
 
 function ProductTyreDetails({ tyreData }) {
     const images = useMemo(() => [
@@ -207,11 +208,7 @@ function ProductTyreDetails({ tyreData }) {
                                     : tyreData.availability === "backorder" ? 'text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.8)]'
                                         : tyreData.availability === "preorder" ? 'text-blue-400 drop-shadow-[0_0_4px_rgba(96,165,250,0.8)]'
                                             : 'text-red-400 drop-shadow-[0_0_4px_rgba(248,113,113,0.8)]'}`} />
-                                {tyreData.availability === "in_stock" ? 'In Stock'
-                                    : tyreData.availability === "Limited_stock" ? 'Limited Stock'
-                                    : tyreData.availability === "backorder" ? 'Available To Order'
-                                        : tyreData.availability === "preorder" ? 'Pre Order'
-                                            : 'Out of Stock'}
+                                {availabilityLabel(tyreData.availability)}
                             </div>
                         )}
 

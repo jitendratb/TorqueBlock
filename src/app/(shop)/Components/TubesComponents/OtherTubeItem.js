@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FaArrowRight, FaCheck, FaShieldAlt } from "react-icons/fa";
+import { availabilityLabel } from "@/utils/availability";
 
 export default function OtherTubeItem({ tube, isSelected, parentAvailability, onSelect, formatPrice }) {
     const availability = tube?.availability || "in_stock";
@@ -12,7 +13,6 @@ export default function OtherTubeItem({ tube, isSelected, parentAvailability, on
     const discount = mrp > sellingPrice ? mrp - sellingPrice : 0;
     const discountPercentage = discount > 0 ? Math.round((discount / mrp) * 100) : 0;
 
-    // Some tubes have no size set, so fall back to the size at the end of the name
     const size = tube?.size || tube?.name?.split(" ").pop();
 
     const availBadgeClass = availability === "in_stock"
@@ -23,10 +23,7 @@ export default function OtherTubeItem({ tube, isSelected, parentAvailability, on
                 ? "bg-blue-500/10 border-blue-500/20 text-blue-400"
                 : "bg-red-500/10 border-red-500/20 text-red-400";
 
-    const availLabel = availability === "in_stock" ? "In Stock"
-        : availability === "backorder" ? "Available To Order"
-            : availability === "preorder" ? "Pre Order"
-                : "Out of Stock";
+    const availLabel = availabilityLabel(availability);
 
     const tagClass = `text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border transition-all ${isSelected
         ? "bg-orange-500/10 border-orange-500/20 text-orange-400"

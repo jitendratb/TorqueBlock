@@ -1,14 +1,9 @@
+import { AVAILABILITY_LABELS } from '@/utils/availability';
+
 const toImageUrl = (img) => (typeof img === 'string' ? img : img?.imageUrl || img?.url || '');
 
 const NOT_BUYABLE = new Set(['backorder', 'out_of_stock']);
 
-const AVAILABILITY_LABELS = {
-    in_stock: 'In Stock',
-    Limited_stock: 'Limited Stock',
-    backorder: 'Available To Order',
-    preorder: 'Pre Order',
-    out_of_stock: 'Out of Stock',
-};
 
 export const getVideoSizes = (video) =>
     (video?.products || []).filter((size) => size?._id && size?.availableTyres?._id);

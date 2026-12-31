@@ -3,14 +3,15 @@
 import React, { useEffect, useState } from "react";
 import { FaBell, FaShieldAlt } from "react-icons/fa";
 import Image from "@/components/molecules/CustomImage";
+import { AVAILABILITY_LABELS } from "@/utils/availability";
 
 const AVAILABILITY = {
-    in_stock: { label: "In Stock", badge: "border-green-500/20 bg-green-500/10 text-green-400" },
-    Limited_stock: { label: "Limited Stock", badge: "border-orange-500/20 bg-orange-500/10 text-orange-400" },
-    backorder: { label: "Available To Order", badge: "border-yellow-500/20 bg-yellow-500/10 text-yellow-400" },
-    preorder: { label: "Pre Order", badge: "border-blue-500/20 bg-blue-500/10 text-blue-400" },
+    in_stock: { label: AVAILABILITY_LABELS.in_stock, badge: "border-green-500/20 bg-green-500/10 text-green-400" },
+    Limited_stock: { label: AVAILABILITY_LABELS.Limited_stock, badge: "border-orange-500/20 bg-orange-500/10 text-orange-400" },
+    backorder: { label: AVAILABILITY_LABELS.backorder, badge: "border-yellow-500/20 bg-yellow-500/10 text-yellow-400" },
+    preorder: { label: AVAILABILITY_LABELS.preorder, badge: "border-blue-500/20 bg-blue-500/10 text-blue-400" },
 };
-const OUT_OF_STOCK = { label: "Out of Stock", badge: "border-red-500/20 bg-red-500/10 text-red-400" };
+const OUT_OF_STOCK = { label: AVAILABILITY_LABELS.out_of_stock, badge: "border-red-500/20 bg-red-500/10 text-red-400" };
 
 export default function StickyBuyBar({ isVisible, image, name, subtitle, availability, price, priceNote, isRinging, notifyLabel = "Notify Me", onAddToCart, onNotify }) {
     const stock = AVAILABILITY[availability] || OUT_OF_STOCK;

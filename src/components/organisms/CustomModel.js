@@ -3,7 +3,7 @@
 import React, { useEffect, useCallback } from 'react';
 import { FaXmark } from 'react-icons/fa6';
 
-const Model = ({ isOpen = false, onClose, title, subtitle, children, footer, size = 'md', closeOnBackdropClick = true, showCloseButton = true, className = '', bodyClassName = '', headerClassName = '', footerClassName = 'bg-black/10', themeGlow = 'orange' }) => {
+const Model = ({ isOpen = false, onClose, title, subtitle, icon, children, footer, size = 'md', closeOnBackdropClick = true, showCloseButton = true, className = '', bodyClassName = '', headerClassName = '', footerClassName = 'bg-black/10', themeGlow = 'orange' }) => {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -82,17 +82,24 @@ const Model = ({ isOpen = false, onClose, title, subtitle, children, footer, siz
 
         {(title || showCloseButton) && (
           <div className={`relative flex items-start justify-between px-4 py-3 border-b border-white/[0.06] shrink-0 z-10 ${headerClassName}`}>
-            <div className="flex flex-col text-start gap-1 min-w-0">
-              {title && (
-                <div id="modal-title" className="text-sm font-black uppercase tracking-widest text-white truncate">
-                  {typeof title === 'string' ? title : title}
-                </div>
+            <div className={`flex items-center gap-3 min-w-0 ${icon && showCloseButton ? 'pr-12' : ''}`}>
+              {icon && (
+                <span className="w-10 h-10 shrink-0 rounded-xl bg-orange-500/15 border border-orange-400/25 flex items-center justify-center text-orange-400 text-lg">
+                  {icon}
+                </span>
               )}
-              {subtitle && (
-                <div className="text-[9px]  md:text-[10px] font-medium tracking-wide text-gray-300">
-                  {subtitle}
-                </div>
-              )}
+              <div className="flex flex-col text-start gap-1 min-w-0">
+                {title && (
+                  <div id="modal-title" className="text-sm font-black uppercase tracking-widest text-white truncate">
+                    {typeof title === 'string' ? title : title}
+                  </div>
+                )}
+                {subtitle && (
+                  <div className="text-[9px]  md:text-[10px] font-medium tracking-wide text-gray-300">
+                    {subtitle}
+                  </div>
+                )}
+              </div>
             </div>
 
             {showCloseButton && (
