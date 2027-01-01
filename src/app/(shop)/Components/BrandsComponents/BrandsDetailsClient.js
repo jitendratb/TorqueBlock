@@ -10,6 +10,7 @@ import RecommendedTyres from './RecommendedTyres';
 import TyreSection from '../NewLaunchTyres';
 import FAQSection from '@/components/atoms/FAQSection';
 import HeroReferCard from '@/app/(home)/component/HeroReferCard';
+import BrandHeritage from '@/components/atoms/BrandHeritage';
 
 const ExpandableText = ({ text, color }) => {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -39,7 +40,7 @@ function BrandsDetailsClient({ brand }) {
   return (
     <div className="space-y-6 animate-[fadeIn_0.5s_ease-out] w-full max-w-[1400px] mx-auto">
 
-      <section className="relative h-[300px] sm:h-[400px] md:h-[480px] w-auto overflow-hidden rounded-[2rem] border border-white/5 shadow-2xl">
+      <section className="relative h-[50vh]  md:h-[60vh] w-auto overflow-hidden rounded-[2rem] border border-white/5 shadow-2xl">
 
           <CustomImage
             src={brand.brandBanner}
@@ -74,6 +75,14 @@ function BrandsDetailsClient({ brand }) {
               {brandName.substring(0, 2)}
             </div>
           )}
+
+          <BrandHeritage
+            country={brand?.country}
+            foundedYear={brand?.foundedYear}
+            size="md"
+            accent={primaryColor}
+            className="mt-3 mb-3"
+          />
 
           <div className="flex items-center gap-3">
             <h1 className="text-sm md:text-lg lg:text-xl font-black tracking-tight text-white drop-shadow-md sm:text-2xl md:text-4xl">

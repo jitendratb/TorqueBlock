@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { FiArrowUpRight, FiCalendar, FiMapPin } from 'react-icons/fi';
+import { FiArrowUpRight } from 'react-icons/fi';
+import BrandHeritage from '@/components/atoms/BrandHeritage';
 import CustomImage from '@/components/molecules/CustomImage';
 import { getCategoryPreset } from './performanceBrandPresets';
 
@@ -74,27 +75,7 @@ console.log(year , country)
             imageClassName="object-contain object-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
           />
         </div>
-        {(year || country) && (
-          <ul className="relative flex max-w-full items-center gap-2 whitespace-nowrap leading-none">
-            {year && (
-              <li className="flex items-center gap-1.5">
-                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-orange-500/15 ring-1 ring-inset ring-orange-400/30">
-                  <FiCalendar size={10} aria-hidden="true" className="text-orange-300" />
-                </span>
-                <span className="flex items-baseline gap-1">
-                  <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">Since</span>
-                  <span className="text-[12px] font-semibold tabular-nums tracking-[0.04em] text-white">{year}</span>
-                </span>
-              </li>
-            )}
-            {year && country && <li aria-hidden="true" className="h-3.5 w-px bg-white" />}
-            {country && (
-              <li className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-[12px] font-medium text-white/85">{country}</span>
-              </li>
-            )}
-          </ul>
-        )}
+        <BrandHeritage country={country} foundedYear={year} />
       </div>
 
       <div className="absolute inset-x-3  rounded-[22px] bg-white/10 p-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)] ring-1 ring-inset ring-white/[0.14] backdrop-blur-xl backdrop-saturate-150 before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/50 before:to-transparent sm:inset-x-4 sm:bottom-4">
