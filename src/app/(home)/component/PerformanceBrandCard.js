@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import React from 'react';
-import { FiArrowRight, FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowUpRight, FiCalendar, FiMapPin } from 'react-icons/fi';
 import CustomImage from '@/components/molecules/CustomImage';
 import { getCategoryPreset } from './performanceBrandPresets';
 
@@ -16,95 +15,124 @@ function splitHeadline(headline) {
     .slice(0, MAX_HEADLINE_LINES);
 }
 
+function displayName(name) {
+  if (typeof name !== 'string') return '';
+  if (name.length > 4 && name === name.toUpperCase()) {
+    return name.charAt(0) + name.slice(1).toLowerCase();
+  }
+  return name;
+}
+
 function PerformanceBrandCard({ brand }) {
   if (!brand?._id) return null;
 
-  const name = brand?.name;
+  console.log(brand)
+
+  const name = displayName(brand?.name);
   const headlineLines = splitHeadline(brand?.focusKeyword);
-  const chips = brand?.categories?.slice(0, MAX_CHIPS) || [];
+  const styles = (brand?.categories?.slice(0, MAX_CHIPS) || [])
+    .map((chip) => ({ id: chip?._id, ...getCategoryPreset(chip?.name) }))
+    .filter((style) => style.label);
+  const country = typeof brand?.country === 'string' ? brand.country.trim() : '';
+  const year = Number.isInteger(brand?.foundedYear) ? brand.foundedYear : null;
+
+console.log(year , country)
 
   return (
     <Link
       href={`/brands/${brand._id}`}
-      className="group relative flex h-[380px] mt-1 lg:h-[420px] w-full flex-col overflow-hidden rounded-[2rem] bg-[#07090d] transition-all duration-500 ease-out hover:-translate-y-1 hover:border-orange-500/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-black  [.light-mode_&]:border-black/10"
+      className="group relative isolate my-2 block h-[440px] w-full overflow-hidden rounded-[28px] bg-[#0a0c10] ring-1 ring-white/10 transition-[translate,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[translate] hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:h-[480px]"
     >
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 -z-10">
         <CustomImage
           src={brand?.brandBanner}
           alt={name}
           fill
           sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 31vw"
           className="h-full w-full"
-          imageClassName="object-cover object-center transition-transform duration-[1.4s] ease-out group-hover:scale-[1.07]"
+          imageClassName="object-cover object-center transition-transform duration-[1.6s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05] motion-reduce:transition-none"
         />
       </div>
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(0deg,rgba(6,8,12,0.97)_0%,rgba(6,8,12,0.84)_28%,rgba(6,8,12,0.3)_60%,transparent_100%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/65 via-black/25 to-transparent"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
       />
 
-
-
-      <div className="justify-end relative z-30 flex h-full flex-col p-4 gap-4">
-
-        <div className="relative h-10 w-36 sm:h-11 sm:w-40">
+      <div className="absolute inset-x-0 top-0 flex justify-between items-center gap-2 p-4">
+        <div className="relative h-8 w-32 sm:h-9 sm:w-36">
           <CustomImage
             src={brand?.brandLogo}
             alt={`${name} logo`}
             fill
-            sizes="160px"
+            sizes="144px"
             className="h-full w-full"
             imageClassName="object-contain object-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
           />
         </div>
+        {(year || country) && (
+          <ul className="relative flex max-w-full items-center gap-2 whitespace-nowrap leading-none">
+            {year && (
+              <li className="flex items-center gap-1.5">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-orange-500/15 ring-1 ring-inset ring-orange-400/30">
+                  <FiCalendar size={10} aria-hidden="true" className="text-orange-300" />
+                </span>
+                <span className="flex items-baseline gap-1">
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/55">Since</span>
+                  <span className="text-[12px] font-semibold tabular-nums tracking-[0.04em] text-white">{year}</span>
+                </span>
+              </li>
+            )}
+            {year && country && <li aria-hidden="true" className="h-3.5 w-px bg-white" />}
+            {country && (
+              <li className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-[12px] font-medium text-white/85">{country}</span>
+              </li>
+            )}
+          </ul>
+        )}
+      </div>
 
+      <div className="absolute inset-x-3  rounded-[22px] bg-white/10 p-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)] ring-1 ring-inset ring-white/[0.14] backdrop-blur-xl backdrop-saturate-150 before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/50 before:to-transparent sm:inset-x-4 sm:bottom-4">
         {headlineLines.length > 0 && (
-          <h3 className="text-xl font-black leading-[1.02] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:text-[1.7rem] lg:text-[1.5rem]">
+          <h3 className="line-clamp-2 text-[1.125rem] font-semibold leading-[1.3] tracking-[-0.01em] text-white lg:text-[1.2rem]">
             {headlineLines.map((line, i) => (
-              <span
-                key={i}
-                className={`line-clamp-2 ${i === 0 ? 'text-white' : 'text-orange-500'}`}
-              >
+              <span key={i} className={i > 0 ? 'text-orange-300' : undefined}>
+                {i > 0 ? ' ' : ''}
                 {line}
               </span>
             ))}
           </h3>
         )}
 
-        {chips.length > 0 && (
-          <div className="flex flex-nowrap items-center gap-1">
-            {chips.map((chip) => {
-              const { Icon, label } = getCategoryPreset(chip?.name);
-              return (
-                <span
-                  key={chip?._id || label}
-                  className="flex flex-col ax-w-full items-center gap-1.5 px-2.5 py-1 transition-colors duration-300"
-                >
-                  <Icon
-                    size={22}
-                    aria-hidden="true"
-                    className="shrink-0 text-orange-400 transition-colors duration-300"
-                  />
-                  <span className="min-w-0 text-center line-clamp-2 text-[10px] font-bold uppercase text-white/80">
-                    {label}
-                  </span>
-                </span>
-              );
-            })}
-          </div>
+        {styles.length > 0 && (
+          <ul className="mt-3 flex h-5 flex-wrap items-center gap-x-3 overflow-hidden text-[11.5px] font-medium leading-5 text-white/75">
+            {styles.map(({ id, label, Icon }) => (
+              <li key={id || label} className="flex h-5 items-center gap-1 whitespace-nowrap">
+                <Icon size={13} aria-hidden="true" className="shrink-0 text-orange-400" />
+                {label}
+              </li>
+            ))}
+          </ul>
         )}
 
-        <span className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-orange-500/80 bg-orange-500/10 px-4 py-3 text-[11px] font-black uppercase tracking-[0.14em] text-orange-400 backdrop-blur-sm transition-colors duration-300 group-hover:border-orange-500 group-hover:bg-orange-500 group-hover:text-white">
-          <span className="min-w-0 truncate">Shop {name}</span>
-          <FiArrowRight
-            size={16}
+        <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2">
+          <span className="min-w-0 truncate text-[13px] font-semibold text-white">
+            Shop {name}
+            <span className="ml-1.5 text-white/50 transition-colors duration-500 group-hover:text-white/80">tyres</span>
+          </span>
+          <span
             aria-hidden="true"
-            className="shrink-0 transition-transform duration-300 group-hover:translate-x-1"
-          />
-        </span>
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-zinc-950 transition-colors duration-500 group-hover:bg-orange-500 group-hover:text-white"
+          >
+            <FiArrowUpRight size={17} className="transition-transform duration-500 group-hover:rotate-45" />
+          </span>
+        </div>
       </div>
-
     </Link>
   );
 }

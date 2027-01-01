@@ -48,6 +48,8 @@ async function ValuePerformanceBrands() {
                     brandBanner: b?.brandBanner,
                     focusKeyword: b?.focusKeyword,
                     categories: b?.categories,
+                    country: b?.country,
+                    foundedYear: b?.foundedYear,
                 }))}
             />
             </div>
