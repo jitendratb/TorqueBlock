@@ -78,7 +78,7 @@ console.log(year , country)
         <BrandHeritage country={country} foundedYear={year} />
       </div>
 
-      <div className="absolute inset-x-3  rounded-[22px] bg-white/10 p-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)] ring-1 ring-inset ring-white/[0.14] backdrop-blur-xl backdrop-saturate-150 before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/50 before:to-transparent sm:inset-x-4 sm:bottom-4">
+      <div className="absolute inset-x-3 bottom-3 rounded-[22px] bg-white/10 p-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.6)] ring-1 ring-inset ring-white/[0.14] backdrop-blur-xl backdrop-saturate-150 before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/50 before:to-transparent sm:inset-x-4 sm:bottom-4">
         {headlineLines.length > 0 && (
           <h3 className="line-clamp-2 text-[1.125rem] font-semibold leading-[1.3] tracking-[-0.01em] text-white lg:text-[1.2rem]">
             {headlineLines.map((line, i) => (
