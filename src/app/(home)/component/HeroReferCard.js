@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { FiArrowRight } from 'react-icons/fi'
 import { IoGiftOutline, IoPricetagOutline, IoSparkles } from 'react-icons/io5'
 import { REFERRAL_MAX_EARNING, REFERRAL_MAX_FRIEND_DISCOUNT, REFERRAL_STEPS, REFER_EARN_HREF, formatMoney } from '@/app/(shop)/Components/ReferEarn/referralUtils'
-import Frost from '@/components/atoms/Frost'
 
 const TICKET_NOTCHES = '[mask-image:radial-gradient(circle_at_calc(100%_-_7rem)_0,transparent_7px,#000_7.5px),radial-gradient(circle_at_calc(100%_-_7rem)_100%,transparent_7px,#000_7.5px)] max-sm:[mask-image:radial-gradient(circle_at_calc(100%_-_6rem)_0,transparent_7px,#000_7.5px),radial-gradient(circle_at_calc(100%_-_6rem)_100%,transparent_7px,#000_7.5px)] [mask-composite:intersect]'
 
@@ -13,7 +12,6 @@ function HeroReferCard({ showSteps = false }) {
       className='group block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950'
     >
       <span className={`relative isolate flex overflow-hidden rounded-2xl bg-zinc-950/55 backdrop-blur-xl ${TICKET_NOTCHES}`}>
-        <Frost />
         <span aria-hidden="true" className='pointer-events-none absolute -left-16 -top-24 -z-10 h-48 w-72 rounded-full bg-orange-500/25 blur-3xl' />
 
         <span className={`relative min-w-0 flex-1 px-4 py-3 max-sm:px-3 max-sm:py-2.5 ${showSteps ? 'lg:flex-none' : ''}`}>

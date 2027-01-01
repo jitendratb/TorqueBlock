@@ -16,8 +16,6 @@ import Login from './login';
 import useCartStore from '@/stores/cartStore';
 import useUiStore from '@/stores/uiStore';
 import { REFER_EARN_HREF } from '@/app/(shop)/Components/ReferEarn/referralUtils';
-import LogoFrost from '../atoms/LogoFrost';
-import Frost from '../atoms/Frost';
 
 const WHATSAPP_NUMBER = "916366625625";
 
@@ -508,9 +506,8 @@ function Header({ InputLink = true }) {
         <div>
             <header className={`header-root fixed left-0 right-0 w-full z-50 transition-all duration-300 ease-in-out ${scrolled ? "bg-transparent" : "bg-white/20 backdrop-blur-sm"}`} data-scrolled={scrolled}>
                 <nav className={`header-nav flex text-white justify-between items-center gap-2 md:gap-4 max-w-7xl mx-auto transition-all duration-300 ease-in-out ${scrolled ? "bg-white/20 backdrop-blur-sm border border-white/30 shadow-[0_8px_30px_rgb(0,0,0,0.04)]" : ""}`}>
-                    <Link href="/" className="relative text-2xl font-bold flex-shrink-0" aria-label="Torque Block Home">
+                    <Link href="/" className="text-2xl font-bold flex-shrink-0" aria-label="Torque Block Home">
                         <Image src="/newlogo.webp" alt="Torque Block Logo" width={130} height={60} priority className="inline-block h-auto w-[100px] md:w-[130px]" style={{ objectFit: 'contain', height: 'auto' }} />
-                        <LogoFrost />
                     </Link>
                     {InputLink === true && (
                         <><ul className='flex items-center gap-6 hidden lg:flex' role="menubar">
@@ -594,7 +591,6 @@ function Header({ InputLink = true }) {
                                         className="relative hidden md:flex border border-gray-400  items-center justify-center h-10 px-4 rounded-xl bg-white/10 hover:bg-white/20  transition-all duration-200 cursor-pointer text-white gap-2"
                                         aria-label="Open cart"
                                     >
-                                        <Frost size="btn" />
                                         <IoCartOutline className='text-xl' />
                                         <span className="text-sm font-bold   hidden sm:block">Cart</span>
                                         {totalItems > 0 && (
@@ -610,9 +606,8 @@ function Header({ InputLink = true }) {
                                         aria-label="Open navigation menu"
                                         aria-expanded={sidebarOpen}
                                         onClick={() => setSidebarOpen(true)}
-                                        className="relative flex flex-col justify-center items-center w-10 h-10 rounded-xl gap-[5px] bg-white/10 hover:bg-white/20 transition-all duration-200 border border-gray-400 cursor-pointer text-white"
+                                        className="flex flex-col justify-center items-center w-10 h-10 rounded-xl gap-[5px] bg-white/10 hover:bg-white/20 transition-all duration-200 border border-gray-400 cursor-pointer text-white"
                                     >
-                                        <Frost size="btn" />
                                         <IoMdMenu className='text-2xl' />
                                     </button>
                                 </div>

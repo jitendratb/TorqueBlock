@@ -4,7 +4,6 @@ import { BsSpeedometer2 } from 'react-icons/bs'
 import { FaStar } from 'react-icons/fa'
 import { FcGoogle } from 'react-icons/fc'
 import { AVATARS, RATING, REVIEWS } from './socialProof'
-import Frost from '@/components/atoms/Frost'
 
 const HEADINGS = [
   ['Find the Right', 'Tyres for Your', 'Motorcycle'],
@@ -63,7 +62,6 @@ function H1Tags({ rating = RATING, reviews = REVIEWS }) {
       </p>
 
       <div className='relative isolate flex lg:hidden w-fit max-w-full items-center gap-3 overflow-hidden rounded-xl border border-white/15 bg-white/10 px-3 py-2 shadow-lg shadow-black/30 backdrop-blur-xl'>
-        <Frost size="sm" />
         <span aria-hidden="true" className='pointer-events-none absolute inset-x-4 top-0 block h-px bg-gradient-to-r from-transparent via-white/50 to-transparent' />
         <span aria-hidden="true" className='flex shrink-0 -space-x-2'>
           {AVATARS.map((a) => (
