@@ -90,8 +90,7 @@ function BikeModelsClient({ data }) {
 
     return (
         <div className="relative space-y-4">
-
-            <section className="relative h-[70vh] md:h-[60vh] 2xl:h-[520px] w-full rounded-2xl md:rounded-3xl overflow-hidden group border border-white/10 shadow-2xl">
+            <section className="relative h-[70vh] md:h-[60vh] w-full rounded-2xl overflow-hidden group">
                 <CustomImage
                     src={data?.hero?.banner || data.heroImage}
                     alt={`${data.bikeBrand} ${data.bikeModel}`}
@@ -103,19 +102,11 @@ function BikeModelsClient({ data }) {
                 />
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent z-10" />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent z-10" />
 
                 <div className="absolute inset-0 ring-1 ring-inset ring-white/10 rounded-2xl md:rounded-3xl z-20 pointer-events-none" />
 
                 <div className="absolute inset-0 p-4 md:p-6 z-20 flex flex-col justify-end">
                     <div className="max-w-4xl space-y-1">
-                        <div className="inline-flex items-center gap-2.5 px-2 py-1.5 bg-white/20 backdrop-blur-xl border border-white/15 rounded-full shadow-lg">
-                            <RiSparkling2Fill className="text-orange-500 text-sm" />
-                            <span className="text-zinc-200 text-[9px]  font-black uppercase tracking-[0.25em]">
-                                Perfect Fitment Guide
-                            </span>
-                        </div>
-
                         <h2 className="text-orange-500 text-lg md:text-2xl font-black uppercase tracking-widest drop-shadow-md">
                             {data?.bikeBrandId?.brandName || data.bikeBrand}
                         </h2>
@@ -133,65 +124,60 @@ function BikeModelsClient({ data }) {
                         </p>
                     </div>
                 </div>
-            </section> 
+            </section>
 
-                   {data?.products && data.products.length > 0 && (
-                    <ExpandableCard
-                        icon={GiCartwheel}
-                        title={`Recommended Tyres for ${data?.bikeBrand || ''} ${data?.bikeModel || ''}`}
-                        subtitle={`Unleash the full potential of your ${data?.bikeModel || 'ride'}`}
-                        expandable={false}
-                        boundary={false}
-                    >
-                        <div className="space-y-4">
-                            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 px-0.5">
+            {data?.products && data.products.length > 0 && (
+                <ExpandableCard
+                    expandable={false}
+                    boundary={false}
+                >
+                    <div className="space-y-4">
+                        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none py-1 px-0.5">
+                            <button
+                                type="button"
+                                onClick={() => setActiveFilter("all")}
+                                className={`px-4 py-2 rounded-lg text-xs transition-all duration-300 ease-out whitespace-nowrap border cursor-pointer ${activeFilter === "all"
+                                    ? "bg-orange-500 text-white border-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.4)] font-black scale-105"
+                                    : "bg-white/5 border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 hover:border-white/20 font-black hover:scale-102"
+                                    }`}
+                            >
+                                All
+                            </button>
+                            {filterOptions.map((opt) => (
                                 <button
                                     type="button"
-                                    onClick={() => setActiveFilter("all")}
-                                    className={`px-4 py-2 rounded-lg text-xs transition-all duration-300 ease-out whitespace-nowrap border cursor-pointer ${activeFilter === "all"
-                                            ? "bg-orange-500 text-white border-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.4)] font-black scale-105"
-                                            : "bg-white/5 border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 hover:border-white/20 font-black hover:scale-102"
+                                    key={opt.id}
+                                    onClick={() => setActiveFilter(opt.id)}
+                                    className={`px-4 py-2 rounded-lg text-xs transition-all duration-300 ease-out whitespace-nowrap border cursor-pointer ${activeFilter === opt.id
+                                        ? "bg-orange-500 text-white border-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.4)] font-black scale-105"
+                                        : "bg-white/5 border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 hover:border-white/20 font-black hover:scale-102"
                                         }`}
                                 >
-                                    All
+                                    {opt.name}
                                 </button>
-                                {filterOptions.map((opt) => (
-                                    <button
-                                        type="button"
-                                        key={opt.id}
-                                        onClick={() => setActiveFilter(opt.id)}
-                                        className={`px-4 py-2 rounded-lg text-xs transition-all duration-300 ease-out whitespace-nowrap border cursor-pointer ${activeFilter === opt.id
-                                                ? "bg-orange-500 text-white border-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.4)] font-black scale-105"
-                                                : "bg-white/5 border-white/10 text-zinc-400 hover:text-white hover:bg-white/10 hover:border-white/20 font-black hover:scale-102"
-                                            }`}
-                                    >
-                                        {opt.name}
-                                    </button>
-                                ))}
-                            </div>
-
-                            <div key={activeFilter} className="animate-fade-in-up">
-                                <Carousel
-                                    items={displayedItems}
-                                    itemWidth="w-72 md:w-80"
-                                    renderItem={(entry, pIndex) => (
-                                        <TyreCard
-                                            key={entry.productItem?._id || pIndex}
-                                            product={entry.productItem}
-                                            opposteProductId={entry.opposteProductId}
-                                        />
-                                    )}
-                                />
-                            </div>
+                            ))}
                         </div>
-                    </ExpandableCard>
-                )}
 
-                <HeroReferCard showSteps />
+                        <div key={activeFilter} className="animate-fade-in-up">
+                            <Carousel
+                                items={displayedItems}
+                                itemWidth="w-72 md:w-80"
+                                renderItem={(entry, pIndex) => (
+                                    <TyreCard
+                                        key={entry.productItem?._id || pIndex}
+                                        product={entry.productItem}
+                                        opposteProductId={entry.opposteProductId}
+                                    />
+                                )}
+                            />
+                        </div>
+                    </div>
+                </ExpandableCard>
+            )}
 
-                         <FitmentSection tyre={data} />
+            <HeroReferCard showSteps />
 
-              
+            <FitmentSection tyre={data} />
 
             <div className="space-y-4">
                 {data?.description && (
@@ -202,9 +188,6 @@ function BikeModelsClient({ data }) {
                         content={data.description}
                     />
                 )}
-
-              
-
 
                 {specsArray.length > 0 && (
                     <ExpandableCard
@@ -232,8 +215,6 @@ function BikeModelsClient({ data }) {
                         </div>
                     </ExpandableCard>
                 )}
-
-         
 
                 {(data?.highlights?.length > 0 || data?.whyTyreChoiceMatters?.length > 0 || data?.maintenanceTips?.length > 0) && (
                     <ExpandableCard
@@ -321,7 +302,6 @@ function BikeModelsClient({ data }) {
                         />
                     </div>
                 </ExpandableCard>
-
 
                 <FAQSection faqs={data?.faq} />
             </div>

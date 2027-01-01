@@ -71,7 +71,7 @@ export default async function BrandPage({ params }) {
     ];
 
     return (
-        <div className="space-y-4  pb-4">
+        <div className="space-y-2">
             <Breadcrumb items={breadcrumbItems} />
             <BrandModelsClient data={bike} />
             <BikeSchema bike={bike} slug={bike?.identifier || slug} />
