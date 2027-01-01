@@ -90,7 +90,7 @@ function BikeModelsClient({ data }) {
 
     return (
         <div className="relative space-y-4">
-            <section className="relative h-[70vh] md:h-[60vh] w-full rounded-2xl overflow-hidden group">
+            <section className="relative h-[50vh] md:h-[60vh] w-full rounded-2xl overflow-hidden group">
                 <CustomImage
                     src={data?.hero?.banner || data.heroImage}
                     alt={`${data.bikeBrand} ${data.bikeModel}`}
