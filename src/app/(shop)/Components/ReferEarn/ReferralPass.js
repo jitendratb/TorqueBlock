@@ -135,7 +135,7 @@ export default function ReferralPass({ className = '' }) {
         details = (
             <>
                 <p className="text-center text-[11px] font-medium text-zinc-400">
-                    Friends save up to <span className="font-bold text-orange-300">{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}</span> an order.
+                    Friends get <span className="font-bold text-orange-300">{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}</span> off their order.
                 </p>
                 {isActive ? (
                     <div className="mt-3 grid grid-cols-2 gap-2">

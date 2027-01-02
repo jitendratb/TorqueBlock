@@ -1,10 +1,12 @@
 "use client";
 
 import React, { memo } from 'react';
+import Link from "next/link";
 import Image from "@/components/molecules/CustomImage";
+import { sizeSlugFromIdentifier } from "@/lib/seo/urls";
 import { FaTrash, FaPlus, FaMinus } from "react-icons/fa6";
 
-const CartItem = memo(({ item, formatPrice, updateQuantity, removeFromCart }) => {
+const CartItem = memo(({ item, formatPrice, updateQuantity, removeFromCart, onNavigate }) => {
     const product = item.product || {};
     const isTube = item.selectedGeneric?.type === 'Tube' || item.type === 'Tube' || product.type === 'Tube';
     const productName = product.name || product.productName || 'Product';
@@ -30,6 +32,8 @@ const CartItem = memo(({ item, formatPrice, updateQuantity, removeFromCart }) =>
     const isItemOutOfStock = isFrontOut || isRearOut || isGenOut;
 
     const selected = item.selectedFront || item.selectedRear || item.selectedGeneric || {};
+    const sizeSlug = sizeSlugFromIdentifier(selected.identifier, product.identifier) || String(selected.size || '').toLowerCase().replace(/[\s/]/g, '-');
+    const productHref = !product.identifier ? '' : isTube ? `/tubes/${product.identifier}` : `/tyres/${product.identifier}${sizeSlug ? `/${sizeSlug}` : ''}`;
     const unitDiscount = selected.discount || selected.discountAmount || item.discount || product.discount || 0;
     const unitOriginalPrice = item.price || selected.price || product.price || 0;
     const unitSalePrice = unitDiscount > 0 ? Math.max(0, unitOriginalPrice - unitDiscount) : unitOriginalPrice;
@@ -79,12 +83,16 @@ const CartItem = memo(({ item, formatPrice, updateQuantity, removeFromCart }) =>
                                 </span>
                             </div>
                             <h4 className="text-[10px] md:text-sm font-bold text-white tracking-tight truncate group-hover:text-orange-400 transition-colors">
-                                {productName}
+                                {productHref ? (
+                                    <Link href={productHref} onClick={onNavigate} className="after:absolute after:inset-0 after:rounded-xl">
+                                        {productName}
+                                    </Link>
+                                ) : productName}
                             </h4>
                         </div>
                         <button
                             onClick={() => removeFromCart(item.id)}
-                            className="text-zinc-500 hover:text-orange-400 p-1 rounded-lg transition-colors cursor-pointer"
+                            className="relative z-10 text-zinc-500 hover:text-orange-400 p-1 rounded-lg transition-colors cursor-pointer"
                             aria-label="Remove item"
                         >
                             <FaTrash className="text-[10px] md:text-xs" />
@@ -98,7 +106,7 @@ const CartItem = memo(({ item, formatPrice, updateQuantity, removeFromCart }) =>
                 </div>
 
                 <div className="flex items-center justify-between mt-1  gap-2">
-                    <div className="flex items-center bg-white/10 border border-white/10 rounded-lg">
+                    <div className="relative z-10 flex items-center bg-white/10 border border-white/10 rounded-lg">
                         <button
                             onClick={() => updateQuantity(item.id, -1)}
                             className="w-6 h-5 md:h-6 flex items-center justify-center text-zinc-400 hover:text-white transition-colors cursor-pointer"

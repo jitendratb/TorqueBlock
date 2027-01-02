@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { FiArrowRight } from 'react-icons/fi'
-import { IoGiftOutline, IoPricetagOutline, IoSparkles } from 'react-icons/io5'
-import { REFERRAL_MAX_EARNING, REFERRAL_MAX_FRIEND_DISCOUNT, REFERRAL_STEPS, REFER_EARN_HREF, formatMoney } from '@/app/(shop)/Components/ReferEarn/referralUtils'
+import { IoFlashOutline, IoGiftOutline, IoSparkles } from 'react-icons/io5'
+import { FRIEND_TYRE_OFF, REFERRAL_STEPS, REFER_EARN_HREF } from '@/app/(shop)/Components/ReferEarn/referralUtils'
 
 const TICKET_NOTCHES = '[mask-image:radial-gradient(circle_at_calc(100%_-_7rem)_0,transparent_7px,#000_7.5px),radial-gradient(circle_at_calc(100%_-_7rem)_100%,transparent_7px,#000_7.5px)] max-sm:[mask-image:radial-gradient(circle_at_calc(100%_-_6rem)_0,transparent_7px,#000_7.5px),radial-gradient(circle_at_calc(100%_-_6rem)_100%,transparent_7px,#000_7.5px)] [mask-composite:intersect]'
 
@@ -21,18 +21,23 @@ function HeroReferCard({ showSteps = false }) {
           </span>
 
           <span className='mt-2 flex flex-col items-start gap-2 md:max-lg:flex-row md:max-lg:items-end md:max-lg:gap-8'>
-            <span className='flex items-baseline gap-2 whitespace-nowrap'>
-              <span className='text-sm font-bold text-white max-sm:text-xs'>Earn up to</span>
-              <span className='bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text font-display text-[2rem] font-bold leading-none tracking-tight text-transparent max-sm:text-[1.625rem]'>
-                {formatMoney(REFERRAL_MAX_EARNING)}
+            <span className='block'>
+              <span className='block text-xs font-semibold text-white/75 max-sm:text-[11px]'>Guaranteed for you &amp; your friend</span>
+              <span className='mt-1 flex items-baseline gap-1.5 whitespace-nowrap'>
+                <span className='bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 bg-clip-text font-display text-[2rem] font-bold leading-none tracking-tight text-transparent max-sm:text-[1.625rem]'>
+                  {FRIEND_TYRE_OFF}
+                </span>
+                <span className='text-sm font-bold text-white max-sm:text-xs'>flat off<span className='text-orange-300'>*</span></span>
               </span>
             </span>
 
             <span className='flex items-start gap-1.5 rounded-lg border border-dashed border-orange-400/60 bg-orange-500/15 px-2 py-1.5 text-[10px] font-medium leading-tight text-white/80'>
-              <IoPricetagOutline aria-hidden="true" className='mt-px shrink-0 text-xs text-orange-300' />
-              <span>Friend gets up to <span className='whitespace-nowrap font-bold text-orange-300'>{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off</span></span>
+              <IoFlashOutline aria-hidden="true" className='mt-px shrink-0 text-xs text-orange-300' />
+              <span>Cash credited <span className='font-bold text-orange-300'>instantly</span> on every delivered referral</span>
             </span>
           </span>
+
+          <span className='mt-1.5 block text-[9px] font-medium leading-none text-white/40'>T&amp;C apply</span>
         </span>
 
         {showSteps && (

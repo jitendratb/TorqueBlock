@@ -20,7 +20,7 @@ export default function PriceSummary({ selected, paired }) {
         <div className="rounded-2xl border border-white/10 bg-white/10 p-2">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">{paired ? 'Set Price' : 'Price'}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">{paired ? 'Set Price' : 'Price'}</p>
                     {paired ? (
                         <p className="text-2xl font-black text-white">{formatPrice(setTotal)}</p>
                     ) : sale > 0 ? (
@@ -28,7 +28,7 @@ export default function PriceSummary({ selected, paired }) {
                     ) : (
                         <p className="text-lg font-black text-white">Price on request</p>
                     )}
-                    <p className="text-[11px] text-zinc-400">{paired ? 'Set of 2 · Inclusive of all taxes' : 'Inclusive of all taxes'}</p>
+                    <p className="text-[11px] text-zinc-300">{paired ? 'Set of 2 · Inclusive of all taxes' : 'Inclusive of all taxes'}</p>
                 </div>
                 {status && (
                     <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${status.tone}`}>

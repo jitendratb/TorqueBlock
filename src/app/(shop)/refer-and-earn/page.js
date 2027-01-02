@@ -7,10 +7,10 @@ import { REFERRAL_FAQS, REFER_EARN_HREF, REFERRAL_MAX_FRIEND_DISCOUNT, formatMon
 import { buildMetadata } from '@/lib/seo/metadata';
 
 const TITLE = 'Refer & Earn';
-const DESCRIPTION = 'Share your Torque Block referral code. Friends get up to ₹700 off tyres and tubes, and you earn ₹250 per tyre and ₹80 per tube.';
+const DESCRIPTION = 'Share your Torque Block referral code. Your friend gets ₹250 off their order, and you get a guaranteed ₹250 in your wallet.';
 
 export const metadata = buildMetadata({
-    title: `${TITLE} – Friends Get Up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} Off`,
+    title: `${TITLE} – Friends Get ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} Off`,
     description: DESCRIPTION,
     path: REFER_EARN_HREF,
     keywords: [

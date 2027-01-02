@@ -2,13 +2,17 @@ import { FiShare2 } from 'react-icons/fi';
 import { IoTicketOutline, IoWalletOutline } from 'react-icons/io5';
 import { siteConfig } from '@/config/site';
 
-export const REFERRAL_FRIEND_REWARD = { perTyre: 250, perTube: 120, maxPerOrder: 700 };
-
-export const REFERRAL_EARN_REWARD = { perTyre: 250, perTube: 80 };
+export const REFERRAL_FRIEND_REWARD = { perTyre: 250, maxPerOrder: 250 };
 
 export const REFERRAL_MAX_FRIEND_DISCOUNT = REFERRAL_FRIEND_REWARD.maxPerOrder;
 
-export const REFERRAL_MAX_EARNING = 15200;
+export const REFERRAL_MAX_EARNING = 250;
+
+export const REFERRAL_MIN_ORDER_VALUE = 5000;
+
+export const REFERRAL_SMALL_ORDER_REWARD = 150;
+
+export const REFERRAL_TUBE_REWARD = 80;
 
 export const REFER_EARN_HREF = '/refer-and-earn';
 
@@ -46,9 +50,8 @@ export const formatDate = (value) => {
 };
 
 export const FRIEND_TYRE_OFF = formatMoney(REFERRAL_FRIEND_REWARD.perTyre);
-export const FRIEND_TUBE_OFF = formatMoney(REFERRAL_FRIEND_REWARD.perTube);
-export const EARN_PER_TYRE = formatMoney(REFERRAL_EARN_REWARD.perTyre);
-export const EARN_PER_TUBE = formatMoney(REFERRAL_EARN_REWARD.perTube);
+
+export const REFERRAL_TERMS = `Min. order ${formatMoney(REFERRAL_MIN_ORDER_VALUE)} for ${formatMoney(REFERRAL_MAX_EARNING)}. Below that, you and your friend get ${formatMoney(REFERRAL_SMALL_ORDER_REWARD)} each; tubes get ${formatMoney(REFERRAL_TUBE_REWARD)} each. T&C apply.`;
 
 export const REFERRAL_STEPS = [
     {
@@ -79,11 +82,15 @@ export const REFERRAL_FAQS = [
     },
     {
         question: 'How much do my friends save?',
-        answer: `${FRIEND_TYRE_OFF} off every tyre and ${FRIEND_TUBE_OFF} off every tube, up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off an order.`,
+        answer: `${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off orders of ${formatMoney(REFERRAL_MIN_ORDER_VALUE)} or more, ${formatMoney(REFERRAL_SMALL_ORDER_REWARD)} off smaller orders and ${formatMoney(REFERRAL_TUBE_REWARD)} off tubes.`,
     },
     {
         question: 'How much do I earn?',
-        answer: `${EARN_PER_TYRE} for every tyre and ${EARN_PER_TUBE} for every tube your friends buy with your code.`,
+        answer: `A guaranteed ${formatMoney(REFERRAL_MAX_EARNING)} when your friend's order is ${formatMoney(REFERRAL_MIN_ORDER_VALUE)} or more, ${formatMoney(REFERRAL_SMALL_ORDER_REWARD)} on smaller orders and ${formatMoney(REFERRAL_TUBE_REWARD)} on tubes, added to your wallet when the order is delivered.`,
+    },
+    {
+        question: 'How do I withdraw my wallet money?',
+        answer: 'Use instant withdrawal on this page to send your wallet balance to your UPI ID.',
     },
     {
         question: 'When do I get my reward?',
@@ -143,4 +150,4 @@ export const isReferralActive = (referral) =>
     referral?.status === 'active' && referral?.codeStatus === 'active';
 
 export const buildInviteMessage = (referral) =>
-    `Use my Torque Block referral code ${referral?.code} at checkout to get ${FRIEND_TYRE_OFF} off every tyre and ${FRIEND_TUBE_OFF} off every tube (up to ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}).`;
+    `Use my Torque Block referral code ${referral?.code} at checkout to get ${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off orders of ${formatMoney(REFERRAL_MIN_ORDER_VALUE)} or more (${formatMoney(REFERRAL_SMALL_ORDER_REWARD)} off smaller orders, ${formatMoney(REFERRAL_TUBE_REWARD)} off tubes).`;

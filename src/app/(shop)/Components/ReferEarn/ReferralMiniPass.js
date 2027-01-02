@@ -124,7 +124,7 @@ export default function ReferralMiniPass({ className = '' }) {
                         {isPaused ? 'Referral code paused' : 'Refer & Earn'}
                     </span>
                     <span className="truncate text-sm font-black leading-none text-white">
-                        {isPaused ? 'See how to get it back' : `Earn up to ${formatMoney(REFERRAL_MAX_EARNING)}`}
+                        {isPaused ? 'See how to get it back' : `Get ${formatMoney(REFERRAL_MAX_EARNING)} guaranteed`}
                     </span>
                 </span>
                 <span aria-hidden="true" className={`${STUB} ${ORANGE_STUB} gap-1 group-hover:from-orange-400 group-hover:to-orange-500`}>

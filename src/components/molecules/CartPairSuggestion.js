@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { FaMotorcycle } from 'react-icons/fa';
 import { FaPlus } from 'react-icons/fa6';
 import { IoTicketOutline } from 'react-icons/io5';
@@ -12,6 +13,7 @@ import useCartStore from '@/stores/cartStore';
 import usePublicCoupons from '@/hooks/usePublicCoupons';
 import { getBestUnlock, toPairCartLine } from '@/utils/couponNudge';
 import { getSizeImage, getSizePricing, isSizeBuyable } from '@/utils/shoppableVideo';
+import { sizeSlugFromIdentifier } from '@/lib/seo/urls';
 
 const sizeCache = new Map();
 const NO_OPTIONS = [];
@@ -33,18 +35,21 @@ const loadPairOptions = async (sizeId) => {
     return full.sort((a, b) => Number(isSizeBuyable(b)) - Number(isSizeBuyable(a)));
 };
 
-const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, formatPrice, onAdd, unlock }) => {
+const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, formatPrice, onAdd, onNavigate, unlock }) => {
     const qty = Math.max(1, Number(defaultQty) || 1);
     const { mrp, sale, percentOff } = getSizePricing(size);
     const buyable = isSizeBuyable(size);
     const image = getSizeImage(size) || fallbackImage;
     const productName = product?.productName || product?.name || 'Tyre';
     const brandName = product?.brand?.name;
+    const tyreSlug = size.availableTyres?.identifier || product?.identifier;
+    const sizeSlug = sizeSlugFromIdentifier(size.identifier, tyreSlug) || String(size.size || '').toLowerCase().replace(/[\s/]/g, '-');
+    const productHref = tyreSlug ? `/tyres/${tyreSlug}${sizeSlug ? `/${sizeSlug}` : ''}` : '';
 
     return (
         <div
             aria-disabled={!buyable}
-            className={`group flex w-full flex-col overflow-hidden rounded-xl border transition-colors duration-300 ${buyable
+            className={`group relative flex w-full flex-col overflow-hidden rounded-xl border transition-colors duration-300 ${buyable
                 ? 'border-white/15 bg-white/5 hover:border-orange-500/40 hover:bg-white/[0.08]'
                 : 'cursor-not-allowed border-white/10 bg-white/[0.03] opacity-50 grayscale'
                 }`}
@@ -73,7 +78,13 @@ const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, form
                                 <span className="truncate text-[9px] font-black uppercase tracking-[0.18em]">{brandName}</span>
                             </p>
                         )}
-                        <h4 className="mt-1 truncate text-xs font-bold leading-none tracking-tight text-white md:text-[13px]">{productName}</h4>
+                        <h4 className="mt-1 truncate text-xs font-bold leading-none tracking-tight text-white md:text-[13px]">
+                            {productHref ? (
+                                <Link href={productHref} onClick={onNavigate} className="after:absolute after:inset-0 after:rounded-xl">
+                                    {productName}
+                                </Link>
+                            ) : productName}
+                        </h4>
                         <p className="mt-1.5 flex min-w-0 max-w-full items-center self-start overflow-hidden whitespace-nowrap rounded border border-white/10 bg-black/30 text-[9px] font-bold leading-none">
                             <span className="shrink-0 border-r border-white/10 bg-orange-500/15 px-1.5 py-[3px] uppercase tracking-wider text-orange-300">{target}</span>
                             <span className="truncate px-1.5 py-[3px] tabular-nums tracking-wide text-zinc-100">{size.size}</span>
@@ -97,7 +108,7 @@ const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, form
                             disabled={!buyable}
                             onClick={() => onAdd(size, target, qty)}
                             aria-label={`Add ${qty} ${target} tyre ${size.size} to cart`}
-                            className="flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 text-[9px] font-black uppercase tracking-wider text-white shadow-[0_2px_12px_rgba(249,115,22,0.35)] transition-all hover:from-orange-600 hover:to-amber-600 active:scale-95 disabled:cursor-not-allowed disabled:from-zinc-800 disabled:to-zinc-800 disabled:text-zinc-500 disabled:shadow-none"
+                            className="relative z-10 flex h-6 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-gradient-to-r from-orange-500 to-amber-500 px-2.5 text-[9px] font-black uppercase tracking-wider text-white shadow-[0_2px_12px_rgba(249,115,22,0.35)] transition-all hover:from-orange-600 hover:to-amber-600 active:scale-95 disabled:cursor-not-allowed disabled:from-zinc-800 disabled:to-zinc-800 disabled:text-zinc-500 disabled:shadow-none"
                         >
                             {buyable ? (
                                 <>
@@ -127,7 +138,7 @@ const PairOptionCard = ({ size, target, product, fallbackImage, defaultQty, form
     );
 };
 
-export default function CartPairSuggestion({ item, formatPrice, onAdd }) {
+export default function CartPairSuggestion({ item, formatPrice, onAdd, onNavigate }) {
     const base = item.selectedFront || item.selectedRear;
     const baseId = base?._id;
     const target = item.selectedFront ? 'Rear' : 'Front';
@@ -201,6 +212,7 @@ export default function CartPairSuggestion({ item, formatPrice, onAdd }) {
                         defaultQty={item.quantity || 1}
                         formatPrice={formatPrice}
                         onAdd={(picked, position, qty) => onAdd(item.product, picked, position, qty)}
+                        onNavigate={onNavigate}
                         unlock={unlocks.get(size._id)}
                     />
                 )}

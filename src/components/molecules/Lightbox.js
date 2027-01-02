@@ -187,7 +187,7 @@ export default function Lightbox({ images, index, onChange, onClose, alt, action
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[100] flex touch-none items-center justify-center overscroll-contain bg-black/95"
+            className="fixed inset-0 z-[140] flex touch-none items-center justify-center overscroll-contain bg-black/95"
             role="dialog"
             aria-modal="true"
             aria-label={`${alt} gallery`}

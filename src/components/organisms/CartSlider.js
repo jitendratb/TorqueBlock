@@ -187,9 +187,10 @@ export default function CartSlider() {
                                 formatPrice={formatPrice}
                                 updateQuantity={updateQuantity}
                                 removeFromCart={removeFromCart}
+                                onNavigate={handleClose}
                             />
                             {item.id === suggestionItemId && (
-                                <CartPairSuggestion item={item} formatPrice={formatPrice} onAdd={handleAddPair} />
+                                <CartPairSuggestion item={item} formatPrice={formatPrice} onAdd={handleAddPair} onNavigate={handleClose} />
                             )}
                         </div>
                     ))}

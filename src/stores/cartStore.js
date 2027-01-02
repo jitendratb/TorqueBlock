@@ -35,6 +35,7 @@ const reconstructCart = (backendItems) => {
     const parentProduct = sizeObj?.availableTyres || {
       _id: resolvedId,
       tubeId: isTube ? resolvedId : undefined,
+      identifier: sizeObj?.identifier,
       productName: item.productName || item.name || sizeObj?.name,
       sku: item.sku || sizeObj?.sku,
       productImages: item.image ? [item.image] : (sizeObj?.images?.map(i => typeof i === 'string' ? i : i.url) || []),
@@ -45,6 +46,7 @@ const reconstructCart = (backendItems) => {
     const sizeItem = {
       _id: sizeObj?._id || resolvedId,
       tubeId: isTube ? (sizeObj?._id || resolvedId) : undefined,
+      identifier: sizeObj?.identifier,
       size: sizeObj?.size || (sizeObj?.wheelSize ? `Rim ${sizeObj.wheelSize}` : item.size || 'Standard'),
       price: sizeObj?.price || sizeObj?.pricing?.sellingPrice || item.unitPrice || 0,
       discount: item.discountPrice !== undefined && item.discountPrice !== null ? item.discountPrice : (sizeObj?.discount || item.discount || 0),

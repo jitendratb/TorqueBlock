@@ -4,14 +4,14 @@ import { IoGiftOutline, IoTrophyOutline } from 'react-icons/io5';
 import ClickableSection from './ClickableSection';
 import ReferralPass from './ReferralPass';
 import ReferralSteps from './ReferralSteps';
-import { REFERRAL_MAX_EARNING, REFERRAL_MAX_FRIEND_DISCOUNT, REFER_EARN_HREF, formatMoney } from './referralUtils';
+import { REFERRAL_MAX_EARNING, REFERRAL_MAX_FRIEND_DISCOUNT, REFERRAL_TERMS, REFER_EARN_HREF, formatMoney } from './referralUtils';
 
 const OFFERS = [
-    { icon: IoGiftOutline, kicker: 'Up to', value: `${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off`, caption: 'for friends' },
-    { icon: IoTrophyOutline, kicker: 'Up to', value: formatMoney(REFERRAL_MAX_EARNING), caption: 'in wallet rewards', accent: true },
+    { icon: IoGiftOutline, kicker: 'Friend gets', value: `${formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)} off`, caption: 'on their order' },
+    { icon: IoTrophyOutline, kicker: 'You get', value: formatMoney(REFERRAL_MAX_EARNING), caption: 'guaranteed in your wallet', accent: true },
 ];
 
-const PERKS = ['Free to join', 'Credited on delivery', 'Share in one tap'];
+const PERKS = ['Free to join', 'Credited on delivery', 'Instant withdrawal', 'Share in one tap'];
 
 export default function ReferEarnBanner({ headingAs: Heading = 'h2', showPageLink = true }) {
     const banner = (
@@ -29,7 +29,7 @@ export default function ReferEarnBanner({ headingAs: Heading = 'h2', showPageLin
                     </Heading>
 
                     <p className="mt-4 max-w-xl text-sm text-zinc-300 md:text-base">
-                        Share your personal code with riding buddies. They save up to <span className="font-semibold text-white">{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}</span> on tyres and tubes, and every order they place puts money in your wallet.
+                        Share your personal code with riding buddies. They get <span className="font-semibold text-white">{formatMoney(REFERRAL_MAX_FRIEND_DISCOUNT)}</span> off their order, and you get a guaranteed <span className="font-semibold text-white">{formatMoney(REFERRAL_MAX_EARNING)}</span> in your wallet.
                     </p>
 
                     <ul className="mt-5 grid max-w-md grid-cols-2 gap-2">
@@ -62,6 +62,8 @@ export default function ReferEarnBanner({ headingAs: Heading = 'h2', showPageLin
                             </li>
                         ))}
                     </ul>
+
+                    <p className="mt-2 max-w-md text-[11px] leading-snug text-zinc-500">{REFERRAL_TERMS}</p>
 
                     <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
                         {PERKS.map((perk) => (

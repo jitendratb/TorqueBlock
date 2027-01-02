@@ -51,7 +51,7 @@ export default function ProductGallery({ images, alt = "Product", className = "h
                                 aria-selected={isActive}
                                 onClick={() => setActiveIndex(idx)}
                                 onMouseEnter={() => setActiveIndex(idx)}
-                                className={`relative cursor-pointer h-15 w-15 shrink-0 overflow-hidden rounded-xl border transition-all duration-300 ${isActive ? "border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.3)]" : "border-zinc-800 hover:border-zinc-600"}`}
+                                className={`relative cursor-pointer h-15 w-15 shrink-0 overflow-hidden rounded-xl border transition-all duration-300 ${isActive ? "border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.3)]" : "border-white/10 hover:border-zinc-600"}`}
                             >
                                 <Image
                                     src={item.url}
